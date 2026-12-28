@@ -26,7 +26,7 @@ Totul e pe aceeași origine, deci API-ul nu are nevoie de CORS.
 
 ## Model de date (Firestore)
 
-Datele de tip timp sunt `Timestamp` Firestore acolo unde regulile le compară cu `request.time`. În `history`, `at` e un string ISO, ca în pilot.
+Datele de tip timp sunt `Timestamp` Firestore acolo unde regulile le compară cu `request.time`: `createdAt`, `updatedAt`, `consentMarketingAt` și `lastStampAt` se scriu **obligatoriu** cu `serverTimestamp()`, iar o dată pusă din browser e respinsă. În `history`, `at` e un string ISO, ca în pilot.
 
 ### `cafes/{cafeId}`: profilul public și configurarea cafenelei
 
@@ -45,7 +45,7 @@ Datele de tip timp sunt `Timestamp` Firestore acolo unde regulile le compară cu
     pattern: 'boabe',               // 'simplu' | 'dungi' | 'boabe'
     font: 'Manrope',                // 'Manrope' | 'Fraunces' | 'Space Grotesk'
     ini: 'CT',                      // 1..3 caractere, folosite când nu există logo
-    logo: ''                        // '' sau data URL JPEG/PNG/WebP, 160x160, sub 60 000 de caractere
+    logo: ''                        // '' sau data URL JPEG/PNG/WebP, 160x160, strict sub 60 000 de caractere
   },
   program: {
     stamps: 9,                      // 5..12 ștampile până la recompensă
@@ -113,7 +113,8 @@ Persoana își poate citi propriul document, pentru că aplicația de staff afl�
 ```js
 {
   uid, email,                       // email == request.auth.token.email
-  code: 'BOA-123456',               // ^BOA-[0-9]{6}$, generat de client la înregistrare
+  code: 'BOA-123456',               // ^BOA-[0-9]{6}$, generat de client la înregistrare; unicitatea nu e garantată,
+                                    // deci aplicația de staff tratează cazul cu mai multe rezultate
   name: 'Maria',                    // 1..80
   phone: '0722123456',              // ^07[0-9]{8}$
   consentAge: true,                 // are cel puțin 16 ani
@@ -158,6 +159,14 @@ ID-ul documentului e uid-ul clientului.
 
 Vizitele (pentru „Revino după pauză” și statistici) sunt intrările `stamp`, `redeem` și `offer`.
 
+### `cafes/{cafeId}/sends/{uid}_{offerId}`: ce a trimis serverul
+
+```js
+{ at, lastVisit, kind, offerId, push, email }   // kind: 'winback' | 'campaign'
+```
+
+Le scrie doar Worker-ul, și doar când a trimis efectiv ceva. Așa „Revino după pauză” pleacă o singură dată pe pauză (un `lastVisit` nou înseamnă o pauză nouă), iar o campanie întreruptă continuă fără dubluri. Clienții nu au niciun acces.
+
 ### `platformAdmins/{uid}`: echipa Boabe
 
 `{ email }`. Le creăm de mână în consola Firebase. Persoana își poate citi documentul. Echipa Boabe poate citi orice în Firestore. Scrierile ei trec prin Worker.
@@ -178,9 +187,13 @@ Toate rutele primesc și răspund JSON (`{ ok: true, ... }` sau `{ ok: false, er
 | `GET /api/admin/cafes` | platform admin | Lista cafenelelor, cu numărul de carduri |
 | `POST /api/admin/cafes` `{name, slug, ownerName, ownerEmail, ownerPassword, plan}` | platform admin | Creează cafeneaua cu configurarea implicită (`Boabe.defaultCafe`), apoi contul owner-ului |
 | `PATCH /api/admin/cafes/{cafeId}` `{status?, plan?}` | platform admin | Pune pe pauză sau reactivează cafeneaua, schimbă planul |
-| cron, zilnic la 07:00 UTC | Worker | Pentru fiecare cafenea activă: „Revino după pauză” (push și email o singură dată pe pauză) și campaniile cu `notifyOn` astăzi |
+| cron, zilnic la 07:00 UTC | Worker | Pentru fiecare cafenea activă: „Revino după pauză” (push și email o singură dată pe pauză) și campaniile cu `(notifyOn sau start) <= azi <= end` și fără `notifiedAt`, după calendarul din București. Dacă bugetul de cereri se termină, continuă a doua zi fără să trimită de două ori |
 
 Emailurile pleacă prin Brevo, cu numele cafenelei ca expeditor (`"Cafeneaua Ta via Boabe" <MAIL_FROM>`).
+
+Răspunsurile de eroare au forma `{ ok: false, error }`; datele invalide dau 400 `{ ok: false, error: 'invalid', field }`. Coduri comune: `unauthenticated` (401), `forbidden` (403), `not-found` (404), `email-exists`, `slug-taken`, `cafe-paused`, `already-sent` (409).
+
+**Notificările push** au conținutul `{ title, body, url: '/?cafe={cafeId}', cafeId, tag }`. **Linkurile** din push și email: `/?cafe={cafeId}` deschide cardul acelei cafenele, iar `/?cafe={cafeId}&cont=1` îl deschide la acordul de marketing (dezabonare).
 
 ### Variabile de mediu (Worker)
 
@@ -194,6 +207,8 @@ Emailurile pleacă prin Brevo, cu numele cafenelei ca expeditor (`"Cafeneaua Ta 
 | `EMULATOR` | `'1'` în dezvoltare: Worker-ul vorbește cu emulatorii și acceptă tokenurile lor |
 | `FIRESTORE_EMULATOR_HOST`, `AUTH_EMULATOR_HOST` | De exemplu `127.0.0.1:8080` și `127.0.0.1:9099` |
 | `PUSH_ENABLED`, `EMAIL_ENABLED` | `'true'` ca să trimită efectiv |
+| `APP_URL` | Adresa aplicației, pentru linkurile din emailuri (implicit `https://boabe.ro`) |
+| `SUBREQUEST_BUDGET` | Câte cereri face cron-ul într-o rulare: 45 pe planul gratuit (implicit), circa 900 pe planul plătit |
 
 ## Module comune din browser
 
