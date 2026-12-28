@@ -1,0 +1,23 @@
+{
+  "name": "boabe",
+  "private": true,
+  "type": "module",
+  "description": "Boabe: loyalty platform for independent cafés. Static apps in public/, Cloudflare Worker in worker/, Firestore rules.",
+  "scripts": {
+    "dev": "bash scripts/dev.sh",
+    "emulators": "firebase emulators:start --only auth,firestore --project demo-boabe",
+    "worker": "wrangler dev --port 8787 --test-scheduled",
+    "seed": "FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 node scripts/seed-emulator.mjs",
+    "test": "npm run test:worker && npm run test:rules",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-boabe 'node --test scripts/rules.test.mjs'",
+    "test:worker": "node --test worker/test/",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "firebase": "^13.5.1",
+    "firebase-admin": "^14.7.0",
+    "firebase-tools": "^16.0.1",
+    "wrangler": "^4.177.0"
+  }
+}

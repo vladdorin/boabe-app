@@ -1,0 +1,25 @@
+# Boabe: one Cloudflare Worker serves the static apps (public/), the API (/api/*), the join links (/j/*)
+# and the daily cron (win-back offers and scheduled campaigns). Contract: ARCHITECTURE.md.
+name = "boabe"
+main = "worker/src/index.js"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "public"
+binding = "ASSETS"
+not_found_handling = "none"
+run_worker_first = ["/api/*", "/j/*"]
+
+[triggers]
+crons = ["0 7 * * *"]
+
+[vars]
+FIREBASE_PROJECT_ID = "boabe-app"
+VAPID_SUBJECT = "mailto:contact@boabe.ro"
+PUSH_ENABLED = "false"
+EMAIL_ENABLED = "false"
+EMULATOR = "0"
+
+# Secrets (wrangler secret put NAME): FIREBASE_SERVICE_ACCOUNT, FIREBASE_WEB_API_KEY,
+# VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, BREVO_API_KEY, MAIL_FROM.
+# Local values go in .dev.vars (see .dev.vars.example), which wrangler dev reads.

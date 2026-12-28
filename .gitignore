@@ -1,0 +1,7 @@
+node_modules/
+.wrangler/
+.dev.vars
+.firebase/
+*-debug.log
+emulator-data/
+.DS_Store

@@ -1,0 +1,191 @@
+rules_version = '2';
+
+// Boabe: who may read and change what. Contract: ARCHITECTURE.md ("Model de date").
+//  - One customer account (users/{uid}) and one card per café (cafes/{cafeId}/cards/{uid}).
+//  - Café staff (cafes/{cafeId}/staff/{uid}, roles owner | manager | barista) only see
+//    the cards of their own café. Owners and managers edit the café's brand and program.
+//  - The Boabe team (platformAdmins/{uid}) may read everything; their writes go through the Worker.
+//  - The Worker uses the Admin SDK, which skips these rules: cafés, staff, staffIndex,
+//    platformAdmins, pushSubs/pushOn are written only there.
+//  - Everything not listed here is denied (no collection-group reads).
+// Allowed values must match Boabe.LIMITS / FONTS / PATTERNS in public/shared/boabe.js.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- who ----------
+    function signedIn() { return request.auth != null; }
+    function isSelf(uid) { return signedIn() && request.auth.uid == uid; }
+    function isPlatformAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/platformAdmins/$(request.auth.uid));
+    }
+    function staffPath(cafeId) {
+      return /databases/$(database)/documents/cafes/$(cafeId)/staff/$(request.auth.uid);
+    }
+    function staffOf(cafeId) { return signedIn() && exists(staffPath(cafeId)); }
+    // The same document is fetched once per request, so staffOf + roleIn cost a single read.
+    function roleIn(cafeId, roles) { return staffOf(cafeId) && get(staffPath(cafeId)).data.role in roles; }
+    function cafeData(cafeId) { return get(/databases/$(database)/documents/cafes/$(cafeId)).data; }
+
+    // ---------- small validators ----------
+    function changedKeys() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    function onlyChanged(fields) { return changedKeys().hasOnly(fields); }
+    function changed(field) { return changedKeys().hasAny([field]); }
+    function str(v, min, max) { return v is string && v.size() >= min && v.size() <= max; }
+    function hex(v) { return v is string && v.matches('^#[0-9a-fA-F]{6}$'); }
+    // Optional string field of a map: absent, or a string of 0..max characters.
+    function optStr(m, k, max) { return !(k in m) || str(m[k], 0, max); }
+    // A list of at most max document ids (strings without '/'): join + split gives back the same
+    // list only if every element is such a string (numbers or maps come back as different values).
+    function strList(v, max) { return v is list && v.size() <= max && (v.size() == 0 || v.join('/').split('/') == v); }
+    function validName(v) { return str(v, 1, 80); }
+    function validPhone(v) { return v is string && v.matches('^07[0-9]{8}$'); }
+
+    // ---------- cafés ----------
+    function validBrand(b) {
+      let keys = ['c1', 'c2', 'pattern', 'font', 'ini', 'logo'];
+      return b is map && b.keys().hasAll(keys) && b.keys().hasOnly(keys)
+        && hex(b.c1) && hex(b.c2)
+        && b.pattern in ['simplu', 'dungi', 'boabe']
+        && b.font in ['Manrope', 'Fraunces', 'Space Grotesk']
+        && str(b.ini, 1, 3)
+        && b.logo is string && b.logo.size() < 60000
+        && (b.logo == '' || b.logo.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$'));
+    }
+    function validProgram(p) {
+      let keys = ['stamps', 'reward', 'expireMonths', 'welcomeBonus'];
+      return p is map && p.keys().hasAll(keys) && p.keys().hasOnly(keys)
+        && p.stamps is int && p.stamps >= 5 && p.stamps <= 12
+        && str(p.reward, 1, 60)
+        && p.expireMonths is int && p.expireMonths in [0, 6, 12]
+        && p.welcomeBonus is int && p.welcomeBonus in [0, 1];
+    }
+    function validInfo(i) {
+      return i is map && i.keys().hasOnly(['address', 'city', 'hours', 'instagram', 'phone'])
+        && optStr(i, 'address', 120) && optStr(i, 'city', 120) && optStr(i, 'hours', 120)
+        && optStr(i, 'instagram', 120) && optStr(i, 'phone', 120);
+    }
+    function validLegal(l) {
+      return l is map && l.keys().hasOnly(['company', 'cui', 'address', 'email'])
+        && optStr(l, 'company', 120) && optStr(l, 'cui', 120)
+        && optStr(l, 'address', 120) && optStr(l, 'email', 120);
+    }
+    // Only owner/manager, only the editable keys; every editable key that changes is validated.
+    function validCafeUpdate() {
+      let d = request.resource.data;
+      return onlyChanged(['brand', 'program', 'info', 'offers', 'legal', 'updatedAt', 'updatedBy'])
+        && d.updatedBy == request.auth.uid
+        && d.updatedAt == request.time
+        && (!changed('brand') || validBrand(d.brand))
+        && (!changed('program') || validProgram(d.program))
+        && (!changed('info') || validInfo(d.info))
+        && (!changed('legal') || validLegal(d.legal))
+        && (!changed('offers') || (d.offers is list && d.offers.size() <= 20));
+    }
+
+    match /cafes/{cafeId} {
+      // Public profile: the customer app needs it before login.
+      allow get, list: if true;
+      allow update: if roleIn(cafeId, ['owner', 'manager']) && validCafeUpdate();
+      allow create, delete: if false;   // Worker only
+
+      // Staff accounts: written only by the Worker (/api/staff).
+      match /staff/{uid} {
+        allow get: if isSelf(uid) || staffOf(cafeId) || isPlatformAdmin();
+        allow list: if staffOf(cafeId) || isPlatformAdmin();
+        allow write: if false;
+      }
+
+      // A customer's card at this café. Document id = the customer's uid.
+      match /cards/{uid} {
+        allow get: if isSelf(uid) || staffOf(cafeId) || isPlatformAdmin();
+        // Staff search by code or phone; the Boabe team sees everything.
+        allow list: if staffOf(cafeId) || isPlatformAdmin();
+        allow create: if isSelf(uid) && validNewCard(cafeId, uid);
+        allow update: if (isSelf(uid) && validCustomerCardUpdate())
+                      || (staffOf(cafeId) && validStaffCardUpdate(cafeId));
+        allow delete: if isSelf(uid);
+      }
+    }
+
+    // A new card starts empty, copies code/name/phone from users/{uid} and needs an active café.
+    // getAfter: the user doc may be created in the same batch (sign up straight from a join link).
+    function validNewCard(cafeId, uid) {
+      let d = request.resource.data;
+      let user = getAfter(/databases/$(database)/documents/users/$(uid)).data;
+      return d.keys().hasAll(['uid', 'code', 'name', 'phone', 'stamps', 'rewardsRedeemed', 'history',
+                              'consentMarketing', 'createdAt'])
+        && d.keys().hasOnly(['uid', 'code', 'name', 'phone', 'stamps', 'rewardsRedeemed', 'history',
+                             'consentMarketing', 'consentMarketingAt', 'createdAt'])
+        && d.uid == uid
+        && d.code == user.code
+        && d.name == user.name
+        && d.phone == user.phone
+        && d.stamps == 0
+        && d.rewardsRedeemed == 0
+        && d.history is list && d.history.size() == 0
+        && d.consentMarketing is bool
+        && (!('consentMarketingAt' in d) || d.consentMarketingAt == request.time)
+        && d.createdAt == request.time
+        && cafeData(cafeId).status == 'active';
+    }
+    // The customer may rename the card and change the marketing consent for this café.
+    function validCustomerCardUpdate() {
+      let d = request.resource.data;
+      return onlyChanged(['name', 'consentMarketing', 'consentMarketingAt'])
+        && validName(d.name)
+        && d.consentMarketing is bool
+        && (!changed('consentMarketingAt') || d.consentMarketingAt == request.time);
+    }
+    // Staff touch only the counters and history; stamps stay within 0..program.stamps.
+    function validStaffCardUpdate(cafeId) {
+      let d = request.resource.data;
+      let cafe = cafeData(cafeId);
+      return onlyChanged(['stamps', 'rewardsRedeemed', 'history', 'lastStampAt'])
+        && d.stamps is int && d.stamps >= 0 && d.stamps <= cafe.program.stamps
+        && d.rewardsRedeemed is int && d.rewardsRedeemed >= 0
+        && d.history is list && d.history.size() <= 200
+        && (!changed('lastStampAt') || d.lastStampAt == request.time)
+        && cafe.status == 'active';
+    }
+
+    // ---------- staff index, platform team ----------
+    match /staffIndex/{uid} {
+      allow get: if isSelf(uid) || isPlatformAdmin();
+      allow list: if isPlatformAdmin();
+      allow write: if false;
+    }
+    match /platformAdmins/{uid} {
+      allow get: if isSelf(uid) || isPlatformAdmin();
+      allow list: if isPlatformAdmin();
+      allow write: if false;
+    }
+
+    // ---------- customer accounts ----------
+    function validNewUser(uid) {
+      let d = request.resource.data;
+      let keys = ['uid', 'email', 'code', 'name', 'phone', 'consentAge', 'privacyVersion', 'cafes', 'createdAt'];
+      return d.keys().hasAll(keys) && d.keys().hasOnly(keys)   // pushSubs / pushOn: Worker only
+        && d.uid == uid
+        && request.auth.token.email is string && d.email == request.auth.token.email
+        && d.code is string && d.code.matches('^BOA-[0-9]{6}$')
+        && validName(d.name)
+        && validPhone(d.phone)
+        && d.consentAge == true
+        && str(d.privacyVersion, 1, 20)
+        && strList(d.cafes, 50)
+        && d.createdAt == request.time;
+    }
+
+    match /users/{uid} {
+      allow get: if isSelf(uid) || isPlatformAdmin();
+      allow list: if isPlatformAdmin();
+      allow create: if isSelf(uid) && validNewUser(uid);
+      allow update: if isSelf(uid)
+                    && onlyChanged(['name', 'phone', 'cafes'])
+                    && validName(request.resource.data.name)
+                    && validPhone(request.resource.data.phone)
+                    && strList(request.resource.data.cafes, 50);
+      allow delete: if isSelf(uid);
+    }
+  }
+}
