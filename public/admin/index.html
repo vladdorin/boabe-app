@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#2a1a13">
+  <title>Consola Boabe</title>
+  <link rel="icon" href="/icons/favicon-32.png" type="image/png">
+  <link rel="stylesheet" href="/shared/fonts.css">
+  <link rel="stylesheet" href="/admin/admin.css">
+  <script src="/shared/vendor/firebase-app-compat.js"></script>
+  <script src="/shared/vendor/firebase-auth-compat.js"></script>
+  <script src="/shared/vendor/firebase-firestore-compat.js"></script>
+  <script src="/shared/config.js"></script>
+  <script src="/shared/boabe.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16" rx="10" ry="14" transform="rotate(-28 16 16)" fill="#ff5a36"/><path d="M10 6c6 6 6 14 12 20" stroke="#2a1a13" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
+      <span>Boabe</span><small>Consolă</small>
+    </div>
+    <div class="top-user" id="top-user" hidden>
+      <span id="top-email"></span>
+      <button type="button" class="top-btn" data-action="logout">Ieși</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="screen" id="screen-loading"><p class="center-note">Se încarcă…</p></section>
+
+    <section class="screen" id="screen-login" hidden>
+      <form class="login-box" id="login-form" novalidate>
+        <h1>Consola Boabe</h1>
+        <p class="muted">Doar pentru echipa Boabe.</p>
+        <div class="msg msg-err" id="login-error" role="alert" hidden></div>
+        <label class="f">Email<input type="email" id="login-email" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+        <label class="f">Parolă<input type="password" id="login-password" autocomplete="current-password" required></label>
+        <button type="submit" class="btn btn-acc btn-block" id="btn-login">Intră</button>
+      </form>
+    </section>
+
+    <section class="screen" id="screen-app" hidden>
+      <div class="wrap">
+        <div class="panel-head">
+          <h1>Cafenele</h1>
+          <div class="head-actions">
+            <button type="button" class="btn btn-line" data-action="reload">Actualizează</button>
+            <button type="button" class="btn btn-acc" data-action="new-cafe">Cafenea nouă</button>
+          </div>
+        </div>
+
+        <form class="group" id="new-form" hidden novalidate>
+          <h2>Cafenea nouă</h2>
+          <div class="row">
+            <label class="f">Numele cafenelei<input type="text" class="input" id="n-name" maxlength="40" autocomplete="off"></label>
+            <label class="f">Slug <em>adresa linkului de aderare: /j/slug</em><input type="text" class="input" id="n-slug" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" pattern="[a-z0-9\-]{3,40}"></label>
+          </div>
+          <div class="row">
+            <label class="f">Plan
+              <select class="input" id="n-plan">
+                <option value="start">Start</option>
+                <option value="pro">Pro</option>
+                <option value="retea">Rețea</option>
+              </select>
+            </label>
+            <label class="f">Numele proprietarului<input type="text" class="input" id="n-owner-name" maxlength="80" autocomplete="off"></label>
+          </div>
+          <div class="row">
+            <label class="f">Emailul proprietarului<input type="email" class="input" id="n-owner-email" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+            <label class="f">Parolă temporară <em>minimum 8 caractere</em>
+              <span class="pw-wrap"><input type="text" class="input" id="n-owner-password" autocomplete="new-password" spellcheck="false"><button type="button" class="pw-toggle" data-action="gen-password">Generează</button></span>
+            </label>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-acc" id="btn-create">Creează cafeneaua</button>
+            <button type="button" class="btn btn-line" data-action="cancel-new">Renunță</button>
+          </div>
+        </form>
+
+        <div class="result" id="create-result" hidden></div>
+
+        <input type="search" class="input" id="filter" placeholder="Caută după nume, slug, plan sau stare" aria-label="Caută cafenele">
+        <div class="card-box" id="cafes-body"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script src="/admin/admin.js"></script>
+</body>
+</html>

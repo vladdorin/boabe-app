@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#2a1a13">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Boabe Staff">
+  <title>Boabe Staff</title>
+  <link rel="manifest" href="/staff/manifest.webmanifest">
+  <link rel="icon" href="/staff/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="/shared/fonts.css">
+  <link rel="stylesheet" href="/staff/staff.css">
+  <script src="/shared/vendor/firebase-app-compat.js"></script>
+  <script src="/shared/vendor/firebase-auth-compat.js"></script>
+  <script src="/shared/vendor/firebase-firestore-compat.js"></script>
+  <script src="/shared/vendor/html5-qrcode.min.js"></script>
+  <script src="/shared/vendor/qrcode.min.js"></script>
+  <script src="/shared/config.js"></script>
+  <script src="/shared/boabe.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Sari la conținut</a>
+  <header class="top">
+    <div class="top-brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16" rx="10" ry="14" transform="rotate(-28 16 16)" fill="#ff5a36"/><path d="M10 6c6 6 6 14 12 20" stroke="#2a1a13" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
+      <span>Boabe</span><small>Staff</small>
+    </div>
+    <div class="top-cafe" id="top-cafe" hidden></div>
+    <div class="top-user" id="top-user" hidden>
+      <span id="top-user-name"></span>
+      <button type="button" class="top-btn" data-action="logout">Ieși</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- LOADING -->
+    <section class="screen" id="screen-loading" aria-busy="true">
+      <p class="center-note">Se încarcă…</p>
+    </section>
+
+    <!-- LOGIN -->
+    <section class="screen" id="screen-login" hidden>
+      <form class="login-box" id="login-form" novalidate>
+        <h1>Intră în aplicația de staff</h1>
+        <p class="muted">Folosește emailul și parola primite de la cafenea sau de la echipa Boabe.</p>
+        <div class="msg msg-err" id="login-error" role="alert" hidden></div>
+        <div class="msg msg-ok" id="login-ok" role="status" hidden></div>
+        <label class="f">Email
+          <input type="email" id="login-email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+        </label>
+        <label class="f">Parolă
+          <span class="pw-wrap">
+            <input type="password" id="login-password" autocomplete="current-password" required>
+            <button type="button" class="pw-toggle" data-action="toggle-password" data-target="login-password" aria-label="Arată parola">Arată</button>
+          </span>
+        </label>
+        <button type="submit" class="btn btn-acc btn-block" id="btn-login">Intră</button>
+        <button type="button" class="btn-link" data-action="reset-password">Am uitat parola</button>
+      </form>
+    </section>
+
+    <!-- NO CAFE -->
+    <section class="screen" id="screen-nolink" hidden>
+      <div class="login-box">
+        <h1>Contul nu e legat de nicio cafenea</h1>
+        <p class="muted" id="nolink-text">Contul <b id="nolink-email"></b> nu are acces la aplicația de staff a vreunei cafenele. Roagă proprietarul cafenelei să te adauge din secțiunea Echipă.</p>
+        <button type="button" class="btn btn-block" data-action="logout-now">Ieși din cont</button>
+      </div>
+    </section>
+
+    <!-- APP -->
+    <section class="screen" id="screen-app" hidden>
+      <nav class="tabs" id="tabs" aria-label="Secțiuni">
+        <button type="button" data-tab="casa" data-roles="owner manager barista"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg><span>Casă</span></button>
+        <button type="button" data-tab="clients" data-roles="owner manager"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.8 5.5-4.8s4.9 1.8 5.5 4.8"/><path d="M15.5 5.2a3 3 0 0 1 0 5.6M17.5 14.6c1.6.6 2.7 2.1 3 4.4"/></svg><span>Clienți</span></button>
+        <button type="button" data-tab="stats" data-roles="owner manager"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></svg><span>Statistici</span></button>
+        <button type="button" data-tab="offers" data-roles="owner manager"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12.5 11.5 4.5H19.5V12.5L11.5 20.5Z"/><circle cx="15.5" cy="8.5" r="1.4"/></svg><span>Oferte</span></button>
+        <button type="button" data-tab="brand" data-roles="owner manager"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/></svg><span>Brand și program</span></button>
+        <button type="button" data-tab="info" data-roles="owner manager"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg><span>Date cafenea</span></button>
+        <button type="button" data-tab="team" data-roles="owner manager"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/></svg><span>Echipă</span></button>
+        <button type="button" data-tab="join" data-roles="owner manager"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 14h2M14 18h2M18 18h2v2"/></svg><span>Link de aderare</span></button>
+      </nav>
+
+      <div class="paused" id="paused-banner" role="alert" hidden>
+        <b>Cafeneaua e pe pauză.</b> Nu se pot da ștampile și nu se pot crea carduri noi. Pentru reactivare, scrie-ne la echipa Boabe.
+      </div>
+
+      <div class="wrap">
+        <!-- CASĂ -->
+        <section class="panel" id="panel-casa" aria-labelledby="h-casa">
+          <h2 class="sr" id="h-casa">Casă</h2>
+          <div class="casa-grid">
+            <div class="scan-panel">
+              <p class="kicker">Casă</p>
+              <h3>Scanează codul clientului</h3>
+              <p class="scan-sub">Clientul îți arată codul QR din aplicația Boabe.</p>
+              <div class="scan-idle" id="scan-idle" aria-hidden="true"><i></i><span></span></div>
+              <div id="reader"></div>
+              <p class="scan-hint" id="scan-hint">Apasă Pornește camera și îndreaptă-o spre telefonul clientului.</p>
+              <button type="button" class="btn btn-acc btn-block btn-xl" id="btn-start-scan" data-action="start-scan">Pornește camera</button>
+              <button type="button" class="btn btn-ghost-dark btn-block" id="btn-stop-scan" data-action="stop-scan" hidden>Oprește camera</button>
+            </div>
+            <div class="casa-side">
+              <form class="search-card" id="search-form" novalidate>
+                <label class="kicker" for="search-q">Sau caută după cod sau telefon</label>
+                <div class="search-row">
+                  <input type="search" id="search-q" inputmode="text" autocomplete="off" autocapitalize="characters" placeholder="BOA-123456 sau 07xxxxxxxx">
+                  <button type="submit" class="btn btn-dark">Caută</button>
+                </div>
+              </form>
+              <div class="redeem-banner" id="redeem-banner" role="status" aria-live="polite" hidden>
+                <p id="redeem-banner-text"></p>
+                <button type="button" class="btn btn-ghost-dark" id="btn-undo-redeem" data-action="undo-redeem">Anulează</button>
+              </div>
+              <div id="client-box" aria-live="polite"></div>
+              <div class="casa-empty" id="casa-empty">Scanează sau caută un client ca să-i dai ștampile.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CLIENȚI -->
+        <section class="panel" id="panel-clients" hidden aria-labelledby="h-clients">
+          <div class="panel-head">
+            <h2 id="h-clients">Clienți</h2>
+            <div class="head-actions">
+              <button type="button" class="btn btn-line" data-action="reload-clients">Actualizează</button>
+              <button type="button" class="btn btn-dark" id="btn-export" data-action="export-csv">Exportă pentru marketing</button>
+            </div>
+          </div>
+          <p class="note">Exportul conține doar clienții care au bifat acordul de marketing pentru cafeneaua voastră (GDPR): nume, telefon și data acordului. Fișierul conține date personale: folosește-l doar pentru ofertele voastre, nu-l trimite mai departe și șterge-l după campanie.</p>
+          <input type="search" class="input" id="clients-filter" placeholder="Caută după nume, telefon sau cod" aria-label="Caută clienți">
+          <div class="card-box" id="clients-body"></div>
+        </section>
+
+        <!-- STATISTICI -->
+        <section class="panel" id="panel-stats" hidden aria-labelledby="h-stats">
+          <div class="panel-head">
+            <h2 id="h-stats">Statistici</h2>
+            <button type="button" class="btn btn-line" data-action="reload-stats">Actualizează</button>
+          </div>
+          <div id="stats-body"></div>
+        </section>
+
+        <!-- OFERTE -->
+        <section class="panel" id="panel-offers" hidden aria-labelledby="h-offers">
+          <div class="panel-head"><h2 id="h-offers">Oferte</h2></div>
+          <p class="note">Clientul vede oferta în aplicație cât timp e valabilă. La casă, când îl scanezi, apare oferta cu butonul <b>Aplică</b>. Fiecare ofertă se folosește o singură dată (cea de revenire, o dată pe fiecare pauză).</p>
+          <div id="offers-editor"></div>
+          <div class="o-add" id="offers-add">
+            <span>Adaugă:</span>
+            <button type="button" class="btn btn-line" data-action="add-offer" data-kind="inactive">+ Revino după pauză</button>
+            <button type="button" class="btn btn-line" data-action="add-offer" data-kind="welcome">+ Bun venit</button>
+            <button type="button" class="btn btn-line" data-action="add-offer" data-kind="campaign">+ Campanie</button>
+          </div>
+          <div class="save-bar">
+            <button type="button" class="btn btn-acc" id="btn-save-offers" data-action="save-offers">Salvează ofertele</button>
+            <button type="button" class="btn btn-line" data-action="discard-offers">Renunță la modificări</button>
+          </div>
+        </section>
+
+        <!-- BRAND ȘI PROGRAM -->
+        <section class="panel" id="panel-brand" hidden aria-labelledby="h-brand">
+          <div class="panel-head"><h2 id="h-brand">Brand și program</h2></div>
+          <div class="brand-grid">
+            <form class="brand-form" id="brand-form" novalidate>
+              <fieldset class="group">
+                <legend>Aspectul cardului</legend>
+                <p class="note">Numele cafenelei: <b id="brand-cafe-name"></b>. Pentru schimbarea numelui, scrie-ne.</p>
+                <div class="row">
+                  <label class="f">Inițiale pentru logo <em>dacă nu încarci o imagine</em>
+                    <input type="text" class="input" id="b-ini" maxlength="3" autocapitalize="characters">
+                  </label>
+                  <div class="f">
+                    <span class="f-label">Logo <em>PNG, JPG sau WebP, pătrat</em></span>
+                    <div class="logo-row">
+                      <span id="b-logo-preview"></span>
+                      <label class="btn btn-line file-btn">Alege imaginea<input type="file" id="b-logo" accept="image/png,image/jpeg,image/webp"></label>
+                      <button type="button" class="btn btn-line" id="b-logo-remove" data-action="remove-logo">Șterge</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="f"><span class="f-label">Palete rapide</span><div class="chips" id="b-presets"></div></div>
+                <div class="row">
+                  <label class="f">Culoarea cardului<input type="color" id="b-c1"></label>
+                  <label class="f">Culoarea ștampilelor<input type="color" id="b-c2"></label>
+                </div>
+                <div class="f"><span class="f-label" id="lbl-pattern">Model card</span>
+                  <div class="seg" id="b-patterns" role="radiogroup" aria-labelledby="lbl-pattern"></div>
+                </div>
+                <label class="f">Fontul numelui
+                  <select class="input" id="b-font"></select>
+                </label>
+              </fieldset>
+              <fieldset class="group">
+                <legend>Programul de fidelitate</legend>
+                <label class="f">Ștampile până la recompensă: <b id="p-stamps-val"></b>
+                  <input type="range" id="p-stamps" min="5" max="12" step="1">
+                </label>
+                <p class="note warn" id="p-stamps-warn" hidden>Clienții care au deja mai multe ștampile decât noul număr vor putea lua recompensa la următoarea vizită.</p>
+                <label class="f">Recompensa <em>ce primește clientul când umple cardul</em>
+                  <input type="text" class="input" id="p-reward" maxlength="60">
+                </label>
+                <div class="row">
+                  <label class="f">Ștampilele expiră
+                    <select class="input" id="p-expire">
+                      <option value="0">Niciodată</option>
+                      <option value="6">După 6 luni fără vizită</option>
+                      <option value="12">După 12 luni fără vizită</option>
+                    </select>
+                  </label>
+                  <label class="chk"><input type="checkbox" id="p-bonus"> Ștampilă bonus la prima vizită</label>
+                </div>
+              </fieldset>
+              <div class="save-bar">
+                <button type="submit" class="btn btn-acc" id="btn-save-brand">Salvează</button>
+                <button type="button" class="btn btn-line" data-action="discard-brand">Renunță la modificări</button>
+              </div>
+            </form>
+            <aside class="preview" aria-label="Previzualizare card">
+              <p class="kicker">Așa arată cardul în aplicația clientului</p>
+              <div id="brand-preview"></div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- DATE CAFENEA -->
+        <section class="panel" id="panel-info" hidden aria-labelledby="h-info">
+          <div class="panel-head"><h2 id="h-info">Date cafenea</h2></div>
+          <form id="info-form" class="narrow" novalidate>
+            <fieldset class="group">
+              <legend>Informații pentru clienți</legend>
+              <p class="note">Apar în aplicația clientului, pe pagina cafenelei.</p>
+              <div class="row">
+                <label class="f">Adresa<input type="text" class="input" id="i-address" maxlength="120" autocomplete="street-address"></label>
+                <label class="f">Orașul<input type="text" class="input" id="i-city" maxlength="120"></label>
+              </div>
+              <label class="f">Program <em>ex: L–V 8–20, S–D 9–18</em><input type="text" class="input" id="i-hours" maxlength="120"></label>
+              <div class="row">
+                <label class="f">Instagram <em>fără @</em><input type="text" class="input" id="i-instagram" maxlength="120" autocapitalize="none"></label>
+                <label class="f">Telefon<input type="tel" class="input" id="i-phone" maxlength="120"></label>
+              </div>
+            </fieldset>
+            <fieldset class="group">
+              <legend>Date legale</legend>
+              <p class="note">Firma voastră e operatorul datelor clienților care au card la cafenea. Aceste date apar în politica de confidențialitate pe care o văd clienții când primesc cardul, ca date de contact ale operatorului.</p>
+              <div class="row">
+                <label class="f">Denumirea firmei<input type="text" class="input" id="l-company" maxlength="120" autocomplete="organization"></label>
+                <label class="f">CUI<input type="text" class="input" id="l-cui" maxlength="120"></label>
+              </div>
+              <label class="f">Sediul social<input type="text" class="input" id="l-address" maxlength="120"></label>
+              <label class="f">Email pentru cereri privind datele personale<input type="email" class="input" id="l-email" maxlength="120" autocapitalize="none"></label>
+            </fieldset>
+            <div class="save-bar">
+              <button type="submit" class="btn btn-acc" id="btn-save-info">Salvează</button>
+              <button type="button" class="btn btn-line" data-action="discard-info">Renunță la modificări</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- ECHIPĂ -->
+        <section class="panel" id="panel-team" hidden aria-labelledby="h-team">
+          <div class="panel-head">
+            <h2 id="h-team">Echipă</h2>
+            <button type="button" class="btn btn-line" data-action="reload-team">Actualizează</button>
+          </div>
+          <div class="narrow">
+            <div class="team" id="team-list"></div>
+            <form class="group" id="team-form" novalidate>
+              <h3>Adaugă un angajat</h3>
+              <p class="note" id="team-role-note">Fiecare angajat primește un cont pentru aplicația de staff. Baristul scanează și dă ștampile. Managerul poate schimba și brandul, ofertele și echipa (doar baristi).</p>
+              <div class="row">
+                <label class="f">Nume<input type="text" class="input" id="t-name" maxlength="80" autocomplete="off"></label>
+                <label class="f">Rol
+                  <select class="input" id="t-role">
+                    <option value="barista">Barista</option>
+                    <option value="manager" id="t-role-manager">Manager</option>
+                  </select>
+                </label>
+              </div>
+              <div class="row">
+                <label class="f">Email<input type="email" class="input" id="t-email" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+                <label class="f">Parolă temporară <em>minimum 8 caractere</em>
+                  <span class="pw-wrap">
+                    <input type="text" class="input" id="t-password" autocomplete="new-password" spellcheck="false">
+                    <button type="button" class="pw-toggle" data-action="gen-password" data-target="t-password">Generează</button>
+                  </span>
+                </label>
+              </div>
+              <button type="submit" class="btn btn-acc" id="btn-add-staff">Creează contul</button>
+              <div class="result" id="team-result" hidden></div>
+            </form>
+          </div>
+        </section>
+
+        <!-- LINK DE ADERARE -->
+        <section class="panel" id="panel-join" hidden aria-labelledby="h-join">
+          <div class="panel-head"><h2 id="h-join">Link de aderare</h2></div>
+          <div class="join-grid">
+            <div class="join-qr" id="join-qr"></div>
+            <div class="join-side">
+              <p>Clienții scanează acest cod cu camera telefonului și primesc cardul vostru de fidelitate în aplicația Boabe. Pune-l pe tejghea, lângă casă.</p>
+              <label class="f">Linkul cafenelei
+                <span class="copy-row"><input type="text" class="input" id="join-url" readonly><button type="button" class="btn btn-dark" data-action="copy-join">Copiază</button></span>
+              </label>
+              <button type="button" class="btn btn-acc" data-action="print-poster">Tipărește afișul (A5)</button>
+              <p class="note">Afișul folosește culorile și logo-ul cafenelei. În fereastra de tipărire alege formatul A5 și activează „Grafică de fundal”.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Printable A5 poster (only visible when printing) -->
+  <div id="poster" aria-hidden="true">
+    <div class="poster-card" id="poster-card">
+      <div class="poster-top"><span id="poster-logo"></span><span class="poster-name" id="poster-name"></span></div>
+      <p class="poster-title">Scanează și primește cardul de fidelitate</p>
+      <p class="poster-program" id="poster-program"></p>
+      <div class="poster-qr"><img id="poster-qr" alt=""></div>
+      <p class="poster-url" id="poster-url"></p>
+      <p class="poster-foot">Card de fidelitate prin Boabe</p>
+    </div>
+  </div>
+
+  <script src="/staff/staff.js"></script>
+</body>
+</html>

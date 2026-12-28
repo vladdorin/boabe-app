@@ -5,3 +5,4 @@ node_modules/
 *-debug.log
 emulator-data/
 .DS_Store
+.demo-dist/

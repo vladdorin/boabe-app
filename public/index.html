@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Boabe: cardurile tale de fidelitate</title>
+  <meta name="description" content="Cardurile de fidelitate de la cafenelele tale preferate, într-un singur loc. Un singur cod QR, ștampile pe loc.">
+  <meta name="theme-color" content="#f3f0ed" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#151311" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Boabe">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="preload" href="/shared/fonts/Manrope-500-800-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/shared/fonts.css">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body class="no-nav">
+  <div id="app">
+    <main id="main" tabindex="-1">
+      <div class="splash" role="status"><svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16" rx="10" ry="14" transform="rotate(-28 16 16)" fill="#ff5a36"/><path d="M10 6c6 6 6 14 12 20" stroke="#2a1a13" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>Se încarcă…</div>
+      <noscript><p class="note center">Aplicația Boabe are nevoie de JavaScript.</p></noscript>
+    </main>
+  </div>
+
+  <nav class="nav" id="nav" aria-label="Navigare">
+    <div class="nav-in">
+      <button type="button" data-nav="#/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg>Carduri</button>
+      <button type="button" data-nav="#/descopera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="10" r="3"/><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/></svg>Descoperă</button>
+      <button type="button" data-nav="#/cont"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Cont</button>
+    </div>
+  </nav>
+
+  <!-- notifications: list behind the bell, and the drop-in for something new -->
+  <div class="panel" id="notif-panel" role="dialog" aria-label="Notificări">
+    <div class="panel-head"><span>Notificări</span><button type="button" data-act="notif-close" aria-label="Închide">×</button></div>
+    <ul id="notif-list"></ul>
+  </div>
+  <div class="pop" id="notif-pop" role="status" aria-live="polite">
+    <button type="button" class="x" data-act="pop-close" aria-label="Închide">×</button>
+    <span id="pop-k"></span>
+    <strong id="pop-t"></strong>
+    <p id="pop-p"></p>
+    <button type="button" class="go" data-act="pop-open">Vezi cardul</button>
+  </div>
+
+  <!-- push opt-in (installed app only) -->
+  <div class="scrim" id="push-sheet" role="dialog" aria-modal="true" aria-labelledby="push-title">
+    <div class="sheet">
+      <div class="bell" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.6 2H4.4z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg></div>
+      <h2 id="push-title">Nu rata nicio ofertă</h2>
+      <p>Îți dăm de veste pe telefon când primești o ștampilă sau când o cafenea are o ofertă pentru tine. Rar și doar lucruri bune.</p>
+      <div class="acts">
+        <button type="button" class="btn" id="btn-push-on" data-act="push-on">Activează notificările</button>
+        <button type="button" class="btn ghost" data-act="push-later">Mai târziu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QR, big, for the counter -->
+  <div class="qrz" id="qr-zoom" role="dialog" aria-modal="true" aria-label="Codul tău QR, mărit">
+    <img id="qr-big" alt="Codul tău QR">
+    <div class="code" id="qr-big-code"></div>
+    <h2>Arată ecranul la casă</h2>
+    <p>Dacă scanerul nu citește codul, dă luminozitatea ecranului la maximum.</p>
+    <button type="button" class="btn small" data-act="qr-close">Închide</button>
+  </div>
+
+  <!-- privacy policy (full screen, opens over any screen without losing what was typed) -->
+  <div class="full" id="privacy" role="dialog" aria-modal="true" aria-labelledby="privacy-title">
+    <div class="full-in">
+      <button type="button" class="back" data-act="privacy-close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Înapoi</button>
+      <div class="legal" id="privacy-body"></div>
+      <button type="button" class="btn ghost" data-act="privacy-close" style="margin-top:20px">Înapoi</button>
+    </div>
+  </div>
+
+  <!-- confirm / prompt dialog -->
+  <dialog id="dlg">
+    <form method="dialog" id="dlg-form">
+      <h2 id="dlg-title"></h2>
+      <p id="dlg-text"></p>
+      <label class="field" id="dlg-field" hidden><span id="dlg-label"></span><input id="dlg-input" autocomplete="current-password"></label>
+      <div class="acts">
+        <button type="button" class="btn ghost" id="dlg-cancel">Renunță</button>
+        <button type="submit" class="btn" id="dlg-ok">OK</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="update" id="update-bar" hidden role="status">
+    <span>Există o versiune nouă a aplicației.</span>
+    <button type="button" data-act="update">Actualizează</button>
+  </div>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/shared/vendor/firebase-app-compat.js"></script>
+  <script src="/shared/vendor/firebase-auth-compat.js"></script>
+  <script src="/shared/vendor/firebase-firestore-compat.js"></script>
+  <script src="/shared/vendor/qrcode.min.js"></script>
+  <script src="/shared/config.js"></script>
+  <script src="/shared/boabe.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
