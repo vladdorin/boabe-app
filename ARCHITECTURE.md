@@ -224,3 +224,200 @@ Răspunsurile de eroare au forma `{ ok: false, error }`; datele invalide dau 400
 ## Rularea locală
 
 Vezi `README.md`.
+
+---
+
+# Versiunea 2: pagina cafenelei, meniu, recenzii, rezervări, poze, aplicații native
+
+Secțiunile de mai jos completează contractul de mai sus. Unde se contrazic, are prioritate versiunea 2.
+
+## Două aplicații
+
+| Aplicație | Pentru cine | Conținut | Magazine |
+| --- | --- | --- | --- |
+| **Boabe** (`ro.boabe.app`) | clienți | `public/` (portofel, paginile cafenelelor, recenzii, rezervări) | App Store și Google Play, publică, gratuită |
+| **Boabe Casă** (`ro.boabe.casa`) | personalul cafenelelor | `public/staff/` (casa + consola cafenelei) | App Store *unlisted*, Google Play pe track de test închis, gratuită. Fără înregistrare: conturile le creează owner-ul sau Boabe (invitație, ca acum) |
+
+Pe web rămân aceleași adrese (`/`, `/staff/`, `/admin/`). Consola Boabe (`/admin/`) rămâne doar pe web.
+
+Aplicațiile native sunt învelișuri Capacitor (`native/boabe/`, `native/casa/`) care împachetează fișierele din `public/` (fără server live). De aceea:
+
+- **`BOABE_CONFIG.apiBase`**: `''` pe web, `'https://boabe.vladvdorin.workers.dev'` (sau domeniul final) în aplicațiile native. Orice apel la API trece prin `Boabe.api(path, opts)`, iar orice poză prin `Boabe.mediaUrl(path)`. Niciun `fetch('/api/...')` direct.
+- **CORS**: Worker-ul răspunde la `/api/*` și `/m/*` pentru originile `capacitor://localhost`, `https://localhost` și `http://localhost` (plus aceeași origine). Preflight `OPTIONS` cu `Authorization, Content-Type`.
+- **`BOABE_CONFIG.native`**: `true` doar în aplicațiile native. `public/shared/native.js` (`window.BoabeNative`) face legătura cu pluginurile: login Google/Apple nativ, token FCM pentru push, scanare cu camera. Pe web toate funcțiile lui întorc `null`/`false`, iar aplicațiile folosesc ce au acum.
+
+## Poze (Cloudflare R2)
+
+Bucket R2 `boabe-media`, legat la Worker ca `MEDIA`.
+
+- **Încărcare:** `POST /api/media?kind={cover|gallery|menu|card|logo|section}` cu corpul brut al imaginii (`Content-Type: image/webp | image/jpeg | image/png`), maximum **1,5 MB**. Doar owner/manager. Browserul redimensionează înainte de upload (latura mare 1600 px pentru cover/gallery/card/section, 800 px pentru menu, 320 px pentru logo; WebP calitate ~0,82). Răspuns: `{ ok: true, url: '/m/cafes/{cafeId}/{id}.webp' }`, cu `id` = `[A-Za-z0-9_-]{10,40}`.
+- **Servire:** `GET /m/cafes/{cafeId}/{file}` din R2, `cache-control: public, max-age=31536000, immutable`, tipul corect. 404 dacă lipsește.
+- **Ștergere:** `DELETE /api/media` `{ url }`. Doar owner/manager, doar pozele cafenelei lui.
+- **Limită:** maximum 300 de fișiere pe cafenea (409 `media-limit`).
+- **În Firestore** o poză e mereu calea relativă `'/m/cafes/{cafeId}/{file}'` sau `''`. Regulile acceptă doar căi cu `cafeId`-ul propriu: `^/m/cafes/{cafeId}/[A-Za-z0-9_-]{10,40}[.](webp|jpg|png)$`.
+- `brand.logo` acceptă în continuare și data URL-ul vechi (sub 60 000 de caractere), pentru compatibilitate.
+
+## Cardul, versiunea 2 (`cafes/{cafeId}.brand`)
+
+Câmpuri noi, toate opționale (lipsa lor înseamnă valoarea implicită, deci cardurile vechi arată la fel):
+
+```js
+brand: {
+  c1, c2, pattern, font, ini, logo,          // ca înainte; pattern primește în plus 'puncte' | 'valuri' | 'grila'
+  c1b: '',                // '' sau #rrggbb: a doua culoare, pentru gradient (c1 -> c1b)
+  text: '',               // '' (automat, alb sau negru după contrast) sau #rrggbb
+  layout: 'clasic',       // 'clasic' | 'centrat' | 'minimal' | 'poza'
+  stampIcon: 'cana',      // 'cana' | 'boaba' | 'inima' | 'stea' | 'frunza' | 'croissant' | 'logo'
+  stampShape: 'cerc',     // 'cerc' | 'rotunjit' | 'patrat'
+  radius: 'mare',         // 'mic' | 'mediu' | 'mare'
+  bgImage: '',            // '' sau poză R2: imaginea de fundal a cardului
+  bgDim: 40,              // 0..90: cât de mult se întunecă poza de fundal (procente)
+  showName: true          // numele cafenelei pe card
+}
+```
+
+`font` primește în plus `'Playfair Display' | 'Caveat' | 'Bebas Neue'` (fonturi găzduite în `public/shared/fonts/`, licență OFL). Lista completă e în `Boabe.FONTS`, iar regulile o repetă.
+
+Cafeneaua scrie `brand` ca înainte (owner/manager).
+
+## Pagina cafenelei (`cafes/{cafeId}/site/page`)
+
+Pagina publică a cafenelei, construită din secțiuni. O citește oricine. Scriu owner/manager. Dacă documentul lipsește, aplicația arată pagina implicită (`BoabePage.defaultPage(cafe)`), construită din `info`.
+
+```js
+{
+  template: 'clasic',     // 'clasic' | 'minimal' | 'indraznet' | 'poveste': punctul de plecare ales
+  theme: {
+    mode: 'light',        // 'light' | 'dark'
+    bg: '#faf7f2', surface: '#ffffff', text: '#1b1714', accent: '#0e4a43',   // #rrggbb
+    headFont: 'Fraunces', bodyFont: 'Manrope',   // din Boabe.FONTS
+    radius: 'mare'        // 'mic' | 'mediu' | 'mare'
+  },
+  cover: {
+    image: '',            // poză R2 sau ''
+    title: '',            // 0..80 ('' = numele cafenelei)
+    subtitle: '',         // 0..160
+    style: 'poza'         // 'poza' | 'culoare' | 'card' (cardul de fidelitate ca element principal)
+  },
+  sections: [ Section ],  // maximum 30, în ordinea afișării
+  updatedAt: Timestamp, updatedBy: uid
+}
+```
+
+**Section**: `{ id: '[a-z0-9]{4,20}', type, on: true, ...câmpuri }`. Tipuri și câmpuri (limitele sunt lungimi de text sau numere de elemente):
+
+| type | câmpuri |
+| --- | --- |
+| `text` | `title` ≤80, `body` ≤2000 (paragrafe separate prin rând gol; `**bold**` permis) |
+| `story` | `kicker` ≤40, `title` ≤80, `chapters` ≤6 × `{ k ≤40, title ≤80, body ≤400 }` |
+| `quote` | `text` ≤300, `author` ≤80 |
+| `image` | `image` (R2), `caption` ≤120 |
+| `gallery` | `title` ≤80, `images` ≤12 × poză R2 |
+| `menu` | `title` ≤80. Conținutul vine din `site/menu` |
+| `hours` | `title` ≤80, `rows` ≤8 × `{ days ≤40, hours ≤40 }`, `note` ≤120 |
+| `location` | `title` ≤80, `address` ≤120, `city` ≤60, `mapsUrl` (URL), `note` ≤200 |
+| `social` | `title` ≤80, `links` ≤10 × `{ kind, url, label ≤40 }`, `kind`: `instagram` `facebook` `tiktok` `youtube` `website` `whatsapp` `email` `phone` `maps` `custom` |
+| `buttons` | `items` ≤6 × `{ label ≤40, url }` |
+| `booking` | `title` ≤80, `body` ≤600, `types` ≤8 × text ≤40, `open` și `close` `'HH:MM'`, `maxHours` 1..12, `maxGuests` 1..500, `note` ≤300 |
+| `reviews` | `title` ≤80 |
+| `faq` | `title` ≤80, `items` ≤12 × `{ q ≤120, a ≤600 }` |
+| `wifi` | `title` ≤80, `network` ≤60, `password` ≤60 |
+| `announcement` | `text` ≤200, `tone`: `'info'` \| `'accent'` |
+
+Regulile verifică doar forma de sus (chei permise, `sections` listă ≤30, `theme`/`cover` hărți, `updatedAt == request.time`), nu fiecare secțiune. **Siguranța e în afișare:** `BoabePage` afișează orice text escapat (`Boabe.esc`) și orice URL prin `Boabe.safeUrl(url)`, care acceptă doar `https:`, `http:`, `mailto:`, `tel:` și căile R2 proprii. Editorul validează limitele de mai sus înainte de salvare.
+
+**Șabloane** (`BoabePage.TEMPLATES`): fiecare dă o temă și o listă de secțiuni de pornire, completate din `info`:
+
+- `clasic`: copertă cu poză, anunț, program, locație, meniu, recenzii, social.
+- `minimal`: fundal deschis, fără poze, text, program, locație, social.
+- `indraznet`: mod întunecat, accent puternic, copertă tip card, galerie, meniu, recenzii.
+- `poveste`: ca pilotul Jaded: copertă, `story`, `quote`, meniu, `booking`, locație, social.
+
+Alegerea unui șablon înlocuiește tema și secțiunile (cu confirmare). Apoi totul se poate modifica.
+
+## Meniul (`cafes/{cafeId}/site/menu`)
+
+O citește oricine. Scriu owner/manager.
+
+```js
+{
+  currency: 'lei',                     // ≤8
+  categories: [                        // ≤30
+    { id, name /* ≤40 */, items: [     // ≤60 pe categorie
+      { id, name /* ≤60 */, desc /* ≤200 */, price /* ≤20, text: '14' sau '14 / 18' */,
+        image /* R2 sau '' */, tags /* ≤4 din: 'nou' 'popular' 'vegan' 'fara-lactoza' 'fara-gluten' 'picant' */,
+        available: true }
+    ] }
+  ],
+  updatedAt: Timestamp, updatedBy: uid
+}
+```
+
+## Recenzii (`cafes/{cafeId}/reviews/{uid}`)
+
+O recenzie pe client și cafenea (ID-ul e uid-ul clientului). O citește oricine. **Scrie doar Worker-ul** (validează, apoi recalculează media pe cafenea).
+
+```js
+{
+  uid, name: 'Maria P.',     // prenumele și inițiala, din users/{uid}.name
+  stars: 5,                  // 1..5
+  text: '',                  // 0..1000
+  createdAt: Timestamp, updatedAt: Timestamp,
+  reply: null,               // sau { text ≤600, at: Timestamp, by: uid }: răspunsul cafenelei
+  hidden: false              // îl setează doar Boabe (moderare); recenziile ascunse nu se afișează și nu intră în medie
+}
+```
+
+Pe `cafes/{cafeId}` Worker-ul ține `rating: { avg: 4.6, count: 23 }` (media cu o zecimală).
+
+Poate lăsa recenzie doar un client care are card la cafenea **și** a primit măcar o ștampilă (`lastStampAt` există pe card).
+
+## Rezervări și închirierea localului (`cafes/{cafeId}/bookings/{bookingId}`)
+
+```js
+{
+  uid, name, phone, email,           // din contul clientului
+  type: 'Atelier',                   // unul din booking.types
+  date: '2026-03-14',                // YYYY-MM-DD
+  start: '18:00',                    // HH:MM
+  hours: 2,                          // 1..12
+  guests: 20,                        // 1..500
+  details: '',                       // 0..1000
+  status: 'pending',                 // 'pending' | 'confirmed' | 'declined' | 'cancelled'
+  reply: '',                         // 0..500, mesajul cafenelei la confirmare sau refuz
+  createdAt: Timestamp, updatedAt: Timestamp,
+  decidedBy: ''                      // uid-ul staff-ului care a decis
+}
+```
+
+- **Creare:** clientul, pentru el (`uid == auth.uid`), cu `status: 'pending'`, `reply: ''`, `decidedBy: ''`. Cafeneaua trebuie să fie `active`.
+- **Client:** își citește rezervările și poate schimba doar `status` din `pending`/`confirmed` în `cancelled` (+ `updatedAt`).
+- **Staff (owner/manager):** citește toate rezervările cafenelei, schimbă `status` (`confirmed`/`declined`), `reply`, `decidedBy`, `updatedAt`. Barista le poate doar citi.
+- După decizie, aplicația de staff cheamă `POST /api/notify {type:'booking', bookingId}`, iar Worker-ul trimite push clientului.
+
+## API nou (Worker)
+
+| Metodă și rută | Cine | Ce face |
+| --- | --- | --- |
+| `POST /api/media?kind=` | owner, manager | Încarcă o poză în R2, vezi mai sus |
+| `DELETE /api/media` `{url}` | owner, manager | Șterge o poză a cafenelei |
+| `GET /m/cafes/{cafeId}/{file}` | oricine | Servește poza din R2 |
+| `POST /api/reviews` `{cafeId, stars, text}` | client cu card și cel puțin o ștampilă | Creează sau actualizează recenzia, recalculează `rating` |
+| `DELETE /api/reviews` `{cafeId}` | clientul | Își șterge recenzia, recalculează `rating` |
+| `POST /api/reviews/reply` `{uid, text}` | owner, manager | Răspunsul cafenelei (`text: ''` îl șterge) |
+| `POST /api/admin/reviews/hide` `{cafeId, uid, hidden}` | platform admin | Ascunde sau reafișează o recenzie, recalculează `rating` |
+| `POST /api/notify` `{type:'booking', bookingId}` | owner, manager | Push clientului cu decizia |
+| `POST /api/push` `{fcmToken}` / `DELETE /api/push` `{fcmToken}` | client | Token FCM din aplicația nativă, în `users/{uid}.fcmTokens` (maximum 5). Push-ul pleacă și prin FCM HTTP v1 când `FCM_ENABLED == 'true'` |
+| `GET /.well-known/apple-app-site-association`, `GET /.well-known/assetlinks.json` | oricine | Pentru linkurile `/j/*` și `/?cafe=` deschise direct în aplicație. Valorile vin din variabilele `APPLE_TEAM_ID` și `ANDROID_SHA256` (goale = 404) |
+
+Coduri noi de eroare: `media-limit`, `too-large`, `bad-type` (400/409/413), `no-visit` (403, recenzie fără ștampilă).
+
+## Module comune noi din browser
+
+- `public/shared/page.js` (`window.BoabePage`): `TEMPLATES`, `SECTION_TYPES` (cu limitele de mai sus), `defaultPage(cafe)`, `applyTemplate(name, cafe)`, `renderPage(el, { cafe, page, menu, reviews, card, user, mode })` (`mode`: `'app'` sau `'preview'`; în preview butoanele nu trimit nimic), `cardHtml(cafe, card, opts)` (cardul v2, folosit și de portofel și de editor), `themeVars(theme)`, `validatePage(page)` și `validateMenu(menu)` (întorc lista de erori, pentru editor).
+- `Boabe.api(path, opts)`, `Boabe.mediaUrl(path)`, `Boabe.safeUrl(url)`, `Boabe.uploadImage(file, kind)` (redimensionează și încarcă, întoarce calea R2).
+- `public/shared/native.js` (`window.BoabeNative`): `isNative()`, `signInGoogle()`, `signInApple()` (întorc un credential Firebase sau `null`), `pushToken()` (token FCM sau `null`), `scan()` (codul citit sau `null`).
+
+## Consola cafenelei în Boabe Casă (`/staff/`)
+
+Taburi noi pentru owner/manager: **Pagina** (șablon, temă, copertă, secțiuni: adaugă, mută, ascunde, șterge, editează; previzualizare live pe un telefon), **Card** (designerul de card v2 cu previzualizare), **Meniu**, **Recenzii** (răspunsuri), **Rezervări** (confirmă sau refuză; barista doar vede). Casa rămâne prima pentru toate rolurile.
