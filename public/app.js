@@ -698,7 +698,7 @@
       const gift = i === p.stamps;
       const on = gift ? full : i < live;
       const popped = pop && on && (gift ? pop.to >= p.stamps && pop.from < p.stamps : i >= pop.from && i < pop.to);
-      h += '<span class="slot' + (gift ? ' gift' : '') + (on ? ' on' : '') + (popped ? ' pop' : '') + '"' + (popped && gift ? ' style="animation-delay:.25s"' : '') + '>' + (gift ? GIFT : on ? CUP : '') + '</span>';
+      h += '<span class="slot' + (gift ? ' gift' : '') + (on ? ' on' : '') + (popped ? ' just' : '') + '"' + (popped && gift ? ' style="animation-delay:.25s"' : '') + '>' + (gift ? GIFT : on ? CUP : '') + '</span>';
     }
     return h + '</div>';
   }
