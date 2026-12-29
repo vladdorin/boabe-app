@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boabe · prezentare pentru cafenele</title>
+<meta name="description" content="Boabe: card de fidelitate digital, cu brandul cafenelei, pentru cafenelele independente.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='16' cy='16' rx='10' ry='14' transform='rotate(-28 16 16)' fill='%23ff5a36'/%3E%3Cpath d='M10 6c6 6 6 14 12 20' stroke='%232a1a13' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>
+  // Mod client (implicit) sau mod agent: ?mod=agent / ?mod=client, apoi ținut minte în localStorage.
+  (function () {
+    var KEY = 'boabe-prezentare-mod', m = null;
+    try { m = new URLSearchParams(location.search).get('mod'); } catch (e) {}
+    if (m === 'agent' || m === 'client') { try { localStorage.setItem(KEY, m); } catch (e) {} }
+    else { try { m = localStorage.getItem(KEY); } catch (e) {} }
+    if (m === 'agent') document.documentElement.classList.add('agent');
+  })();
+</script>
+<style>
+@font-face { font-family: 'Fraunces'; font-weight: 700; font-display: swap; src: url(assets/fonts/Fraunces-700-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Fraunces'; font-weight: 700; font-display: swap; src: url(assets/fonts/Fraunces-700-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Manrope'; font-weight: 500 800; font-display: swap; src: url(assets/fonts/Manrope-500-800-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Manrope'; font-weight: 500 800; font-display: swap; src: url(assets/fonts/Manrope-500-800-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+:root {
+  --esp: #1b1714; --esp2: #2a1f1a; --esp3: #3a2c24;
+  --orange: #ff5a36; --orange-d: #e0431f;
+  --cream: #f6efe6; --paper: #fffaf4; --sand: #efe4d6; --line: #e4d6c4;
+  --ink: #241c17; --muted: #6f6258;
+  --hl: #ffe45c;
+  --side: 268px;
+  --serif: 'Fraunces', Georgia, serif;
+  --sans: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 24px; }
+body { margin: 0; background: var(--cream); color: var(--ink); font: 500 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+img { max-width: 100%; display: block; }
+a { color: inherit; }
+h1, h2, h3, h4 { font-family: var(--serif); font-weight: 700; line-height: 1.12; margin: 0; letter-spacing: -0.01em; }
+p { margin: 0 0 .8em; }
+strong, b { font-weight: 800; }
+
+/* Marker galben, ca un highlighter: doar pe expresiile cheie */
+mark {
+  color: inherit; padding: 0 .14em; margin: 0 -.14em;
+  background: linear-gradient(100deg, rgba(255,228,92,0) 0%, rgba(255,228,92,.95) 3%, var(--hl) 50%, rgba(255,228,92,.85) 96%, rgba(255,228,92,0) 100%);
+  background-size: 100% 78%; background-position: 0 70%; background-repeat: no-repeat;
+  border-radius: .2em .5em .3em .45em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.dark mark, .agent-note mark, .band mark, .term mark { color: var(--esp); }
+
+/* ---------- Navigare (doar pe ecran) ---------- */
+.side {
+  position: fixed; inset: 0 auto 0 0; width: var(--side); background: var(--esp); color: #f3e9dd;
+  display: flex; flex-direction: column; padding: 26px 18px 18px; z-index: 20; overflow-y: auto;
+}
+.brand { display: flex; align-items: center; gap: 10px; font: 700 22px/1 var(--serif); color: #fff; text-decoration: none; }
+.brand svg { width: 30px; height: 30px; }
+.brand small { font: 700 11px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: #c9b8a6; margin-left: 2px; }
+.mode { margin: 22px 0 8px; background: var(--esp2); border-radius: 14px; padding: 12px 14px; }
+.switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; font-weight: 700; font-size: 14px; }
+.switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.switch .track { width: 44px; height: 26px; border-radius: 99px; background: #5a4a3f; position: relative; flex: none; transition: background .2s; }
+.switch .track::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .2s; }
+.switch input:checked + .track { background: var(--orange); }
+.switch input:checked + .track::after { transform: translateX(18px); }
+.switch input:focus-visible + .track { outline: 2px solid var(--hl); outline-offset: 2px; }
+.mode p { margin: 6px 0 0; font-size: 12px; line-height: 1.45; color: #bfae9c; }
+.toc { list-style: none; margin: 14px 0 0; padding: 0; counter-reset: toc; }
+.toc li { margin: 1px 0; }
+.toc .group { margin: 16px 0 6px; padding: 0 10px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--orange); font-weight: 800; }
+.toc a { display: flex; gap: 10px; align-items: baseline; padding: 7px 10px; border-radius: 10px; text-decoration: none; font-size: 14px; color: #e6d9cb; line-height: 1.3; }
+.toc a span { font-size: 11px; color: #9c8a79; font-weight: 800; min-width: 18px; }
+.toc a:hover { background: var(--esp2); }
+.toc a.on { background: var(--orange); color: #fff; }
+.toc a.on span { color: #ffe2d8; }
+.side-foot { margin-top: auto; padding-top: 18px; display: grid; gap: 8px; }
+.btn-side { display: block; text-align: center; padding: 10px 12px; border-radius: 12px; border: 1px solid #4a3a30; background: transparent; color: #f3e9dd; font: 700 13px var(--sans); text-decoration: none; cursor: pointer; }
+.btn-side:hover { background: var(--esp2); }
+.btn-side.primary { background: var(--orange); border-color: var(--orange); color: #fff; }
+
+.topbar { display: none; }
+
+main { margin-left: var(--side); padding: 32px 32px 64px; }
+.sheet {
+  max-width: 940px; margin: 0 auto 36px; background: var(--paper); border-radius: 26px; padding: 60px 64px 56px;
+  box-shadow: 0 1px 0 rgba(0,0,0,.03), 0 24px 60px -30px rgba(60,35,20,.35); position: relative; overflow: hidden;
+}
+
+/* Elemente vizibile doar într-un mod */
+.agent-only { display: none !important; }
+html.agent .agent-only { display: block !important; }
+html.agent .client-only { display: none !important; }
+html.agent li.agent-only { display: list-item !important; }
+html.agent span.agent-only { display: inline !important; }
+
+/* ---------- Tipografie de secțiune ---------- */
+.kicker { display: inline-flex; align-items: center; gap: 10px; font: 800 12px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--orange); margin-bottom: 14px; }
+.kicker b { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--orange); color: #fff; letter-spacing: 0; font-size: 12px; }
+.sheet h2 { font-size: 40px; margin-bottom: 14px; color: var(--esp); }
+.lead { font-size: 20px; line-height: 1.5; color: var(--esp3); margin-bottom: 28px; max-width: 46em; font-weight: 600; }
+h3 { font-size: 22px; margin-bottom: 8px; color: var(--esp); }
+h4 { font: 800 15px/1.3 var(--sans); margin-bottom: 4px; color: var(--esp); letter-spacing: 0; }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+.cap { font-size: 13px; color: var(--muted); margin-top: 10px; line-height: 1.45; }
+
+/* ---------- Cadre pentru capturi ---------- */
+.phone { background: #151110; border-radius: 30px; padding: 7px; box-shadow: 0 18px 40px -22px rgba(30,15,5,.6), inset 0 0 0 1px #3b302a; position: relative; }
+.phone img { border-radius: 24px; width: 100%; aspect-ratio: 390 / 844; object-fit: cover; object-position: top; background: #eee; }
+.phone::before { content: ''; position: absolute; top: 13px; left: 50%; transform: translateX(-50%); width: 26%; height: 5px; border-radius: 9px; background: #151110; opacity: .0; }
+.phone.short img { aspect-ratio: 390 / 720; }
+.browser { background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 18px 44px -26px rgba(30,15,5,.55), 0 0 0 1px var(--line); }
+.browser .bar { height: 26px; background: #efe7dd; display: flex; align-items: center; gap: 6px; padding: 0 12px; }
+.browser .bar i { width: 9px; height: 9px; border-radius: 50%; background: #d6c7b6; }
+.browser .bar i:first-child { background: #ff8a70; }
+.browser img { width: 100%; }
+
+/* ---------- Copertă ---------- */
+.cover { background: radial-gradient(120% 80% at 85% 0%, #3b2a20 0%, var(--esp) 55%) ; color: #f6ece1; padding: 0; min-height: 760px; display: flex; flex-direction: column; }
+.cover-in { padding: 56px 64px 0; flex: 1; display: grid; grid-template-columns: 1.05fr .95fr; gap: 28px; align-items: center; }
+.cover .brand { font-size: 52px; margin-bottom: 30px; gap: 14px; letter-spacing: -0.02em; }
+.cover .brand svg { width: 56px; height: 56px; }
+.cover .doc-type { font: 800 13px/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--orange); margin-bottom: 16px; }
+.cover .promise { font: 700 40px/1.14 var(--serif); color: #fff; margin-bottom: 22px; max-width: 13em; letter-spacing: -0.015em; }
+.cover .promise mark { color: var(--esp); }
+.cover .sub { font-size: 17px; color: #d8c8b8; max-width: 27em; }
+.mock { position: relative; height: 420px; }
+.laptop { position: absolute; right: -20px; top: 30px; width: 108%; }
+.laptop .scr { background: #0d0b0a; border-radius: 14px 14px 0 0; padding: 9px 9px 0; box-shadow: 0 0 0 1px #3b302a; }
+.laptop .scr img { border-radius: 4px 4px 0 0; aspect-ratio: 1280 / 800; object-fit: cover; object-position: top; }
+.laptop .base { height: 12px; background: linear-gradient(#cdbfb0, #8f8073); border-radius: 0 0 14px 14px; margin: 0 -18px; }
+.mock .phone { position: absolute; width: 150px; left: -6px; bottom: 0; transform: rotate(-4deg); }
+.cover-foot { margin: 34px 64px 48px; background: var(--paper); color: var(--ink); border-radius: 22px; padding: 22px 26px; display: grid; grid-template-columns: auto 1fr; gap: 26px; align-items: center; }
+.qr { width: 138px; height: 138px; background: #fff; border-radius: 12px; padding: 6px; box-shadow: 0 0 0 1px var(--line); display: grid; place-items: center; }
+.qr svg { width: 100%; height: 100%; display: block; }
+.qr.big { width: 170px; height: 170px; }
+.cover-foot h3 { font-size: 24px; margin-bottom: 6px; }
+.cover-foot .url { font: 800 17px/1.3 var(--sans); color: var(--orange-d); text-decoration: none; word-break: break-all; }
+.cover-foot p { margin: 8px 0 0; font-size: 15px; color: var(--esp3); }
+.cover .agent-badge { display: inline-block; margin-left: 10px; vertical-align: middle; background: var(--orange); color: #fff; font: 800 11px/1 var(--sans); letter-spacing: .1em; padding: 6px 9px; border-radius: 99px; }
+
+/* ---------- Note pentru agent ---------- */
+.agent-note { background: var(--esp); color: #f3e9dd; border-radius: 16px; padding: 16px 20px 14px 20px; margin: 22px 0 0; position: relative; border-left: 6px solid var(--orange); font-size: 14.5px; line-height: 1.5; break-inside: avoid; }
+.agent-note::before { content: 'Pentru agent'; display: block; font: 800 11px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--orange); margin-bottom: 8px; }
+.agent-note p:last-child, .agent-note ul:last-child { margin-bottom: 0; }
+.agent-note ul { margin: 0; padding-left: 18px; }
+.agent-note li { margin: 3px 0; }
+.agent-note q { quotes: '„' '”'; font-style: italic; color: #fff; }
+.agent-note strong { color: #fff; }
+
+/* ---------- Componente ---------- */
+.grid { display: grid; gap: 22px; }
+.g2 { grid-template-columns: 1fr 1fr; } .g3 { grid-template-columns: repeat(3, 1fr); } .g4 { grid-template-columns: repeat(4, 1fr); } .g5 { grid-template-columns: repeat(5, 1fr); }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 22px; break-inside: avoid; }
+.card.sand { background: var(--sand); border-color: transparent; }
+.num { font: 700 46px/1 var(--serif); color: var(--orange); margin-bottom: 10px; }
+.idea h3 { font-size: 23px; }
+.icon { width: 40px; height: 40px; border-radius: 12px; background: var(--esp); display: grid; place-items: center; margin-bottom: 12px; }
+.icon svg { width: 22px; height: 22px; stroke: #fff; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.icon.o { background: var(--orange); }
+.mini { display: flex; gap: 12px; align-items: flex-start; }
+.mini .icon { margin: 0; flex: none; width: 36px; height: 36px; }
+.mini h4 { margin-top: 2px; }
+.mini p { font-size: 14px; color: var(--muted); margin: 0; line-height: 1.45; }
+
+.band { background: var(--esp); color: #f3e9dd; border-radius: 20px; padding: 24px 28px; }
+.band h3 { color: #fff; }
+.band p { color: #e2d4c5; margin: 0; }
+.band.orange { background: var(--orange); color: #fff; }
+.band.orange p, .band.orange h3 { color: #fff; }
+
+.prob { border-top: 4px solid var(--esp); }
+.prob .tag { font: 800 12px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; display: block; }
+.prob ul { margin: 0; padding-left: 18px; font-size: 15px; }
+.prob li { margin: 4px 0; }
+
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; counter-reset: st; }
+.step .phone { margin-bottom: 16px; }
+.step .n { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--orange); color: #fff; font: 800 16px var(--sans); margin-bottom: 10px; }
+.step h4 { font-size: 16px; }
+.step p { font-size: 14px; color: var(--muted); margin: 0; line-height: 1.45; }
+
+.counts { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin: 8px 0 18px; }
+.count { background: var(--esp); color: #fff; border-radius: 14px; padding: 14px 12px 12px; text-align: left; }
+.count b { display: block; font: 700 34px/1 var(--serif); color: var(--orange); margin-bottom: 6px; }
+.count span { font-size: 12.5px; line-height: 1.3; display: block; color: #eadccd; font-weight: 700; }
+.cards8 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; align-items: start; }
+.cards8 img { border-radius: 14px; width: 100%; background: #ece4da; }
+
+.tpls { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px 12px; }
+.tpl .phone { border-radius: 20px; padding: 4px; }
+.tpl .phone img { border-radius: 16px; aspect-ratio: 390 / 700; }
+.tpl figcaption { text-align: center; font: 800 13px var(--sans); margin-top: 7px; color: var(--esp); }
+figure { margin: 0; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.chips li { background: #fff; border: 1px solid var(--line); border-radius: 99px; padding: 5px 12px; font-size: 13.5px; font-weight: 700; color: var(--esp3); }
+.chips.dark li { background: var(--esp2); color: #f3e9dd; border-color: transparent; }
+.tags li { font-size: 12.5px; padding: 3px 10px; }
+
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: start; }
+.split.wide-l { grid-template-columns: 1.15fr .85fr; }
+.list { margin: 0; padding: 0; list-style: none; }
+.list li { position: relative; padding-left: 26px; margin: 8px 0; }
+.list li::before { content: ''; position: absolute; left: 2px; top: .5em; width: 12px; height: 12px; border-radius: 4px; background: var(--orange); transform: rotate(45deg) scale(.8); }
+
+.col3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; align-items: start; }
+.col3 .phone { margin-top: 14px; }
+.col3 p { font-size: 15px; }
+
+.offers { display: grid; gap: 10px; }
+.offers img { border-radius: 16px; box-shadow: 0 12px 30px -18px rgba(30,15,5,.6); }
+
+.roles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.roles div { background: var(--sand); border-radius: 12px; padding: 10px 12px; font-size: 13px; line-height: 1.4; }
+.roles b { display: block; font-size: 14px; margin-bottom: 2px; }
+
+.soon { display: inline-block; background: #fff0d6; color: #8a5300; border: 1px solid #f3d6a6; font: 800 11px/1 var(--sans); letter-spacing: .06em; text-transform: uppercase; padding: 4px 8px; border-radius: 99px; vertical-align: middle; white-space: nowrap; }
+
+table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14.5px; }
+.cmp th, .cmp td { padding: 12px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); line-height: 1.4; }
+.cmp thead th { font: 800 13px/1.2 var(--sans); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); border-bottom: 2px solid var(--esp); }
+.cmp thead th.us { color: #fff; background: var(--esp); border-radius: 12px 12px 0 0; }
+.cmp td.us { background: #fff3ee; font-weight: 700; color: var(--esp); }
+.cmp tbody th { font: 800 14px/1.35 var(--sans); color: var(--esp); width: 22%; }
+.cmp tr:last-child td.us { border-radius: 0 0 12px 12px; }
+.y, .n2, .m { display: inline-block; width: 18px; height: 18px; border-radius: 50%; vertical-align: -3px; margin-right: 6px; position: relative; }
+.y { background: #2e8b57; } .y::after { content: ''; position: absolute; left: 6px; top: 3px; width: 4px; height: 8px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.n2 { background: #c9b9a8; } .n2::after { content: ''; position: absolute; left: 4px; top: 8px; width: 10px; height: 2px; background: #fff; }
+
+.timeline { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; counter-reset: tl; }
+.timeline li { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px 16px 14px; counter-increment: tl; position: relative; }
+.timeline li::before { content: counter(tl); display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--esp); color: #fff; font: 800 13px var(--sans); margin-bottom: 8px; }
+.timeline h4 { font-size: 15px; }
+.timeline p { font-size: 13.5px; color: var(--muted); margin: 0; line-height: 1.45; }
+.terms { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.term { background: var(--esp); color: #fff; border-radius: 16px; padding: 18px 16px; }
+.term b { display: block; font: 700 21px/1.15 var(--serif); margin-bottom: 6px; color: #fff; }
+.term span { font-size: 13.5px; color: #e2d4c5; line-height: 1.4; display: block; }
+.term.o { background: var(--orange); } .term.o span { color: #fff; }
+
+.faq { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 22px; }
+.qa { break-inside: avoid; border-top: 2px solid var(--esp); padding-top: 12px; }
+.qa h4 { font-size: 16px; margin-bottom: 6px; }
+.qa p { font-size: 14.5px; margin: 0; color: var(--esp3); }
+
+.next { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: center; margin-top: 26px; }
+
+/* ---------- Secțiuni pentru agent ---------- */
+.sheet.agent-sheet { border-top: 10px solid var(--orange); }
+.agent-sheet .kicker { color: var(--orange-d); }
+.script { display: grid; gap: 12px; }
+.beat { display: grid; grid-template-columns: 92px 1fr; gap: 16px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 14px 18px; break-inside: avoid; }
+.beat time { font: 800 14px/1.2 var(--sans); color: var(--orange-d); }
+.beat time small { display: block; color: var(--muted); font-size: 12px; font-weight: 700; margin-top: 3px; }
+.beat h4 { font-size: 16px; }
+.beat p { margin: 4px 0 0; font-size: 14.5px; }
+.say { display: block; margin-top: 6px; padding: 8px 12px; background: var(--sand); border-radius: 10px; font-size: 14px; font-style: italic; color: var(--esp3); }
+.demo-steps { list-style: none; padding: 0; margin: 0; counter-reset: ds; display: grid; gap: 10px; }
+.demo-steps li { counter-increment: ds; display: grid; grid-template-columns: 36px 1fr; gap: 12px; align-items: start; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; break-inside: avoid; font-size: 14.5px; }
+.demo-steps li::before { content: counter(ds); display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--orange); color: #fff; font: 800 14px var(--sans); }
+.demo-steps h4 { margin-bottom: 2px; }
+.demo-steps p { margin: 0; }
+.kbd { display: inline-block; font: 800 12.5px/1 var(--sans); background: var(--esp); color: #fff; padding: 4px 8px; border-radius: 7px; white-space: nowrap; }
+.acc { font: 800 13.5px var(--sans); background: #fff3ee; color: var(--orange-d); padding: 1px 6px; border-radius: 6px; white-space: nowrap; }
+.obj { width: 100%; border-collapse: collapse; font-size: 14px; }
+.obj td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.45; }
+.obj td:first-child { width: 31%; font-weight: 800; color: var(--esp); }
+.obj td:first-child::before { content: '„'; } .obj td:first-child::after { content: '”'; }
+.obj tr { break-inside: avoid; }
+.check { list-style: none; padding: 0; margin: 0; }
+.check li { position: relative; padding-left: 28px; margin: 7px 0; font-size: 14.5px; line-height: 1.45; }
+.check li::before { content: ''; position: absolute; left: 0; top: 2px; width: 16px; height: 16px; border: 2px solid var(--esp); border-radius: 4px; background: #fff; }
+.warn { background: #fff0d6; border: 1px solid #f3d6a6; border-radius: 14px; padding: 14px 18px; font-size: 14.5px; }
+.warn b { color: #8a5300; }
+
+.pg-foot { display: none; }
+
+/* ---------- Ecrane mici ---------- */
+@media screen and (max-width: 1100px) {
+  .side { display: none; }
+  .topbar { display: flex; position: sticky; top: 0; z-index: 30; background: var(--esp); color: #fff; padding: 10px 14px; align-items: center; gap: 10px; }
+  .topbar .brand { font-size: 19px; margin-right: auto; }
+  .topbar .brand svg { width: 26px; height: 26px; }
+  .topbar .switch { font-size: 13px; gap: 8px; }
+  .tb-btn { background: var(--esp2); color: #fff; border: 0; border-radius: 10px; padding: 8px 12px; font: 700 13px var(--sans); cursor: pointer; }
+  .drawer { position: fixed; z-index: 29; top: 52px; left: 0; right: 0; max-height: calc(100vh - 52px); overflow-y: auto; background: var(--esp); padding: 6px 14px 18px; transform: translateY(-110%); transition: transform .22s; box-shadow: 0 20px 40px rgba(0,0,0,.35); }
+  .drawer.open { transform: none; }
+  main { margin-left: 0; padding: 18px 14px 48px; }
+  html { scroll-padding-top: 70px; }
+}
+@media screen and (min-width: 1101px) { .drawer { display: none; } }
+@media screen and (max-width: 820px) {
+  .sheet { padding: 34px 22px 30px; border-radius: 20px; }
+  .sheet h2 { font-size: 30px; }
+  .lead { font-size: 17px; }
+  .cover-in { grid-template-columns: 1fr; padding: 32px 22px 0; }
+  .cover .promise { font-size: 30px; }
+  .cover .brand { font-size: 40px; margin-bottom: 22px; }
+  .cover .brand svg { width: 44px; height: 44px; }
+  .mock { height: 300px; }
+  .laptop { right: 0; width: 100%; top: 0; }
+  .mock .phone { width: 112px; }
+  .cover-foot { margin: 24px 16px 22px; grid-template-columns: 1fr; justify-items: start; padding: 18px; }
+  .g3, .g4, .col3, .faq, .split, .split.wide-l, .g2 { grid-template-columns: 1fr; }
+  .steps { grid-template-columns: 1fr 1fr; gap: 16px; }
+  .counts { grid-template-columns: repeat(3, 1fr); }
+  .cards8 { grid-template-columns: 1fr 1fr; }
+  .tpls { grid-template-columns: repeat(3, 1fr); }
+  .timeline, .terms { grid-template-columns: 1fr 1fr; }
+  .col3 .phone, .phone.limit { max-width: 260px; }
+  .cmp-wrap { overflow-x: auto; margin: 0 -22px; padding: 0 22px; }
+  table.cmp { min-width: 640px; }
+  .beat { grid-template-columns: 1fr; gap: 4px; }
+  .next { grid-template-columns: 1fr; }
+  .roles { grid-template-columns: 1fr; }
+}
+@media screen and (max-width: 360px) { .topbar .switch .lbl { display: none; } }
+@media screen and (max-width: 480px) {
+  .steps { grid-template-columns: 1fr 1fr; }
+  .tpls { grid-template-columns: 1fr 1fr; }
+}
+
+/* ---------- Tipar A4 ---------- */
+@page { size: A4; margin: 13mm 14mm 15mm; }
+@page cover { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
+@media print {
+  html { font-size: 10pt; scroll-behavior: auto; }
+  body { background: #fff; font-size: 9.6pt; line-height: 1.5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .side, .topbar, .drawer, .no-print { display: none !important; }
+  main { margin: 0; padding: 0; }
+  .sheet { max-width: none; margin: 0; padding: 0; border-radius: 0; box-shadow: none; background: #fff; overflow: visible; break-before: page; }
+  .sheet:first-child { break-before: auto; }
+  .sheet.agent-sheet { border-top: 0; }
+  .sheet.cover { page: cover; height: 297mm; min-height: 0; break-after: page; background: radial-gradient(120% 80% at 85% 0%, #3b2a20 0%, var(--esp) 55%); }
+  .cover-in { padding: 20mm 18mm 0; gap: 6mm; }
+  .cover .brand { font-size: 34pt; margin-bottom: 9mm; }
+  .cover .brand svg { width: 36pt; height: 36pt; }
+  .cover .promise { font-size: 27pt; }
+  .cover .sub { font-size: 11pt; }
+  .cover-in { grid-template-columns: 1fr; align-content: start; }
+  .cover .promise { max-width: 15em; }
+  .mock { height: 104mm; width: 150mm; margin: 2mm auto 0; }
+  .laptop { width: 100%; right: 0; top: 0; }
+  .mock .phone { width: 38mm; left: -10mm; bottom: -4mm; border-radius: 22px; padding: 5px; }
+  .mock .phone img { border-radius: 18px; }
+  .cover-foot { margin: 0 18mm 18mm; padding: 6mm 7mm; gap: 7mm; }
+  .qr { width: 34mm; height: 34mm; }
+  .qr.big { width: 34mm; height: 34mm; }
+  .cover-foot h3 { font-size: 16pt; }
+  .cover-foot .url { font-size: 12pt; }
+  .cover-foot p { font-size: 10pt; }
+  .sheet h2 { font-size: 25pt; margin-bottom: 3mm; }
+  .kicker { font-size: 8pt; margin-bottom: 3mm; }
+  .kicker b { width: 18pt; height: 18pt; font-size: 8pt; }
+  .lead { font-size: 12.5pt; margin-bottom: 6mm; }
+  h3 { font-size: 14pt; }
+  h4 { font-size: 10.5pt; }
+  .card { padding: 4.5mm; border-radius: 12px; }
+  .grid { gap: 4.5mm; }
+  .num { font-size: 28pt; margin-bottom: 2mm; }
+  .idea h3 { font-size: 14.5pt; }
+  .icon { width: 28pt; height: 28pt; margin-bottom: 2.5mm; border-radius: 9px; }
+  .icon svg { width: 15pt; height: 15pt; }
+  .mini .icon { width: 24pt; height: 24pt; }
+  .mini p, .step p, .timeline p { font-size: 9pt; }
+  .band { padding: 5mm 6mm; border-radius: 14px; }
+  .prob ul { font-size: 9.6pt; }
+  .steps { gap: 5mm; }
+  .step .n { width: 22pt; height: 22pt; font-size: 10.5pt; margin-bottom: 2mm; }
+  .step h4 { font-size: 10.5pt; }
+  .phone { border-radius: 20px; padding: 4px; box-shadow: none; }
+  .phone img { border-radius: 16px; }
+  .browser { box-shadow: 0 0 0 1px var(--line); }
+  .offers img, .sheet { box-shadow: none; }
+  .offers { gap: 3mm; }
+  .counts { gap: 2.5mm; margin-bottom: 5mm; }
+  .count { padding: 3mm 3mm 2.5mm; border-radius: 10px; }
+  .count b { font-size: 21pt; }
+  .count span { font-size: 8pt; }
+  .cards8 { gap: 3mm; }
+  .cards8 img { border-radius: 9px; }
+  .tpls { gap: 3.5mm 3mm; }
+  .tpl .phone { border-radius: 14px; padding: 3px; }
+  .tpl .phone img { border-radius: 11px; }
+  .tpl figcaption { font-size: 8.5pt; margin-top: 1.5mm; }
+  .chips li { font-size: 8.6pt; padding: 1mm 2.6mm; }
+  .tags li { font-size: 8pt; }
+  .col3 { gap: 6mm; }
+  .col3 p { font-size: 9.6pt; }
+  .col3 .phone { margin-top: 3mm; }
+  .split { gap: 7mm; }
+  .list li { margin: 1.6mm 0; }
+  .roles div { font-size: 8.6pt; padding: 2.4mm 3mm; }
+  .roles b { font-size: 9.4pt; }
+  table.cmp { font-size: 9.2pt; }
+  .cmp th, .cmp td { padding: 2.6mm 3mm; }
+  .cmp thead th { font-size: 8pt; }
+  .cmp tbody th { font-size: 9.2pt; }
+  .timeline { gap: 3.5mm; }
+  .timeline li { padding: 3.5mm; border-radius: 12px; }
+  .timeline h4 { font-size: 10pt; }
+  .term { padding: 4mm; border-radius: 12px; }
+  .term b { font-size: 13pt; }
+  .term span { font-size: 8.8pt; }
+  .faq { gap: 4mm 7mm; }
+  .qa h4 { font-size: 10.5pt; }
+  .qa p { font-size: 9.4pt; }
+  .agent-note { font-size: 9.2pt; padding: 3.5mm 5mm; margin-top: 5mm; border-radius: 12px; }
+  .agent-note::before { font-size: 7.5pt; margin-bottom: 1.5mm; }
+  .beat { grid-template-columns: 24mm 1fr; padding: 3mm 4mm; gap: 4mm; border-radius: 12px; }
+  .beat p, .say { font-size: 9.2pt; }
+  .beat h4 { font-size: 10.5pt; }
+  .script { gap: 3mm; }
+  .demo-steps { gap: 2.6mm; }
+  .demo-steps li { font-size: 9.3pt; padding: 2.8mm 4mm; grid-template-columns: 9mm 1fr; border-radius: 11px; }
+  .demo-steps li::before { width: 20pt; height: 20pt; font-size: 9.5pt; }
+  .obj { font-size: 9.2pt; }
+  .obj td { padding: 2.3mm 3mm; }
+  .check li { font-size: 9.4pt; margin: 1.6mm 0; }
+  .warn { font-size: 9.3pt; padding: 3mm 4mm; }
+  .cap { font-size: 8.4pt; margin-top: 2mm; }
+  .small { font-size: 9pt; }
+  .phone.limit { max-width: 44mm !important; }
+  /* În modul agent, notele au nevoie de loc: imagini puțin mai mici pe paginile pline */
+  html.agent .phone.limit { max-width: 33mm !important; }
+  html.agent .tpl .phone img { aspect-ratio: 390 / 630; }
+  html.agent .cards8 { gap: 2.4mm; }
+  html.agent #cardul .counts { margin-bottom: 3.5mm; }
+  html.agent #cardul .split { margin-top: 4mm !important; }
+  a { text-decoration: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- Bara laterală (ecran mare) -->
+<nav class="side" aria-label="Cuprins">
+  <a class="brand" href="#coperta"><svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16" rx="10" ry="14" transform="rotate(-28 16 16)" fill="#ff5a36"/><path d="M10 6c6 6 6 14 12 20" stroke="#f3e9dd" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>Boabe <small>prezentare</small></a>
+  <div class="mode">
+    <label class="switch"><span>Mod agent</span><input type="checkbox" class="mode-toggle" aria-describedby="mode-help"><span class="track" aria-hidden="true"></span></label>
+    <p id="mode-help" class="client-only">Arată notele de prezentare, scriptul și răspunsurile la obiecții.</p>
+    <p class="agent-only">Notele pentru agent sunt vizibile. Opriți modul înainte să trimiteți linkul unui client.</p>
+  </div>
+  <ol class="toc" data-toc></ol>
+  <div class="side-foot">
+    <a class="btn-side primary" href="https://boabe-poc.vladvdorin.workers.dev" target="_blank" rel="noopener">Deschide demo-ul</a>
+    <button type="button" class="btn-side" data-print>Tipărește / salvează PDF</button>
+  </div>
+</nav>
+
+<!-- Bara de sus (telefon, tabletă) -->
+<header class="topbar">
+  <a class="brand" href="#coperta"><svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16" rx="10" ry="14" transform="rotate(-28 16 16)" fill="#ff5a36"/><path d="M10 6c6 6 6 14 12 20" stroke="#f3e9dd" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>Boabe</a>
+  <label class="switch"><span class="lbl">Mod agent</span><input type="checkbox" class="mode-toggle" aria-label="Mod agent"><span class="track" aria-hidden="true"></span></label>
+  <button type="button" class="tb-btn" data-drawer aria-expanded="false" aria-controls="drawer">Cuprins</button>
+</header>
+<nav class="drawer" id="drawer" aria-label="Cuprins"><ol class="toc" data-toc></ol></nav>
+
+<main id="main">
+
+<!-- 1. COPERTĂ -->
+<section class="sheet cover dark" id="coperta" data-title="Început">
+  <div class="cover-in">
+    <div>
+      <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16" rx="10" ry="14" transform="rotate(-28 16 16)" fill="#ff5a36"/><path d="M10 6c6 6 6 14 12 20" stroke="#f3e9dd" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>Boabe</div>
+      <div class="doc-type"><span class="client-only">Prezentare pentru cafenele</span><span class="agent-only">Ghid pentru agenți · include notele de prezentare</span></div>
+      <h1 class="promise">Cardul de fidelitate al cafenelei dumneavoastră, <mark>în telefonul fiecărui client</mark>.</h1>
+      <p class="sub">O singură aplicație pentru clienți, cu brandul fiecărei cafenele. Fără aparatură nouă și fără să vă faceți o aplicație proprie.</p>
+    </div>
+    <div class="mock" aria-hidden="true">
+      <div class="laptop"><div class="scr"><img src="assets/img/dt-d-page.jpg" alt=""></div><div class="base"></div></div>
+      <div class="phone"><img src="assets/img/ph-app-opencard.jpg" alt=""></div>
+    </div>
+  </div>
+  <div class="cover-foot">
+    <div class="qr" data-qr="https://boabe-poc.vladvdorin.workers.dev" role="img" aria-label="Cod QR către demo"></div>
+    <div>
+      <h3>Încercați demo-ul</h3>
+      <a class="url" href="https://boabe-poc.vladvdorin.workers.dev" target="_blank" rel="noopener">boabe-poc.vladvdorin.workers.dev</a>
+      <p><mark>Deschideți demo-ul pe laptop</mark>: vedeți consola cafenelei și telefonul clientului unul lângă altul. Pe telefon, același link deschide direct aplicația clientului.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 2. PE SCURT -->
+<section class="sheet" id="pe-scurt" data-title="Pe scurt">
+  <div class="kicker"><b>1</b> Pe scurt</div>
+  <h2>Boabe, în trei idei</h2>
+  <p class="lead">Boabe le dă cafenelelor independente <mark>un program de fidelitate digital, cu brandul lor</mark>, fără costurile unei aplicații proprii.</p>
+  <div class="grid g3">
+    <div class="card idea">
+      <div class="num">1</div>
+      <h3>Un card digital, în brandul dumneavoastră</h3>
+      <p>Clientul strânge ștampile în telefon. Cardul are logo-ul, culorile, fontul și ștampilele cafenelei dumneavoastră.</p>
+    </div>
+    <div class="card idea">
+      <div class="num">2</div>
+      <h3>O singură aplicație pentru toate cafenelele</h3>
+      <p>Clientul instalează Boabe o dată și ține acolo cardurile tuturor cafenelelor în care merge. <mark>Un singur cod QR</mark>, la orice casă.</p>
+    </div>
+    <div class="card idea">
+      <div class="num">3</div>
+      <h3>Clienți care revin</h3>
+      <p>Vedeți cine sunt clienții fideli și cât de des vin. Ofertele automate îi aduc înapoi <mark>când nu au mai trecut de o vreme</mark>.</p>
+    </div>
+  </div>
+
+  <h3 style="margin-top:34px">Ce primiți, pe scurt</h3>
+  <div class="grid g2" style="gap:16px 28px; margin-top:14px">
+    <div class="mini"><div class="icon o"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/></svg></div><div><h4>Card de fidelitate cu brandul dvs.</h4><p>Aspect, culori, ștampile și regulile programului, alese de dumneavoastră.</p></div></div>
+    <div class="mini"><div class="icon o"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M9 7h6M9 10.5h6M9 14h3.5"/></svg></div><div><h4>Pagina cafenelei în aplicație</h4><p>Meniu, poveste, program, locație și rețele sociale, pornind de la 10 șabloane.</p></div></div>
+    <div class="mini"><div class="icon o"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></div><div><h4>Recenzii și rezervări</h4><p>Stele de la clienți reali și cereri de rezervare sau închiriere a localului.</p></div></div>
+    <div class="mini"><div class="icon o"><svg viewBox="0 0 24 24"><path d="M3.5 12.5 11.5 4.5H19.5V12.5L11.5 20.5Z"/><circle cx="15.5" cy="8.5" r="1.4"/></svg></div><div><h4>Oferte automate</h4><p>Bun venit, „Revino după pauză” și campanii, cu notificare pe telefon.</p></div></div>
+    <div class="mini"><div class="icon o"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg></div><div><h4>Aplicația echipei, Boabe Casă</h4><p>Scanare, ștampilă dintr-o atingere, recompense. Pe telefon sau tabletă.</p></div></div>
+    <div class="mini"><div class="icon o"><svg viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></svg></div><div><h4>Statistici și lista de clienți</h4><p>Clienți activi, vizite, recompense. Datele rămân ale cafenelei dumneavoastră.</p></div></div>
+  </div>
+
+  <div class="band" style="margin-top:30px">
+    <h3>De unde pornim</h3>
+    <p>Boabe a pornit dintr-o aplicație de fidelitate care <mark>funcționează deja la o cafenea reală</mark>. Am luat ce a mers acolo și am făcut din ea o platformă pentru mai multe cafenele.</p>
+  </div>
+
+  <div class="agent-note agent-only">
+    <p>Deschide cu o întrebare, nu cu produsul: <q>Cum țineți azi evidența clienților care revin?</q> Lasă proprietarul să vorbească un minut. Răspunsul îți spune pe ce să insiști: cartonaș, nimic sau o aplicație scumpă.</p>
+    <p>Cele trei idei de pe pagină sunt tot ce trebuie să rețină. Dacă ai doar două minute, spune-le pe ele și treci la demo.</p>
+  </div>
+</section>
+
+<!-- 3. PROBLEMA -->
+<section class="sheet" id="problema" data-title="Problema">
+  <div class="kicker"><b>2</b> Problema</div>
+  <h2>Între cartonaș și aplicația proprie nu există azi o variantă bună</h2>
+  <p class="lead">În România, programe digitale de fidelitate au de regulă doar lanțurile mari, precum Meron. <mark>Majoritatea cafenelelor independente nu au niciunul.</mark></p>
+
+  <div class="grid g3">
+    <div class="card prob">
+      <span class="tag">Cartonașul cu ștampile</span>
+      <h3>Ieftin, dar orb</h3>
+      <ul>
+        <li>Se pierde sau rămâne acasă.</li>
+        <li>Se poate falsifica.</li>
+        <li><mark>Nu vă spune nimic</mark>: cine sunt clienții, cât de des vin, când nu mai vin.</li>
+      </ul>
+    </div>
+    <div class="card prob">
+      <span class="tag">Aplicația proprie</span>
+      <h3>Completă, dar scumpă</h3>
+      <ul>
+        <li>Costă mult de făcut și de întreținut.</li>
+        <li>Trebuie actualizată și publicată în magazinele de aplicații.</li>
+        <li>Vă ia timp pe care îl puteți petrece în cafenea.</li>
+      </ul>
+    </div>
+    <div class="card prob">
+      <span class="tag">Clientul</span>
+      <h3>Nu instalează zece aplicații</h3>
+      <ul>
+        <li><mark>Nimeni nu instalează câte o aplicație</mark> pentru fiecare cafenea.</li>
+        <li>Aplicațiile mici rămân fără utilizatori.</li>
+        <li>Fără utilizatori, nu aduc nimic cafenelei.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="band orange" style="margin-top:28px">
+    <h3>Ce face Boabe diferit</h3>
+    <p>Păstrează simplitatea cartonașului și adaugă ce îi lipsește. Cardul e digital și vă arată cine revine. <mark style="color:var(--esp)">Cafeneaua nu construiește nimic</mark>, iar clientul instalează o singură aplicație, pe care o folosește în mai multe cafenele.</p>
+  </div>
+
+  <div class="split" style="margin-top:28px; align-items:center">
+    <div>
+      <h3>Brandul rămâne al dumneavoastră</h3>
+      <p>În Boabe, clientul vede cardul și pagina <em>cafenelei dumneavoastră</em>, cu numele, culorile și logo-ul ei. Boabe e doar locul în care stau toate cardurile.</p>
+      <p class="muted small">Exemplu: portofelul unui client cu două cafenele. Fiecare card arată ca brandul cafenelei.</p>
+    </div>
+    <div class="phone limit" style="max-width:230px; justify-self:center"><img src="assets/img/ph-app-wallet2.jpg" alt="Portofelul clientului în Boabe, cu cardurile a două cafenele și codul QR personal"></div>
+  </div>
+
+  <div class="agent-note agent-only">
+    <p>Dacă au cartonașe, cere să vezi unul și întreabă: <q>Știți câți dintre cei cu cartonaș au mai venit luna asta?</q> Nu inventa procente. Nu vorbi urât despre cartonaș: Boabe <strong>îl duce mai departe</strong>.</p>
+  </div>
+</section>
+
+<!-- 4. CUM FUNCȚIONEAZĂ -->
+<section class="sheet" id="cum-functioneaza" data-title="Cum funcționează">
+  <div class="kicker"><b>3</b> Cum funcționează</div>
+  <h2>Patru pași, de la tejghea la recompensă</h2>
+  <p class="lead">Setați programul o singură dată. Apoi, <mark>tot ce face echipa este o scanare</mark> la fiecare comandă.</p>
+  <div class="steps">
+    <div class="step">
+      <div class="phone"><img src="assets/img/ph-pm-preview.jpg" alt="Editorul paginii cafenelei, cu previzualizare"></div>
+      <span class="n">1</span>
+      <h4>Vă alegeți cardul și pagina</h4>
+      <p>Logo, culori, ștampile, recompensă. Vedeți rezultatul pe loc, cum îl va vedea clientul.</p>
+    </div>
+    <div class="step">
+      <div class="phone"><img src="assets/img/ph-out-cafeDemo01-top.jpg" alt="Pagina cafenelei cu butonul Adaugă cardul"></div>
+      <span class="n">2</span>
+      <h4>Clientul scanează QR-ul de pe tejghea</h4>
+      <p>Cardul cafenelei apare în aplicația Boabe, cu brandul dumneavoastră.</p>
+    </div>
+    <div class="step">
+      <div class="phone"><img src="assets/img/ph-m-casa.jpg" alt="Aplicația Boabe Casă, ecranul de scanare"></div>
+      <span class="n">3</span>
+      <h4>Barista scanează codul clientului</h4>
+      <p>Din Boabe Casă, pe telefon sau tabletă. <mark>O atingere</mark> și ștampila e dată.</p>
+    </div>
+    <div class="step">
+      <div class="phone"><img src="assets/img/ph-app-opencard.jpg" alt="Cardul clientului cu ștampilele primite și ofertele"></div>
+      <span class="n">4</span>
+      <h4>Ștampila apare imediat</h4>
+      <p>Clientul o vede live, alături de oferte. La final, primește recompensa.</p>
+    </div>
+  </div>
+  <div class="grid g3" style="margin-top:30px">
+    <div class="card sand"><h4>Fără aparatură nouă</h4><p class="small" style="margin:0">Un telefon sau o tabletă la casă ajung. Nu trebuie cititor special și nici integrare cu casa de marcat.</p></div>
+    <div class="card sand"><h4>Gata în câteva minute</h4><p class="small" style="margin:0">Setarea de bază durează câteva minute. Primiți un <mark>afiș cu QR pentru tejghea</mark>, gata de tipărit.</p></div>
+    <div class="card sand"><h4>Merge și cu semnal slab</h4><p class="small" style="margin:0">Cardul și codul QR al clientului se deschid și când internetul e slab.</p></div>
+  </div>
+  <div class="agent-note agent-only">
+    <p>Aici treci la demo, nu rămâi pe pagină. În vitrină dai o ștampilă din consolă și arăți cum apare pe telefon. Pașii exacți sunt la <a href="#a-demo" style="color:#ffb39f">Demo pas cu pas</a>.</p>
+  </div>
+</section>
+
+<!-- 5. CARDUL -->
+<section class="sheet" id="cardul" data-title="Cardul în brandul dvs.">
+  <div class="kicker"><b>4</b> Ce primește cafeneaua · Cardul</div>
+  <h2>Un card de fidelitate care arată ca cafeneaua dumneavoastră</h2>
+  <p class="lead">Nu un șablon generic. Alegeți <mark>aspectul, culorile, fontul și ștampilele</mark>, iar clientul vede cardul exact așa.</p>
+
+  <div class="counts">
+    <div class="count"><b>8</b><span>aspecte de card</span></div>
+    <div class="count"><b>10</b><span>modele de fundal</span></div>
+    <div class="count"><b>10</b><span>simboluri de ștampilă</span></div>
+    <div class="count"><b>6</b><span>forme de ștampilă</span></div>
+    <div class="count"><b>10</b><span>fonturi</span></div>
+    <div class="count"><b>10</b><span>palete de culori</span></div>
+  </div>
+
+  <div class="cards8">
+    <img src="assets/img/card-1.png" alt="Card verde cu ștampile în formă de ceașcă">
+    <img src="assets/img/card-2.png" alt="Card albastru cu ștampile în formă de boabă">
+    <img src="assets/img/card-3.png" alt="Card negru cu ștampile în formă de inimă">
+    <img src="assets/img/card-4.png" alt="Card roz cu ștampile în formă de stea">
+    <img src="assets/img/card-5.png" alt="Card crem cu ștampile hexagonale">
+    <img src="assets/img/card-6.png" alt="Card polaroid cu ștampile în formă de floare">
+    <img src="assets/img/card-7.png" alt="Card cu degradeu roz și mov">
+    <img src="assets/img/card-8.png" alt="Card împărțit, turcoaz">
+  </div>
+  <p class="cap">Câteva combinații făcute din editorul de card. Pe lângă ele: degradeuri, poză de fundal și logo-ul cafenelei.</p>
+
+  <div class="split" style="margin-top:22px">
+    <div>
+      <h3>Regulile le stabiliți dumneavoastră</h3>
+      <ul class="list">
+        <li><mark>Între 5 și 12 ștampile</mark> până la recompensă.</li>
+        <li>Recompensa, în cuvintele dumneavoastră. De exemplu: „A 10-a cafea din partea casei”.</li>
+        <li>O ștampilă bonus de bun venit, dacă doriți.</li>
+        <li>Termen de expirare pentru ștampile, dacă doriți.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="browser"><div class="bar"><i></i><i></i><i></i></div><img src="assets/img/dt-d-brand.jpg" alt="Editorul de card din Boabe Casă, cu previzualizare"></div>
+      <p class="cap">Editorul de card: schimbați o opțiune și vedeți cardul pe loc.</p>
+    </div>
+  </div>
+  <div class="agent-note agent-only">
+    <p>Momentul care vinde: lasă proprietarul să aleagă el un aspect și o culoare în vitrină. <q>Așa ar arăta cardul vostru.</q></p>
+  </div>
+</section>
+
+<!-- 6. PAGINA CAFENELEI -->
+<section class="sheet" id="pagina" data-title="Pagina cafenelei">
+  <div class="kicker"><b>5</b> Ce primește cafeneaua · Pagina</div>
+  <h2>Pagina cafenelei, construită de dumneavoastră</h2>
+  <p class="lead">Fiecare cafenea are o pagină proprie în aplicație. <mark>Porniți de la un șablon și schimbați tot ce doriți</mark>: culori, fonturi, secțiuni, ordinea lor.</p>
+
+  <div class="tpls">
+    <figure class="tpl"><div class="phone"><img src="assets/img/tpl-clasic.jpg" alt="Șablonul Clasic"></div><figcaption>Clasic</figcaption></figure>
+    <figure class="tpl"><div class="phone"><img src="assets/img/tpl-minimal.jpg" alt="Șablonul Minimal"></div><figcaption>Minimal</figcaption></figure>
+    <figure class="tpl"><div class="phone"><img src="assets/img/tpl-indraznet.jpg" alt="Șablonul Îndrăzneț"></div><figcaption>Îndrăzneț</figcaption></figure>
+    <figure class="tpl"><div class="phone"><img src="assets/img/tpl-poveste.jpg" alt="Șablonul Poveste"></div><figcaption>Poveste</figcaption></figure>
+    <figure class="tpl"><div class="phone"><img src="assets/img/tpl-elegant.jpg" alt="Șablonul Elegant"></div><figcaption>Elegant</figcaption></figure>
+    <figure class="tpl"><div class="phone"><img src="assets/img/tpl-retro.jpg" alt="Șablonul Retro"></div><figcaption>Retro</figcaption></figure>
+    <figure class="tpl"><div class="phone"><img src="assets/img/tpl-natura.jpg" alt="Șablonul Natură"></div><figcaption>Natură</figcaption></figure>
+    <figure class="tpl"><div class="phone"><img src="assets/img/tpl-urban.jpg" alt="Șablonul Urban"></div><figcaption>Urban</figcaption></figure>
+    <figure class="tpl"><div class="phone"><img src="assets/img/tpl-pastel.jpg" alt="Șablonul Pastel"></div><figcaption>Pastel</figcaption></figure>
+    <figure class="tpl"><div class="phone"><img src="assets/img/tpl-noapte.jpg" alt="Șablonul Noapte"></div><figcaption>Noapte</figcaption></figure>
+  </div>
+  <p class="cap">Aceeași cafenea, în cele <mark>10 șabloane</mark>. Conținutul rămâne același când schimbați șablonul.</p>
+
+  <div class="split wide-l" style="margin-top:20px">
+    <div>
+      <h3>Ce puteți personaliza</h3>
+      <ul class="list">
+        <li>Culorile, fonturile, colțurile și stilul butoanelor.</li>
+        <li>Coperta, în 5 stiluri: poză, culoare, cardul de fidelitate și altele.</li>
+        <li><mark>Secțiuni pe care le adăugați, le mutați sau le ascundeți.</mark></li>
+        <li>Variante de afișare: meniul, de exemplu, ca listă, carduri cu poze, tablă sau compact.</li>
+        <li>Previzualizare pe un telefon, în timp ce editați.</li>
+      </ul>
+    </div>
+    <div>
+      <h4 style="margin-bottom:8px">Secțiunile disponibile</h4>
+      <ul class="chips">
+        <li>Text</li><li>Povestea noastră</li><li>Citat</li><li>Imagine</li><li>Galerie</li><li>Meniu</li><li>Program</li><li>Locație</li><li>Rețele sociale</li><li>Butoane</li><li>Rezervări și închiriere</li><li>Recenzii</li><li>Întrebări frecvente</li><li>Wi-Fi</li><li>Anunț</li>
+      </ul>
+    </div>
+  </div>
+  <div class="agent-note agent-only">
+    <p>În vitrină, schimbă șablonul de două-trei ori (de exemplu Clasic, Noapte, Retro) și arată telefonul după fiecare salvare. Subliniază că <strong>secțiunile se pot ascunde</strong>: o cafenea fără evenimente ascunde Rezervări și gata.</p>
+  </div>
+</section>
+
+<!-- 7. MENIU, RECENZII, REZERVĂRI -->
+<section class="sheet" id="meniu-recenzii" data-title="Meniu, recenzii, rezervări">
+  <div class="kicker"><b>6</b> Ce primește cafeneaua · Pe pagină</div>
+  <h2>Meniu, recenzii și rezervări, în același loc</h2>
+  <p class="lead">Le adăugați pe pagina cafenelei, <mark>unde clientul le caută oricum</mark>. Le gestionați din aplicația echipei.</p>
+  <div class="col3">
+    <div>
+      <h3>Meniul</h3>
+      <p>Categorii, prețuri, descrieri și poze. Marcați ce nu e disponibil azi.</p>
+      <ul class="chips tags"><li>nou</li><li>popular</li><li>vegan</li><li>fără lactoză</li><li>fără gluten</li><li>picant</li></ul>
+      <div class="phone"><img src="assets/img/ph-pm-preview2.jpg" alt="Meniul cafenelei afișat pe pagina ei"></div>
+    </div>
+    <div>
+      <h3>Recenziile</h3>
+      <p>Stele și mesaj, <mark>doar de la clienți reali</mark>: cine lasă o recenzie are cel puțin o ștampilă la dumneavoastră. Puteți răspunde public.</p>
+      <div class="phone"><img src="assets/img/ph-m-reviews.jpg" alt="Lista de recenzii, cu nota medie și răspunsul cafenelei"></div>
+    </div>
+    <div>
+      <h3>Rezervările</h3>
+      <p>Clienții cer să rezerve sau să închirieze localul pentru un eveniment. Confirmați sau refuzați cu un mesaj, iar <mark>clientul primește notificare</mark>.</p>
+      <div class="phone"><img src="assets/img/ph-m-barista-bookings.jpg" alt="Cererile de rezervare în aplicația echipei"></div>
+    </div>
+  </div>
+  <div class="agent-note agent-only">
+    <p>Recenziile îi sperie pe unii. Spune clar: <strong>doar clienții cu cel puțin o ștampilă</strong> pot lăsa recenzie, iar cafeneaua poate răspunde public. Pentru cafenelele cu ateliere sau evenimente private, rezervările sunt adesea argumentul decisiv.</p>
+  </div>
+</section>
+
+<!-- 8. OFERTE, BOABE CASĂ, STATISTICI -->
+<section class="sheet" id="oferte-casa" data-title="Oferte, echipă, statistici">
+  <div class="kicker"><b>7</b> Ce primește cafeneaua · Zi de zi</div>
+  <h2>Oferte care pornesc singure, o echipă care scanează repede</h2>
+  <p class="lead">Ofertele îi aduc pe clienți înapoi fără să vă mai gândiți la ele. Echipa dă ștampile dintr-o atingere, iar dumneavoastră <mark>vedeți ce funcționează</mark>.</p>
+
+  <div class="split">
+    <div>
+      <h3>Oferte automate</h3>
+      <ul class="list">
+        <li><b>„Revino după pauză”</b>: clientul care nu a mai trecut de N zile primește o ofertă. <mark>N îl alegeți dumneavoastră.</mark></li>
+        <li><b>Bun venit</b>: o ofertă pentru clienții noi.</li>
+        <li><b>Campanii</b> între două date, cu notificare pe telefon.</li>
+      </ul>
+      <p class="small muted">Clientul vede oferta în aplicație și o arată la casă.</p>
+    </div>
+    <div class="offers">
+      <img src="assets/img/offer-revino.jpg" alt="Notificare: Ne-a fost dor de tine, 20% reducere la orice băutură">
+      <img src="assets/img/offer-campanie.jpg" alt="Notificare de campanie: Săptămâna ciocolatei calde">
+    </div>
+  </div>
+
+  <div class="split" style="margin-top:26px">
+    <div>
+      <h3>Boabe Casă, aplicația echipei</h3>
+      <p>Merge pe telefon sau pe tabletă, la casă.</p>
+      <ul class="list">
+        <li>Scanează codul QR al clientului sau îl caută după cod ori telefon.</li>
+        <li><mark>Dă ștampila dintr-o atingere</mark>, oferă recompensa, aplică ofertele.</li>
+        <li>Acces doar pe bază de invitație: proprietarul creează conturile echipei.</li>
+      </ul>
+      <div class="roles">
+        <div><b>Proprietar</b>Tot, inclusiv conturile echipei.</div>
+        <div><b>Manager</b>Card, pagină, meniu, oferte, recenzii, clienți, statistici.</div>
+        <div><b>Barista</b>Casa: ștampile, recompense, oferte. Vede rezervările.</div>
+      </div>
+    </div>
+    <div>
+      <h3>Statistici și clienți</h3>
+      <ul class="list">
+        <li>Clienți activi în ultimele 30 de zile, vizite, ștampile și recompense date.</li>
+        <li>Câți clienți s-au întors după „Revino după pauză”.</li>
+        <li>Lista de clienți, cu <mark>export doar pentru cei care au acceptat marketing</mark>.</li>
+      </ul>
+      <div class="card sand" style="margin-top:14px">
+        <h4>Datele, în ordine</h4>
+        <p class="small" style="margin:0">Fiecare cafenea își vede doar clienții ei. Clientul își dă acordul separat pentru fiecare cafenea, are politică de confidențialitate și își poate șterge contul și datele.</p>
+      </div>
+    </div>
+  </div>
+  <div class="agent-note agent-only">
+    <p>Întrebarea baristei e mereu <q>Cât durează la casă?</q> Arată: scanare, o atingere. Dacă nu merge camera, caută după cod sau după telefon. Nu da secunde exacte; lasă-i să încerce ei.</p>
+  </div>
+</section>
+
+<!-- 9. CLIENTUL -->
+<section class="sheet" id="clientul" data-title="Ce primește clientul">
+  <div class="kicker"><b>8</b> Ce primește clientul</div>
+  <h2>Pentru client: o aplicație, un cod, toate cafenelele</h2>
+  <p class="lead">Boabe e <mark>gratuit pentru clienți</mark>. Îl instalează o dată și îl folosește la toate cafenelele din rețea.</p>
+  <div class="grid g4">
+    <figure><div class="phone"><img src="assets/img/ph-app-wallet2.jpg" alt="Cardurile clientului și codul QR personal"></div><figcaption class="cap"><b>Cardurile și codul QR.</b> Un singur cod, de forma BOA-123456, la fiecare casă.</figcaption></figure>
+    <figure><div class="phone"><img src="assets/img/ph-maria-discover.jpg" alt="Ecranul Descoperă cu alte cafenele"></div><figcaption class="cap"><b>Descoperă.</b> Alte cafenele din Boabe, cu nota și recompensa lor.</figcaption></figure>
+    <figure><div class="phone"><img src="assets/img/ph-maria-ceasca-top.jpg" alt="Pagina unei cafenele, văzută de client"></div><figcaption class="cap"><b>Pagina cafenelei.</b> Meniu, poveste, program, locație, rețele sociale.</figcaption></figure>
+    <figure><div class="phone"><img src="assets/img/ph-in-booking.jpg" alt="Formular de rezervare și o notificare de ofertă"></div><figcaption class="cap"><b>Oferte și rezervări.</b> Notificări cu oferte și cereri de rezervare.</figcaption></figure>
+  </div>
+  <div class="split" style="margin-top:24px">
+    <ul class="list">
+      <li>Se înscrie <mark>scanând QR-ul de pe tejghea</mark>. Cardul apare cu brandul cafenelei.</li>
+      <li>Vede ștampilele live, ofertele și notificările: bun venit, „ne-ai lipsit”, campanii.</li>
+      <li>Lasă recenzii cu stele după o vizită reală și cere rezervări pentru evenimente.</li>
+    </ul>
+    <ul class="list">
+      <li>Cardul și codul se deschid și cu semnal slab.</li>
+      <li>Azi, aplicația se instalează pe telefon <mark>direct din browser</mark>, fără magazin de aplicații.</li>
+      <li>Aplicațiile din App Store și Google Play vin <span class="soon">în curând</span>.</li>
+    </ul>
+  </div>
+  <div class="band" style="margin-top:22px">
+    <p><b style="color:#fff">De ce contează pentru dumneavoastră:</b> un client care intră în Boabe pentru altă cafenea <mark>vă poate descoperi și pe dumneavoastră</mark>. Clienții dumneavoastră rămân însă ai dumneavoastră: celelalte cafenele nu îi văd.</p>
+  </div>
+  <div class="agent-note agent-only">
+    <p>Arată pe telefonul tău aplicația instalată din browser: o deschizi de pe ecranul principal, ca pe orice aplicație. Spune <q>în curând</q> pentru magazinele de aplicații și nu promite o dată.</p>
+  </div>
+</section>
+
+<!-- 10. COMPARAȚIE -->
+<section class="sheet" id="comparatie" data-title="De ce Boabe">
+  <div class="kicker"><b>9</b> De ce Boabe</div>
+  <h2>Boabe, cartonașul sau o aplicație proprie</h2>
+  <p class="lead">Boabe vă dă <mark>ce oferă o aplicație proprie, la efortul unui cartonaș</mark>.</p>
+  <div class="cmp-wrap">
+  <table class="cmp">
+    <thead><tr><th></th><th class="us">Boabe</th><th>Cartonaș cu ștampile</th><th>Aplicație proprie</th></tr></thead>
+    <tbody>
+      <tr><th>Cost de pornire</th><td class="us"><span class="y"></span>Pilot gratuit, apoi abonament lunar fix</td><td><span class="y"></span>Doar tiparul</td><td><span class="n2"></span>Dezvoltare costisitoare, plus întreținere</td></tr>
+      <tr><th>Timp până la lansare</th><td class="us"><span class="y"></span>Setare în câteva minute</td><td><span class="y"></span>Cât durează tiparul</td><td><span class="n2"></span>Luni de dezvoltare</td></tr>
+      <tr><th>Ce instalează clientul</th><td class="us"><span class="y"></span>O singură aplicație pentru toate cafenelele</td><td><span class="y"></span>Nimic</td><td><span class="n2"></span>O aplicație doar pentru cafeneaua dvs.</td></tr>
+      <tr><th>Se pierde sau se falsifică</th><td class="us"><span class="y"></span>Nu: cardul e în telefon, ștampila o dă echipa</td><td><span class="n2"></span>Da</td><td><span class="y"></span>Nu</td></tr>
+      <tr><th>Știți cine sunt clienții</th><td class="us"><span class="y"></span>Da, cu statistici și listă de clienți</td><td><span class="n2"></span>Nu</td><td><span class="y"></span>Da</td></tr>
+      <tr><th>Oferte și notificări</th><td class="us"><span class="y"></span>Automate, din prima zi</td><td><span class="n2"></span>Nu</td><td><span class="y"></span>Dacă le construiți</td></tr>
+      <tr><th>Pagină, meniu, recenzii, rezervări</th><td class="us"><span class="y"></span>Incluse, cu 10 șabloane</td><td><span class="n2"></span>Nu</td><td><span class="y"></span>Dacă le construiți</td></tr>
+      <tr><th>Brandul cafenelei</th><td class="us"><span class="y"></span>Card și pagină în brandul dvs.</td><td><span class="y"></span>Da</td><td><span class="y"></span>Da</td></tr>
+      <tr><th>Clienți noi din rețea</th><td class="us"><span class="y"></span>Vă găsesc în „Descoperă”</td><td><span class="n2"></span>Nu</td><td><span class="n2"></span>Nu</td></tr>
+      <tr><th>Actualizări</th><td class="us"><span class="y"></span>Le facem noi, incluse</td><td>Nu e cazul</td><td><span class="n2"></span>Pe costul dvs.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="agent-note agent-only">
+    <p>Nu citi tabelul rând cu rând. Alege două rânduri care contează pentru cafeneaua din fața ta: de obicei <strong>„Știți cine sunt clienții”</strong> și <strong>„Ce instalează clientul”</strong>.</p>
+  </div>
+</section>
+
+<!-- 11. CUM ÎNCEPEM + CONDIȚII -->
+<section class="sheet" id="cum-incepem" data-title="Cum începem și condiții">
+  <div class="kicker"><b>10</b> Cum începem</div>
+  <h2>De la prima discuție la primele ștampile</h2>
+  <p class="lead">Pornirea e simplă și o facem împreună. <mark>Nu aveți nimic de instalat la casă</mark> în afară de aplicația echipei.</p>
+  <ol class="timeline">
+    <li><h4>Prima întâlnire</h4><p>Vă arătăm demo-ul și vedem împreună cum ar arăta cardul cafenelei dumneavoastră.</p></li>
+    <li><h4>Materialele</h4><p>Logo, culori, recompensa, meniul, câteva poze și emailurile echipei.</p></li>
+    <li><h4>Cardul și pagina</h4><p>Le setăm împreună în câteva minute. Pagina și meniul le puteți completa oricând.</p></li>
+    <li><h4>Echipa</h4><p>Proprietarul invită echipa. Boabe Casă se deschide pe telefonul sau tableta de la casă.</p></li>
+    <li><h4>Afișul de pe tejghea</h4><p>Tipăriți afișul cu QR, în culorile cafenelei. De aici se înscriu clienții.</p></li>
+    <li><h4>Primele ștampile</h4><p>Echipa scanează la fiecare comandă. După primele săptămâni ne uităm împreună la cifre.</p></li>
+  </ol>
+
+  <div class="kicker" style="margin-top:34px">Condiții comerciale</div>
+  <h3 style="font-size:28px; margin-bottom:14px">Simplu și previzibil</h3>
+  <div class="terms">
+    <div class="term o"><b>Pilot gratuit</b><span>Pentru primele cafenele care se alătură.</span></div>
+    <div class="term"><b>Abonament lunar fix</b><span>Un preț fix pe lună, pentru fiecare locație.</span></div>
+    <div class="term"><b>Fără comision</b><span>Nu luăm nimic din vânzările dumneavoastră.</span></div>
+    <div class="term"><b>Renunțați oricând</b><span>Factură în fiecare lună, fără angajament pe termen lung.</span></div>
+  </div>
+
+  <div style="margin-top:24px">
+    <h4 style="margin-bottom:8px">Ce urmează <span class="soon">în curând</span></h4>
+    <ul class="chips">
+      <li>Oferte pe email</li><li>Aplicațiile în App Store și Google Play</li><li>Card în Apple Wallet și Google Wallet</li><li>Integrare cu casa de marcat (POS)</li><li>Lanțuri cu mai multe locații</li>
+    </ul>
+    <p class="small muted" style="margin:8px 0 0">Aceste funcții sunt în lucru. Vă anunțăm când devin disponibile.</p>
+  </div>
+  <div class="agent-note agent-only">
+    <p><strong>Prețul final nu e stabilit încă.</strong> Spune că pilotul e gratuit și că abonamentul va fi un preț fix lunar pe locație, fără comision; <mark>nu promite o sumă</mark>.</p>
+    <p>Nu promite date pentru funcțiile „în curând” și nici o durată anume a pilotului. Dacă insistă, notează întrebarea și revino cu răspuns.</p>
+  </div>
+</section>
+
+<!-- 12. ÎNTREBĂRI FRECVENTE -->
+<section class="sheet" id="intrebari" data-title="Întrebări frecvente">
+  <div class="kicker"><b>11</b> Întrebări frecvente</div>
+  <h2>Ce ne întreabă cafenelele</h2>
+  <p class="lead">Răspunsuri scurte la întrebările care apar la aproape fiecare întâlnire.</p>
+  <div class="faq">
+    <div class="qa"><h4>Clienții trebuie să instaleze ceva?</h4><p>O singură aplicație, Boabe, pe care o folosesc la toate cafenelele. Azi se instalează <mark>direct din browser</mark>, după ce scanează QR-ul de pe tejghea. Aplicațiile din App Store și Google Play vin în curând.</p></div>
+    <div class="qa"><h4>Are echipa timp să scaneze când e aglomerat?</h4><p>Da. E <mark>o scanare și o atingere</mark>. Dacă nu merge camera, barista caută clientul după cod sau după telefon.</p></div>
+    <div class="qa"><h4>Cine vede datele clienților mei?</h4><p>Dumneavoastră și echipa, în funcție de rol. Echipa Boabe are acces doar pentru suport și pentru funcționarea platformei. Clientul își dă acordul separat pentru fiecare cafenea.</p></div>
+    <div class="qa"><h4>Alte cafenele îmi văd clienții?</h4><p>Nu. <mark>Fiecare cafenea își vede doar clienții ei.</mark> Clientul poate descoperi alte cafenele, dar listele de clienți nu se amestecă.</p></div>
+    <div class="qa"><h4>Ce se întâmplă dacă renunț?</h4><p>Renunțați oricând, fără comision și fără angajament pe termen lung. Înainte, puteți exporta lista clienților care au acceptat marketing.</p></div>
+    <div class="qa"><h4>Cât durează setarea?</h4><p>Setarea de bază durează <mark>câteva minute</mark>. Pagina și meniul le completați când aveți timp. Afișul cu QR îl tipăriți imediat.</p></div>
+    <div class="qa"><h4>Cât costă?</h4><p>Pilotul e gratuit pentru primele cafenele. Apoi, un <mark>abonament lunar fix pe locație</mark>, fără comision din vânzări și cu factură lunară.</p></div>
+    <div class="qa"><h4>Am nevoie de aparatură nouă?</h4><p>Nu. Un telefon sau o tabletă la casă ajung. Integrarea cu casa de marcat vine în curând, dar nu e necesară.</p></div>
+  </div>
+  <div class="next band orange">
+    <div>
+      <h3>Pasul următor</h3>
+      <p>Încercați demo-ul și alegeți data pentru setare. Cardul cafenelei dumneavoastră poate fi pe tejghea <mark style="color:var(--esp)">chiar în ziua în care îl setăm</mark>.</p>
+    </div>
+    <div class="qr" data-qr="https://boabe-poc.vladvdorin.workers.dev" role="img" aria-label="Cod QR către demo" style="width:120px;height:120px"></div>
+  </div>
+  <div class="agent-note agent-only">
+    <p>Încheie cu o propunere concretă: <q>Când ați avea o jumătate de oră să setăm cardul?</q> Nu pleca fără o dată sau fără emailul proprietarului.</p>
+  </div>
+</section>
+
+<!-- ============ DOAR PENTRU AGENȚI ============ -->
+
+<!-- A1. SCRIPT -->
+<section class="sheet agent-sheet agent-only" id="a-script" data-title="Script de 5 minute" data-agent>
+  <div class="kicker"><b>A</b> Doar pentru agenți</div>
+  <h2>Prezentarea în 5 minute</h2>
+  <p class="lead">Ținta: proprietarul să vadă <mark>o ștampilă apărând live pe telefon</mark> și cardul lui în minutul trei.</p>
+  <div class="script">
+    <div class="beat"><time>0:00–0:45<small>Deschidere</small></time><div><h4>Întreabă, nu prezenta</h4><p>Află cum țin azi evidența clienților și cine e la casă în orele de vârf.</p><span class="say">„Cum vă dați seama azi care clienți revin și care nu mai vin?”</span></div></div>
+    <div class="beat"><time>0:45–1:30<small>Problema</small></time><div><h4>Cartonaș sau aplicație scumpă</h4><p>Lanțurile mari au fidelitate digitală, cafenelele independente aproape deloc. Cartonașul nu spune nimic, o aplicație proprie costă și nimeni nu o instalează.</p><span class="say">„Lanțurile mari au card digital de mult. Boabe vă dă unul cu brandul vostru, fără să vă faceți o aplicație.”</span></div></div>
+    <div class="beat"><time>1:30–3:30<small>Demo</small></time><div><h4>Vitrina, pe laptop</h4><p>Ștampilă din consolă, arăți telefonul. Schimbi aspectul cardului. Schimbi șablonul paginii. Lasă-i să aleagă ei o culoare.</p><span class="say">„Asta vede clientul vostru, în secunda în care barista apasă.”</span></div></div>
+    <div class="beat"><time>3:30–4:15<small>Ce mai primesc</small></time><div><h4>Pe scurt, fără demo</h4><p>Meniu, recenzii doar de la clienți reali, rezervări și închirierea localului, oferte automate, statistici. Alege ce se potrivește cafenelei.</p><span class="say">„Clientul care n-a mai venit de trei săptămâni primește singur o ofertă.”</span></div></div>
+    <div class="beat"><time>4:15–5:00<small>Închidere</small></time><div><h4>Condiții și pasul următor</h4><p>Pilot gratuit, apoi abonament lunar fix pe locație, fără comision, renunță oricând. Propune o dată pentru setare.</p><span class="say">„Când ați avea o jumătate de oră să setăm cardul?”</span></div></div>
+  </div>
+  <div class="warn" style="margin-top:18px"><b>Reguli:</b> nu da prețuri și nu promite date pentru funcțiile „în curând”. Nu inventa cifre sau procente. Nu spune nimic despre tehnologia din spate; nu e relevantă pentru cafenea.</div>
+</section>
+
+<!-- A2. DEMO -->
+<section class="sheet agent-sheet agent-only" id="a-demo" data-title="Demo pas cu pas" data-agent>
+  <div class="kicker"><b>B</b> Doar pentru agenți</div>
+  <h2>Demo pas cu pas, în vitrină</h2>
+  <p class="lead">Pe laptop, linkul deschide vitrina: <mark>consola cafenelei în stânga, telefonul clientului în dreapta</mark>. Tot ce schimbi în consolă apare live pe telefon.</p>
+  <div class="split wide-l" style="align-items:start">
+    <ol class="demo-steps">
+      <li><div><h4>Deschide linkul pe laptop</h4><p><span class="acc">boabe-poc.vladvdorin.workers.dev</span>. Stânga: consola Boabe Casă, deja autentificată ca proprietar. Dreapta: telefonul cu aplicația clientului, Maria. Explică ecranul în două propoziții.</p></div></li>
+      <li><div><h4>Urmează „Ghid pas cu pas”</h4><p>Ghidul de sus te duce prin pașii principali. Folosește-l ca fir roșu; nu trebuie să ții minte unde e fiecare buton.</p></div></li>
+      <li><div><h4>Dă o ștampilă și arată telefonul</h4><p>În consolă, tabul <span class="kbd">Casă</span>: caută codul Mariei (BOA-…, se vede pe telefon) și dă ștampila. <mark>Arată cu degetul spre telefon</mark>: ștampila apare live.</p></div></li>
+      <li><div><h4>Schimbă aspectul cardului</h4><p>Tabul <span class="kbd">Card</span>: alt aspect, altă paletă, alt simbol de ștampilă. Salvează și arată cardul pe telefon. Lasă proprietarul să aleagă.</p></div></li>
+      <li><div><h4>Schimbă șablonul paginii</h4><p>Tabul <span class="kbd">Pagina</span> → Șablon: de exemplu Noapte, apoi Retro. Salvează și deschide pagina cafenelei pe telefon.</p></div></li>
+      <li><div><h4>Opțional: pe telefonul lor</h4><p>Proprietarul scanează QR-ul de pe copertă sau deschide linkul pe telefonul lui. Acolo se deschide direct aplicația clientului; butonul <span class="kbd">Demo · conturi</span> intră cu un cont de test.</p></div></li>
+    </ol>
+    <div>
+      <div class="browser"><div class="bar"><i></i><i></i><i></i></div><img src="assets/img/dt-p-tpl.jpg" alt="Alegerea șablonului paginii în consolă"></div>
+      <p class="cap">Tabul Pagina, cu alegerea șablonului și previzualizarea pe telefon.</p>
+      <div class="card sand" style="margin-top:14px">
+        <h4>În plus: „Deschide aplicațiile separat”</h4>
+        <p class="small" style="margin:0 0 6px">Doar dacă vrei să arăți fiecare aplicație pe tot ecranul. Folosește două taburi:</p>
+        <ul class="list small" style="margin:0">
+          <li>aplicația clientului (<span class="acc">/</span>), cu <b>maria@test.ro</b>;</li>
+          <li>Boabe Casă (<span class="acc">/staff/</span>), cu <b>owner@demo.test</b> (proprietar) sau <b>barista@demo.test</b> (ce vede barista).</li>
+        </ul>
+        <p class="small muted" style="margin:6px 0 0">Conturile se aleg din butonul „Demo · conturi”. Lista poate varia puțin.</p>
+      </div>
+    </div>
+  </div>
+  <div class="warn" style="margin-top:16px"><b>Înainte de întâlnire:</b> deschide vitrina o dată pe laptop, verifică internetul și încarcă telefonul. <b>Dacă ceva nu merge:</b> reîncarcă pagina; în ultimă instanță, prezintă din capturile din acest document. Nu deschide consola internă Boabe (<span class="acc">/admin/</span>) în fața clientului.</div>
+</section>
+
+<!-- A3. OBIECȚII -->
+<section class="sheet agent-sheet agent-only" id="a-obiectii" data-title="Răspunsuri la obiecții" data-agent>
+  <div class="kicker"><b>C</b> Doar pentru agenți</div>
+  <h2>Răspunsuri la obiecții</h2>
+  <p class="lead">Ascultă până la capăt, <mark>confirmă îngrijorarea</mark>, apoi răspunde scurt. Dacă nu știi, notează și revino.</p>
+  <table class="obj">
+    <tr><td>Avem deja cartonașe și merg bine.</td><td>Perfect, înseamnă că clienții vă sunt fideli. Boabe păstrează simplitatea și adaugă ce nu poate cartonașul: știți cine revine și îi chemați înapoi cu oferte automate.</td></tr>
+    <tr><td>Clienții mei nu vor instala o aplicație.</td><td>E o singură aplicație pentru toate cafenelele, instalată din browser după scanarea QR-ului de pe tejghea. Cardul se deschide și cu semnal slab.</td></tr>
+    <tr><td>Nu avem timp la casă.</td><td>O scanare și o atingere. Dacă nu merge camera, căutare după cod sau telefon. Arată în vitrină.</td></tr>
+    <tr><td>Cât costă?</td><td>Pilotul e gratuit. După, un preț fix lunar pe locație, fără comision. <b>Nu da o sumă</b>: prețul final nu e stabilit.</td></tr>
+    <tr><td>Nu vreau ca alte cafenele să-mi vadă clienții.</td><td>Nu îi văd. Fiecare cafenea își vede doar clienții ei. Rețeaua lucrează în favoarea lor: clienții altor cafenele îi pot descoperi.</td></tr>
+    <tr><td>Cum stăm cu GDPR?</td><td>Acord separat pe fiecare cafenea, politică de confidențialitate, clientul își poate șterge contul și datele. Export doar pentru cei care au acceptat marketing. Întrebările juridice detaliate le notezi și revii cu răspuns.</td></tr>
+    <tr><td>Și dacă renunț?</td><td>Oricând, fără comision și fără angajament lung. Înainte de plecare pot exporta clienții care au acceptat marketing.</td></tr>
+    <tr><td>Aveți integrare cu casa de marcat?</td><td>Încă nu, e „în curând”. Nu e nevoie de ea: ștampila se dă din Boabe Casă, pe telefon sau tabletă.</td></tr>
+    <tr><td>Avem mai multe locații.</td><td>Abonamentul e pe locație. Gestionarea lanțurilor dintr-un singur cont vine în curând. Pilotul poate porni cu o locație.</td></tr>
+    <tr><td>Vrem aplicația noastră în App Store.</td><td>Clienții nu instalează o aplicație pentru fiecare cafenea. În Boabe aveți cardul și pagina în brandul vostru, fără cost de dezvoltare și fără întreținere.</td></tr>
+    <tr><td>Dacă primim recenzii proaste?</td><td>Pot lăsa recenzii doar clienții cu cel puțin o ștampilă, adică oameni care au fost în cafenea. Cafeneaua răspunde public.</td></tr>
+  </table>
+</section>
+
+<!-- A4. CHECKLIST -->
+<section class="sheet agent-sheet agent-only" id="a-checklist" data-title="Checklist și materiale" data-agent>
+  <div class="kicker"><b>D</b> Doar pentru agenți</div>
+  <h2>Checklist pentru prima întâlnire</h2>
+  <p class="lead">Pleacă de la întâlnire cu <mark>o dată pentru setare și emailul proprietarului</mark>.</p>
+  <div class="split">
+    <div>
+      <h3>Înainte</h3>
+      <ul class="check">
+        <li>Laptop încărcat, vitrina deschisă și verificată.</li>
+        <li>Telefonul tău, cu aplicația Boabe instalată din browser.</li>
+        <li>PDF-ul „prezentare pentru cafenele”, gata de trimis.</li>
+        <li>Te-ai uitat pe paginile cafenelei: rețele sociale, meniu, evenimente.</li>
+      </ul>
+      <h3 style="margin-top:18px">În timpul întâlnirii</h3>
+      <ul class="check">
+        <li>Ai aflat cum fac azi fidelitatea (cartonaș, nimic, altă aplicație).</li>
+        <li>Ai aflat ce au la casă: telefon, tabletă, câte persoane.</li>
+        <li>Ai aflat dacă au evenimente sau închiriază localul.</li>
+        <li>Ai arătat ștampila live și au ales ei un card.</li>
+        <li>Ai explicat pilotul gratuit și abonamentul fix, fără sumă.</li>
+      </ul>
+      <h3 style="margin-top:18px">La final</h3>
+      <ul class="check">
+        <li>Dată stabilită pentru setare.</li>
+        <li>Emailul proprietarului, pentru contul principal.</li>
+        <li>PDF-ul trimis, obiecțiile notate.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Ce colectăm de la cafenea</h3>
+      <ul class="check">
+        <li><b>Logo</b>: pătrat, PNG, JPG sau WebP.</li>
+        <li><b>Culorile brandului</b>, sau o poză cu meniul ori paharul.</li>
+        <li><b>Recompensa</b> și numărul de ștampile (5–12). Bonus de bun venit? Expirare?</li>
+        <li><b>Meniul</b> cu prețuri (poză sau PDF) și poze cu produsele.</li>
+        <li><b>Poze cu localul</b>, una lată pentru copertă (minim 1200 px).</li>
+        <li><b>Povestea</b> în câteva rânduri, programul, adresa, telefonul, rețelele sociale.</li>
+        <li><b>Rezervări</b>: tipuri de evenimente, câte persoane încap, intervalul orar.</li>
+        <li><b>Echipa</b>: emailul și rolul fiecăruia (proprietar, manager, barista).</li>
+        <li><b>Opțional</b>: rețeaua Wi-Fi, întrebări frecvente, un anunț.</li>
+        <li><b>Datele firmei</b>, pentru factură după pilot.</li>
+      </ul>
+      <div class="agent-note" style="margin-top:18px">
+        <p>Nu e nevoie să ai tot la prima întâlnire. Cu <strong>logo, culori și recompensă</strong> poți seta cardul pe loc; restul se completează după.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script src="assets/qrcode.min.js"></script>
+<script>
+(function () {
+  var KEY = 'boabe-prezentare-mod';
+  var root = document.documentElement;
+  var titles = { client: 'Boabe · prezentare pentru cafenele', agent: 'Boabe · ghid pentru agenți' };
+
+  // Cuprins generat din secțiuni: 1..12 pentru client, A..D pentru agent
+  var sections = Array.prototype.slice.call(document.querySelectorAll('main > section[id]'));
+  document.querySelectorAll('[data-toc]').forEach(function (ol) {
+    var html = '', i = 0, a = 0;
+    sections.forEach(function (s) {
+      var agent = s.hasAttribute('data-agent');
+      if (agent && a === 0) html += '<li class="group agent-only">Doar pentru agenți</li>';
+      var label = s.id === 'coperta' ? '•' : agent ? 'ABCD'.charAt(a++) : String(++i);
+      html += '<li' + (agent ? ' class="agent-only"' : '') + '><a href="#' + s.id + '" data-for="' + s.id + '"><span>' + label + '</span>' + s.getAttribute('data-title') + '</a></li>';
+    });
+    ol.innerHTML = html;
+  });
+
+  // Comutatorul de mod
+  var toggles = document.querySelectorAll('.mode-toggle');
+  function apply(mode, save) {
+    root.classList.toggle('agent', mode === 'agent');
+    toggles.forEach(function (t) { t.checked = mode === 'agent'; });
+    document.title = titles[mode];
+    if (save) {
+      try { localStorage.setItem(KEY, mode); } catch (e) {}
+      try {
+        var u = new URL(location.href);
+        if (mode === 'agent') u.searchParams.set('mod', 'agent'); else u.searchParams.delete('mod');
+        history.replaceState(null, '', u.pathname + u.search + u.hash);
+      } catch (e) {}
+    }
+  }
+  // Subsolul paginilor tipărite (casete de margine @page), diferit pe mod
+  var foot = document.createElement('style'); document.head.appendChild(foot);
+  function setFoot(mode) {
+    var f = 'font: 700 7.5pt Manrope, sans-serif; color: #8a7b6e;';
+    var label = mode === 'agent' ? 'Boabe · ghid pentru agenți (uz intern)' : 'Boabe · prezentare pentru cafenele';
+    foot.textContent = '@page { @bottom-left { content: "' + label + '"; ' + f + ' } @bottom-right { content: counter(page) " / " counter(pages); ' + f + ' } }' +
+      ' @page cover { @bottom-left { content: none; } @bottom-right { content: none; } }';
+  }
+  var _apply = apply; apply = function (mode, save) { _apply(mode, save); setFoot(mode); };
+  apply(root.classList.contains('agent') ? 'agent' : 'client', false);
+  toggles.forEach(function (t) { t.addEventListener('change', function () { apply(t.checked ? 'agent' : 'client', true); }); });
+
+  // Meniu pe telefon
+  var drawer = document.getElementById('drawer'), dbtn = document.querySelector('[data-drawer]');
+  if (dbtn) dbtn.addEventListener('click', function () { var o = drawer.classList.toggle('open'); dbtn.setAttribute('aria-expanded', o); });
+  drawer.addEventListener('click', function (e) { if (e.target.closest('a')) { drawer.classList.remove('open'); dbtn.setAttribute('aria-expanded', 'false'); } });
+
+  // Secțiunea curentă în cuprins
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        document.querySelectorAll('.toc a').forEach(function (a) { a.classList.toggle('on', a.getAttribute('data-for') === en.target.id); });
+      });
+    }, { rootMargin: '-35% 0px -60% 0px' });
+    sections.forEach(function (s) { io.observe(s); });
+  }
+
+  // Tipărire
+  document.querySelectorAll('[data-print]').forEach(function (b) { b.addEventListener('click', function () { window.print(); }); });
+
+  // Coduri QR ca SVG, clare și la tipar
+  function qrSvg(text) {
+    var tmp = document.createElement('div');
+    var q = new QRCode(tmp, { text: text, width: 64, height: 64, correctLevel: QRCode.CorrectLevel.M });
+    var m = q._oQRCode, n = m.getModuleCount(), d = '';
+    for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (m.isDark(r, c)) d += 'M' + c + ' ' + r + 'h1v1h-1z';
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -1 ' + (n + 2) + ' ' + (n + 2) + '" shape-rendering="crispEdges"><rect x="-1" y="-1" width="' + (n + 2) + '" height="' + (n + 2) + '" fill="#fff"/><path d="' + d + '" fill="#1b1714"/></svg>';
+  }
+  document.querySelectorAll('[data-qr]').forEach(function (el) {
+    try { el.innerHTML = qrSvg(el.getAttribute('data-qr')); }
+    catch (e) { el.textContent = el.getAttribute('data-qr'); el.style.fontSize = '11px'; }
+  });
+})();
+</script>
+</body>
+</html>

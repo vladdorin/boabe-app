@@ -1,0 +1,1497 @@
+{
+ "id": "seed-my8uidjp",
+ "exportedAt": 1798557184789,
+ "password": "parola123",
+ "accounts": [
+  {
+   "uid": "kQ8fuExMn0yGpECjk2g2Ruz4nUWA",
+   "email": "admin@boabe.test",
+   "name": "Echipa Boabe",
+   "password": "parola123",
+   "createdAt": 1798557183000
+  },
+  {
+   "uid": "WlBuYLss79eWKUVPippcQKgBkxC2",
+   "email": "andrei@test.ro",
+   "name": "Andrei Ionescu",
+   "password": "parola123",
+   "createdAt": 1798557184000
+  },
+  {
+   "uid": "7BT7WlBt16sOVQArJOujm6ITPXrr",
+   "email": "barista@ceasca.test",
+   "name": "Tudor Barbu",
+   "password": "parola123",
+   "createdAt": 1798557184000
+  },
+  {
+   "uid": "mGCD3gdne0VtXihzuE6jHMtSwTbz",
+   "email": "barista@demo.test",
+   "name": "Bianca Barista",
+   "password": "parola123",
+   "createdAt": 1798557184000
+  },
+  {
+   "uid": "vaERtDqOiHOW7MyuNmicftIKkqVp",
+   "email": "elena@test.ro",
+   "name": "Elena Dumitru",
+   "password": "parola123",
+   "createdAt": 1798557184000
+  },
+  {
+   "uid": "iUodoXXViaWTm0l6qB7kbAB3ccNS",
+   "email": "manager@ceasca.test",
+   "name": "Andreea Marin",
+   "password": "parola123",
+   "createdAt": 1798557184000
+  },
+  {
+   "uid": "4VnfAmsOeYuiYMBC1biRQmSyGNXH",
+   "email": "manager@demo.test",
+   "name": "Mihai Manager",
+   "password": "parola123",
+   "createdAt": 1798557184000
+  },
+  {
+   "uid": "ObkVg9dTsYPNsDuUWFte9CO7lBaF",
+   "email": "maria@test.ro",
+   "name": "Maria Popescu",
+   "password": "parola123",
+   "createdAt": 1798557184000
+  },
+  {
+   "uid": "W9QesKRAeBWLzQkvrtLzjmq54Gel",
+   "email": "owner@ceasca.test",
+   "name": "Cristina Albastru",
+   "password": "parola123",
+   "createdAt": 1798557184000
+  },
+  {
+   "uid": "KNef3dtn26XGtZGvpVUjJsQp0Pgf",
+   "email": "owner@demo.test",
+   "name": "Ioana Demo",
+   "password": "parola123",
+   "createdAt": 1798557184000
+  },
+  {
+   "uid": "qC1zOW9bLeJIe65HEhvnjvIWNpca",
+   "email": "radu@test.ro",
+   "name": "Radu Stan",
+   "password": "parola123",
+   "createdAt": 1798557184000
+  }
+ ],
+ "docs": {
+  "cafes/cafeCeasca01": {
+   "name": "Ceașca Albastră",
+   "status": "active",
+   "plan": "start",
+   "brand": {
+    "c1": "#1d3c78",
+    "c2": "#f4d35e",
+    "pattern": "zigzag",
+    "font": "DM Serif Display",
+    "ini": "CA",
+    "logo": "",
+    "c1b": "#2f6fb3",
+    "text": "",
+    "layout": "bilet",
+    "stampIcon": "ceainic",
+    "stampShape": "picatura",
+    "radius": "mediu",
+    "bgImage": "",
+    "bgDim": 40,
+    "showName": true
+   },
+   "program": {
+    "stamps": 7,
+    "reward": "A 8-a băutură e gratis",
+    "expireMonths": 6,
+    "welcomeBonus": 1
+   },
+   "info": {
+    "address": "Bd. Unirii 5",
+    "city": "București",
+    "hours": "Zilnic 8:00-20:00",
+    "instagram": "@ceasca.albastra",
+    "phone": ""
+   },
+   "legal": {
+    "company": "Ceașca Albastră SRL",
+    "cui": "RO87654321",
+    "address": "Bd. Unirii 5, București",
+    "email": "salut@ceasca-albastra.ro"
+   },
+   "offers": [],
+   "slug": "ceasca-albastra",
+   "createdAt": {
+    "__ts": 1794639600000
+   },
+   "updatedAt": {
+    "__ts": 1797663600000
+   },
+   "updatedBy": "W9QesKRAeBWLzQkvrtLzjmq54Gel",
+   "rating": {
+    "avg": 4,
+    "count": 1
+   }
+  },
+  "cafes/cafeCeasca01/cards/ObkVg9dTsYPNsDuUWFte9CO7lBaF": {
+   "uid": "ObkVg9dTsYPNsDuUWFte9CO7lBaF",
+   "code": "BOA-104512",
+   "name": "Maria Popescu",
+   "phone": "0722123456",
+   "stamps": 3,
+   "rewardsRedeemed": 0,
+   "history": [
+    {
+     "type": "bonus",
+     "n": 1,
+     "at": "2026-12-09T06:00:00.000Z",
+     "by": "W9QesKRAeBWLzQkvrtLzjmq54Gel"
+    },
+    {
+     "type": "stamp",
+     "n": 1,
+     "at": "2026-12-09T09:17:00.000Z",
+     "by": "W9QesKRAeBWLzQkvrtLzjmq54Gel"
+    },
+    {
+     "type": "stamp",
+     "n": 1,
+     "at": "2026-12-20T08:34:00.000Z",
+     "by": "W9QesKRAeBWLzQkvrtLzjmq54Gel"
+    }
+   ],
+   "consentMarketing": true,
+   "createdAt": {
+    "__ts": 1796796000000
+   },
+   "consentMarketingAt": {
+    "__ts": 1796796000000
+   },
+   "lastStampAt": {
+    "__ts": 1797755640000
+   }
+  },
+  "cafes/cafeCeasca01/reviews/ObkVg9dTsYPNsDuUWFte9CO7lBaF": {
+   "uid": "ObkVg9dTsYPNsDuUWFte9CO7lBaF",
+   "name": "Maria P.",
+   "stars": 4,
+   "text": "Atmosferă caldă și wifi bun. Aș vrea mai multe opțiuni de gustări.",
+   "createdAt": {
+    "__ts": 1797869400000
+   },
+   "updatedAt": {
+    "__ts": 1797869400000
+   },
+   "reply": {
+    "text": "Mulțumim! Din ianuarie avem și sandvișuri calde.",
+    "at": {
+     "__ts": 1797926400000
+    },
+    "by": "W9QesKRAeBWLzQkvrtLzjmq54Gel"
+   },
+   "hidden": false
+  },
+  "cafes/cafeCeasca01/site/menu": {
+   "currency": "lei",
+   "categories": [
+    {
+     "id": "cafea",
+     "name": "Cafea",
+     "items": [
+      {
+       "id": "esp0",
+       "name": "Espresso",
+       "desc": "",
+       "price": "10",
+       "image": "",
+       "tags": [],
+       "available": true
+      },
+      {
+       "id": "mac0",
+       "name": "Macchiato",
+       "desc": "",
+       "price": "11",
+       "image": "",
+       "tags": [],
+       "available": true
+      },
+      {
+       "id": "cap0",
+       "name": "Cappuccino",
+       "desc": "",
+       "price": "15",
+       "image": "",
+       "tags": [
+        "popular"
+       ],
+       "available": true
+      },
+      {
+       "id": "lat0",
+       "name": "Latte",
+       "desc": "",
+       "price": "16",
+       "image": "",
+       "tags": [],
+       "available": true
+      },
+      {
+       "id": "ira0",
+       "name": "Irish coffee (fără alcool)",
+       "desc": "Sirop de whisky, frișcă bătută în casă.",
+       "price": "18",
+       "image": "",
+       "tags": [],
+       "available": true
+      }
+     ]
+    },
+    {
+     "id": "reci",
+     "name": "Băuturi reci",
+     "items": [
+      {
+       "id": "frp0",
+       "name": "Frappé",
+       "desc": "",
+       "price": "17",
+       "image": "",
+       "tags": [],
+       "available": true
+      },
+      {
+       "id": "icl0",
+       "name": "Iced latte",
+       "desc": "",
+       "price": "17",
+       "image": "",
+       "tags": [
+        "nou"
+       ],
+       "available": true
+      },
+      {
+       "id": "lim0",
+       "name": "Limonadă cu ghimbir",
+       "desc": "",
+       "price": "15",
+       "image": "",
+       "tags": [
+        "vegan",
+        "picant"
+       ],
+       "available": true
+      }
+     ]
+    },
+    {
+     "id": "gustari",
+     "name": "Gustări",
+     "items": [
+      {
+       "id": "sdw0",
+       "name": "Sandviș cu mozzarella și pesto",
+       "desc": "",
+       "price": "22",
+       "image": "",
+       "tags": [],
+       "available": true
+      },
+      {
+       "id": "ccr0",
+       "name": "Croissant cu migdale",
+       "desc": "",
+       "price": "13",
+       "image": "",
+       "tags": [],
+       "available": true
+      },
+      {
+       "id": "bis0",
+       "name": "Biscuiți cu ovăz",
+       "desc": "",
+       "price": "8",
+       "image": "",
+       "tags": [
+        "vegan"
+       ],
+       "available": true
+      }
+     ]
+    }
+   ],
+   "updatedAt": {
+    "__ts": 1797663600000
+   },
+   "updatedBy": "W9QesKRAeBWLzQkvrtLzjmq54Gel"
+  },
+  "cafes/cafeCeasca01/site/page": {
+   "template": "elegant",
+   "theme": {
+    "mode": "light",
+    "bg": "#f4f6fb",
+    "surface": "#ffffff",
+    "text": "#14213d",
+    "accent": "#1d3c78",
+    "headFont": "DM Serif Display",
+    "bodyFont": "Lora",
+    "radius": "fara",
+    "buttons": "contur"
+   },
+   "cover": {
+    "image": "/m/cafes/cafeCeasca01/ceasca-cover.webp",
+    "title": "",
+    "subtitle": "Cafenea de cartier în Unirii. Cafea bună, oameni buni.",
+    "style": "split"
+   },
+   "sections": [
+    {
+     "id": "anunt01",
+     "type": "announcement",
+     "on": true,
+     "text": "De sărbători, între 24 și 26 decembrie, deschidem la 10:00.",
+     "tone": "accent"
+    },
+    {
+     "id": "program1",
+     "type": "hours",
+     "on": true,
+     "variant": "blocuri",
+     "title": "Program",
+     "rows": [
+      {
+       "days": "Luni – Vineri",
+       "hours": "8:00 – 20:00"
+      },
+      {
+       "days": "Sâmbătă",
+       "hours": "9:00 – 20:00"
+      },
+      {
+       "days": "Duminică",
+       "hours": "9:00 – 18:00"
+      }
+     ],
+     "note": "De sărbători programul se poate schimba."
+    },
+    {
+     "id": "locatie1",
+     "type": "location",
+     "on": true,
+     "title": "Unde ne găsești",
+     "address": "Bd. Unirii 5",
+     "city": "București",
+     "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Bd.%20Unirii%205%2C%20Bucure%C8%99ti",
+     "note": "Lângă stația de metrou Unirii, ieșirea spre Fântâni."
+    },
+    {
+     "id": "meniu01",
+     "type": "menu",
+     "on": true,
+     "variant": "compact",
+     "title": "Meniu"
+    },
+    {
+     "id": "galerie1",
+     "type": "gallery",
+     "on": true,
+     "variant": "grila",
+     "title": "Colțul nostru din Unirii",
+     "images": [
+      "/m/cafes/cafeCeasca01/ceasca-gal-cups.webp",
+      "/m/cafes/cafeCeasca01/ceasca-gal-sun.webp",
+      "/m/cafes/cafeCeasca01/ceasca-gal-brunch.webp"
+     ]
+    },
+    {
+     "id": "recenzii",
+     "type": "reviews",
+     "on": true,
+     "title": "Ce spun clienții"
+    },
+    {
+     "id": "social01",
+     "type": "social",
+     "on": true,
+     "variant": "iconite",
+     "title": "Ne găsești și aici",
+     "links": [
+      {
+       "kind": "instagram",
+       "url": "https://instagram.com/ceasca.albastra",
+       "label": "@ceasca.albastra"
+      },
+      {
+       "kind": "whatsapp",
+       "url": "https://wa.me/40722333444",
+       "label": "WhatsApp"
+      },
+      {
+       "kind": "email",
+       "url": "mailto:salut@ceasca-albastra.ro",
+       "label": "salut@ceasca-albastra.ro"
+      }
+     ]
+    },
+    {
+     "id": "faq0001",
+     "type": "faq",
+     "on": true,
+     "title": "Întrebări frecvente",
+     "items": [
+      {
+       "q": "Aveți lapte vegetal?",
+       "a": "Da: ovăz, migdale și soia, fără cost suplimentar."
+      },
+      {
+       "q": "Pot lucra de pe laptop?",
+       "a": "Sigur. Avem prize la masa lungă de lângă geam. În weekend, între 11 și 15, te rugăm să lași locul celor care vin la brunch."
+      },
+      {
+       "q": "Primiți animale de companie?",
+       "a": "Da, câinii cuminți sunt bineveniți. Avem apă și biscuiți pentru ei."
+      }
+     ]
+    },
+    {
+     "id": "wifi0001",
+     "type": "wifi",
+     "on": true,
+     "title": "Wi-Fi pentru clienți",
+     "network": "CeascaAlbastra_Oaspeti",
+     "password": "cafeaalbastra"
+    }
+   ],
+   "updatedAt": {
+    "__ts": 1797663600000
+   },
+   "updatedBy": "W9QesKRAeBWLzQkvrtLzjmq54Gel"
+  },
+  "cafes/cafeCeasca01/staff/7BT7WlBt16sOVQArJOujm6ITPXrr": {
+   "name": "Tudor Barbu",
+   "email": "barista@ceasca.test",
+   "role": "barista",
+   "createdAt": {
+    "__ts": 1795965184536
+   }
+  },
+  "cafes/cafeCeasca01/staff/W9QesKRAeBWLzQkvrtLzjmq54Gel": {
+   "name": "Cristina Albastru",
+   "email": "owner@ceasca.test",
+   "role": "owner",
+   "createdAt": {
+    "__ts": 1791612000000
+   }
+  },
+  "cafes/cafeCeasca01/staff/iUodoXXViaWTm0l6qB7kbAB3ccNS": {
+   "name": "Andreea Marin",
+   "email": "manager@ceasca.test",
+   "role": "manager",
+   "createdAt": {
+    "__ts": 1795965184521
+   }
+  },
+  "cafes/cafeDemo01": {
+   "name": "Cafeneaua Demo",
+   "status": "active",
+   "plan": "pro",
+   "brand": {
+    "c1": "#3a1f1a",
+    "c2": "#e8b04b",
+    "pattern": "terrazzo",
+    "font": "Playfair Display",
+    "ini": "CD",
+    "logo": "",
+    "c1b": "",
+    "text": "",
+    "layout": "premium",
+    "stampIcon": "boaba",
+    "stampShape": "hexagon",
+    "radius": "extra",
+    "bgImage": "",
+    "bgDim": 40,
+    "showName": true
+   },
+   "program": {
+    "stamps": 9,
+    "reward": "A 10-a cafea e din partea casei",
+    "expireMonths": 0,
+    "welcomeBonus": 0
+   },
+   "info": {
+    "address": "Str. Republicii 12",
+    "city": "Brașov",
+    "hours": "L-V 7:30-19:00, S-D 9:00-18:00",
+    "instagram": "@cafeneaua.demo",
+    "phone": "0722 000 111"
+   },
+   "legal": {
+    "company": "Demo Coffee SRL",
+    "cui": "RO12345678",
+    "address": "Str. Republicii 12, Brașov",
+    "email": "contact@cafeneaua-demo.ro"
+   },
+   "offers": [
+    {
+     "id": "winback14",
+     "name": "Revino după pauză",
+     "active": true,
+     "trigger": "inactive",
+     "days": 14,
+     "validDays": 14,
+     "reward": "percent",
+     "value": 20,
+     "product": "orice băutură",
+     "title": "",
+     "notifiedAt": ""
+    },
+    {
+     "id": "welcome01",
+     "name": "Bun venit",
+     "active": true,
+     "trigger": "welcome",
+     "validDays": 7,
+     "reward": "free",
+     "value": 0,
+     "product": "un espresso",
+     "title": "",
+     "notifiedAt": ""
+    },
+    {
+     "id": "iarna2026",
+     "name": "Campanie de iarnă",
+     "active": true,
+     "trigger": "campaign",
+     "start": "2026-12-26",
+     "end": "2027-01-08",
+     "notifyOn": "",
+     "reward": "amount",
+     "value": 5,
+     "product": "ciocolată caldă",
+     "title": "Săptămâna ciocolatei calde",
+     "notifiedAt": ""
+    }
+   ],
+   "slug": "demo",
+   "createdAt": {
+    "__ts": 1790748000000
+   },
+   "updatedAt": {
+    "__ts": 1798354800000
+   },
+   "updatedBy": "KNef3dtn26XGtZGvpVUjJsQp0Pgf",
+   "rating": {
+    "avg": 4.7,
+    "count": 3
+   }
+  },
+  "cafes/cafeDemo01/bookings/bkAndreiPending": {
+   "uid": "WlBuYLss79eWKUVPippcQKgBkxC2",
+   "name": "Andrei Ionescu",
+   "phone": "0733456789",
+   "email": "andrei@test.ro",
+   "details": "Lansarea unui volum de poezie, cu o scurtă lectură.",
+   "status": "pending",
+   "reply": "",
+   "decidedBy": "",
+   "createdAt": {
+    "__ts": 1798279200000
+   },
+   "updatedAt": {
+    "__ts": 1798279200000
+   },
+   "type": "Lansare de carte",
+   "date": "2027-01-12",
+   "start": "19:00",
+   "hours": 2,
+   "guests": 30
+  },
+  "cafes/cafeDemo01/bookings/bkMariaConfirmed": {
+   "uid": "ObkVg9dTsYPNsDuUWFte9CO7lBaF",
+   "name": "Maria Popescu",
+   "phone": "0722123456",
+   "email": "maria@test.ro",
+   "details": "Aniversare surpriză, aducem noi tortul.",
+   "status": "confirmed",
+   "reply": "Vă așteptăm! Vă pregătim masa mare de lângă fereastră.",
+   "decidedBy": "KNef3dtn26XGtZGvpVUjJsQp0Pgf",
+   "createdAt": {
+    "__ts": 1798011000000
+   },
+   "updatedAt": {
+    "__ts": 1798102800000
+   },
+   "type": "Zi de naștere",
+   "date": "2027-01-18",
+   "start": "16:00",
+   "hours": 4,
+   "guests": 18
+  },
+  "cafes/cafeDemo01/bookings/bkMariaDeclined": {
+   "uid": "ObkVg9dTsYPNsDuUWFte9CO7lBaF",
+   "name": "Maria Popescu",
+   "phone": "0722123456",
+   "email": "maria@test.ro",
+   "details": "Workshop intern, cu cafea și patiserie pentru toată ziua.",
+   "status": "declined",
+   "reply": "Din păcate în acea zi avem deja un eveniment. Vă putem primi vineri, în aceeași săptămână.",
+   "decidedBy": "4VnfAmsOeYuiYMBC1biRQmSyGNXH",
+   "createdAt": {
+    "__ts": 1797854400000
+   },
+   "updatedAt": {
+    "__ts": 1797925500000
+   },
+   "type": "Corporate",
+   "date": "2027-01-03",
+   "start": "10:00",
+   "hours": 6,
+   "guests": 35
+  },
+  "cafes/cafeDemo01/bookings/bkMariaPending": {
+   "uid": "ObkVg9dTsYPNsDuUWFte9CO7lBaF",
+   "name": "Maria Popescu",
+   "phone": "0722123456",
+   "email": "maria@test.ro",
+   "details": "Atelier de latte art pentru colegii de la birou. Avem nevoie de un proiector?",
+   "status": "pending",
+   "reply": "",
+   "decidedBy": "",
+   "createdAt": {
+    "__ts": 1798481700000
+   },
+   "updatedAt": {
+    "__ts": 1798481700000
+   },
+   "type": "Atelier",
+   "date": "2027-01-08",
+   "start": "18:00",
+   "hours": 3,
+   "guests": 12
+  },
+  "cafes/cafeDemo01/cards/ObkVg9dTsYPNsDuUWFte9CO7lBaF": {
+   "uid": "ObkVg9dTsYPNsDuUWFte9CO7lBaF",
+   "code": "BOA-104512",
+   "name": "Maria Popescu",
+   "phone": "0722123456",
+   "stamps": 4,
+   "rewardsRedeemed": 1,
+   "history": [
+    {
+     "type": "stamp",
+     "n": 1,
+     "at": "2026-11-01T06:00:00.000Z",
+     "by": "mGCD3gdne0VtXihzuE6jHMtSwTbz"
+    },
+    {
+     "type": "stamp",
+     "n": 1,
+     "at": "2026-11-04T09:17:00.000Z",
+     "by": "mGCD3gdne0VtXihzuE6jHMtSwTbz"
+    },
+    {
+     "type": "stamp",
+     "n": 1,
+     "at": "2026-11-08T08:34:00.000Z",
+     "by": "mGCD3gdne0VtXihzuE6jHMtSwTbz"
+    },
+    {
+     "type": "stamp",
+     "n": 1,
+     "at": "2026-11-12T07:51:00.000Z",
+     "by": "mGCD3gdne0VtXihzuE6jHMtSwTbz"
+    },
+    {
+     "type": "stamp",
+     "n": 1,
+     "at": "2026-11-15T06:08:00.000Z",
+     "by": "mGCD3gdne0VtXihzuE6jHMtSwTbz"
+    },
+    {
+     "type": "stamp",
+     "n": 1,
+     "at": "2026-11-19T09:25:00.000Z",
+     "by": "mGCD3gdne0VtXihzuE6jHMtSwTbz"
+    },
+    {
+     "type": "stamp",
+     "n": 1,
+     "at": "2026-11-22T08:42:00.000Z",
+     "by": "mGCD3gdne0VtXihzuE6jHMtSwTbz"
+    },
+    {
+     "type": "stamp",
+     "n": 1,
+     "at": "2026-11-26T07:59:00.000Z",
+     "by": "mGCD3gdne0VtXihzuE6jHMtSwTbz"
+    },
+    {
+     "type": "stamp",
+     "n": 1,
+     "at": "2026-11-29T06:16:00.000Z",
+     "by": "mGCD3gdne0VtXihzuE6jHMtSwTbz"
+    },
+    {
+     "type": "redeem",
+     "at": "2026-12-02T09:33:00.000Z",
+     "by": "mGCD3gdne0VtXihzuE6jHMtSwTbz"
+    },
+    {
+     "type": "offer",
+     "offerId": "winback14",
+     "at": "2026-12-19T08:50:00.000Z",
+     "by": "mGCD3gdne0VtXihzuE6jHMtSwTbz"
+    },
+    {
+     "type": "stamp",
+     "n": 1,
+     "at": "2026-12-19T07:07:00.000Z",
+     "by": "mGCD3gdne0VtXihzuE6jHMtSwTbz"
+    },
+    {
+     "type": "stamp",
+     "n": 1,
+     "at": "2026-12-23T06:24:00.000Z",
+     "by": "mGCD3gdne0VtXihzuE6jHMtSwTbz"
+    },
+    {
+     "type": "stamp",
+     "n": 1,
+     "at": "2026-12-25T09:41:00.000Z",
+     "by": "mGCD3gdne0VtXihzuE6jHMtSwTbz"
+    },
+    {
+     "type": "stamp",
+     "n": 1,
+     "at": "2026-12-27T08:58:00.000Z",
+     "by": "mGCD3gdne0VtXihzuE6jHMtSwTbz"
+    }
+   ],
+   "consentMarketing": true,
+   "createdAt": {
+    "__ts": 1793341800000
+   },
+   "consentMarketingAt": {
+    "__ts": 1793341800000
+   },
+   "lastStampAt": {
+    "__ts": 1798361880000
+   }
+  },
+  "cafes/cafeDemo01/cards/WlBuYLss79eWKUVPippcQKgBkxC2": {
+   "uid": "WlBuYLss79eWKUVPippcQKgBkxC2",
+   "code": "BOA-238871",
+   "name": "Andrei Ionescu",
+   "phone": "0733456789",
+   "stamps": 6,
+   "rewardsRedeemed": 0,
+   "history": [
+    {
+     "type": "stamp",
+     "n": 1,
+     "at": "2026-11-07T06:00:00.000Z",
+     "by": "mGCD3gdne0VtXihzuE6jHMtSwTbz"
+    },
+    {
+     "type": "stamp",
+     "n": 1,
+     "at": "2026-11-14T09:17:00.000Z",
+     "by": "mGCD3gdne0VtXihzuE6jHMtSwTbz"
+    },
+    {
+     "type": "stamp",
+     "n": 1,
+     "at": "2026-11-21T08:34:00.000Z",
+     "by": "mGCD3gdne0VtXihzuE6jHMtSwTbz"
+    },
+    {
+     "type": "stamp",
+     "n": 1,
+     "at": "2026-11-28T07:51:00.000Z",
+     "by": "mGCD3gdne0VtXihzuE6jHMtSwTbz"
+    },
+    {
+     "type": "stamp",
+     "n": 1,
+     "at": "2026-12-04T06:08:00.000Z",
+     "by": "mGCD3gdne0VtXihzuE6jHMtSwTbz"
+    },
+    {
+     "type": "stamp",
+     "n": 1,
+     "at": "2026-12-09T09:25:00.000Z",
+     "by": "mGCD3gdne0VtXihzuE6jHMtSwTbz"
+    }
+   ],
+   "consentMarketing": false,
+   "createdAt": {
+    "__ts": 1793773800000
+   },
+   "lastStampAt": {
+    "__ts": 1796808300000
+   }
+  },
+  "cafes/cafeDemo01/cards/qC1zOW9bLeJIe65HEhvnjvIWNpca": {
+   "uid": "qC1zOW9bLeJIe65HEhvnjvIWNpca",
+   "code": "BOA-907415",
+   "name": "Radu Stan",
+   "phone": "0755222333",
+   "stamps": 0,
+   "rewardsRedeemed": 0,
+   "history": [],
+   "consentMarketing": true,
+   "createdAt": {
+    "__ts": 1798266600000
+   },
+   "consentMarketingAt": {
+    "__ts": 1798266600000
+   }
+  },
+  "cafes/cafeDemo01/cards/vaERtDqOiHOW7MyuNmicftIKkqVp": {
+   "uid": "vaERtDqOiHOW7MyuNmicftIKkqVp",
+   "code": "BOA-561230",
+   "name": "Elena Dumitru",
+   "phone": "0744987654",
+   "stamps": 9,
+   "rewardsRedeemed": 0,
+   "history": [
+    {
+     "type": "stamp",
+     "n": 1,
+     "at": "2026-11-02T06:00:00.000Z",
+     "by": "mGCD3gdne0VtXihzuE6jHMtSwTbz"
+    },
+    {
+     "type": "stamp",
+     "n": 1,
+     "at": "2026-11-09T09:17:00.000Z",
+     "by": "mGCD3gdne0VtXihzuE6jHMtSwTbz"
+    },
+    {
+     "type": "stamp",
+     "n": 1,
+     "at": "2026-11-15T08:34:00.000Z",
+     "by": "mGCD3gdne0VtXihzuE6jHMtSwTbz"
+    },
+    {
+     "type": "stamp",
+     "n": 1,
+     "at": "2026-11-20T07:51:00.000Z",
+     "by": "mGCD3gdne0VtXihzuE6jHMtSwTbz"
+    },
+    {
+     "type": "stamp",
+     "n": 1,
+     "at": "2026-11-26T06:08:00.000Z",
+     "by": "mGCD3gdne0VtXihzuE6jHMtSwTbz"
+    },
+    {
+     "type": "stamp",
+     "n": 1,
+     "at": "2026-12-03T09:25:00.000Z",
+     "by": "mGCD3gdne0VtXihzuE6jHMtSwTbz"
+    },
+    {
+     "type": "stamp",
+     "n": 1,
+     "at": "2026-12-10T08:42:00.000Z",
+     "by": "mGCD3gdne0VtXihzuE6jHMtSwTbz"
+    },
+    {
+     "type": "stamp",
+     "n": 1,
+     "at": "2026-12-18T07:59:00.000Z",
+     "by": "mGCD3gdne0VtXihzuE6jHMtSwTbz"
+    },
+    {
+     "type": "stamp",
+     "n": 1,
+     "at": "2026-12-25T06:16:00.000Z",
+     "by": "mGCD3gdne0VtXihzuE6jHMtSwTbz"
+    }
+   ],
+   "consentMarketing": true,
+   "createdAt": {
+    "__ts": 1793428200000
+   },
+   "consentMarketingAt": {
+    "__ts": 1793428200000
+   },
+   "lastStampAt": {
+    "__ts": 1798179360000
+   }
+  },
+  "cafes/cafeDemo01/reviews/ObkVg9dTsYPNsDuUWFte9CO7lBaF": {
+   "uid": "ObkVg9dTsYPNsDuUWFte9CO7lBaF",
+   "name": "Maria P.",
+   "stars": 5,
+   "text": "Cel mai bun flat white din Brașov. Baristele îți țin minte comanda după a doua vizită.",
+   "createdAt": {
+    "__ts": 1797783000000
+   },
+   "updatedAt": {
+    "__ts": 1797783000000
+   },
+   "reply": {
+    "text": "Mulțumim, Maria! Te așteptăm și la atelierul de joi.",
+    "at": {
+     "__ts": 1797840000000
+    },
+    "by": "KNef3dtn26XGtZGvpVUjJsQp0Pgf"
+   },
+   "hidden": false
+  },
+  "cafes/cafeDemo01/reviews/WlBuYLss79eWKUVPippcQKgBkxC2": {
+   "uid": "WlBuYLss79eWKUVPippcQKgBkxC2",
+   "name": "Andrei I.",
+   "stars": 4,
+   "text": "Cafea foarte bună și loc liniștit pentru lucru. Sâmbăta e cam aglomerat.",
+   "createdAt": {
+    "__ts": 1796746200000
+   },
+   "updatedAt": {
+    "__ts": 1796746200000
+   },
+   "reply": null,
+   "hidden": false
+  },
+  "cafes/cafeDemo01/reviews/vaERtDqOiHOW7MyuNmicftIKkqVp": {
+   "uid": "vaERtDqOiHOW7MyuNmicftIKkqVp",
+   "name": "Elena D.",
+   "stars": 5,
+   "text": "Latte-ul cu lavandă e superb, iar banana bread-ul vegan merită încercat.",
+   "createdAt": {
+    "__ts": 1798128600000
+   },
+   "updatedAt": {
+    "__ts": 1798128600000
+   },
+   "reply": {
+    "text": "Ne bucurăm că ți-a plăcut! Lavanda rămâne în meniu toată iarna.",
+    "at": {
+     "__ts": 1798185600000
+    },
+    "by": "4VnfAmsOeYuiYMBC1biRQmSyGNXH"
+   },
+   "hidden": false
+  },
+  "cafes/cafeDemo01/site/menu": {
+   "currency": "lei",
+   "categories": [
+    {
+     "id": "espresso",
+     "name": "Espresso și clasice",
+     "items": [
+      {
+       "id": "esp0",
+       "name": "Espresso",
+       "desc": "Blendul casei: Brazilia și Etiopia, note de ciocolată și caise.",
+       "price": "9",
+       "image": "/m/cafes/cafeDemo01/demo-menu-espresso.webp",
+       "tags": [],
+       "available": true
+      },
+      {
+       "id": "dop0",
+       "name": "Doppio",
+       "desc": "",
+       "price": "12",
+       "image": "/m/cafes/cafeDemo01/demo-menu-doppio.webp",
+       "tags": [],
+       "available": true
+      },
+      {
+       "id": "ame0",
+       "name": "Americano",
+       "desc": "",
+       "price": "11",
+       "image": "/m/cafes/cafeDemo01/demo-menu-americano.webp",
+       "tags": [],
+       "available": true
+      },
+      {
+       "id": "cor0",
+       "name": "Cortado",
+       "desc": "Espresso dublu cu puțin lapte catifelat.",
+       "price": "13",
+       "image": "/m/cafes/cafeDemo01/demo-menu-cortado.webp",
+       "tags": [],
+       "available": true
+      },
+      {
+       "id": "flw0",
+       "name": "Flat white",
+       "desc": "",
+       "price": "15",
+       "image": "/m/cafes/cafeDemo01/demo-menu-flatwhite.webp",
+       "tags": [
+        "popular"
+       ],
+       "available": true
+      },
+      {
+       "id": "cap0",
+       "name": "Cappuccino",
+       "desc": "Mic sau mare.",
+       "price": "14 / 17",
+       "image": "/m/cafes/cafeDemo01/demo-menu-cappuccino.webp",
+       "tags": [],
+       "available": true
+      },
+      {
+       "id": "lat0",
+       "name": "Latte",
+       "desc": "Cu lapte de vacă sau vegetal (ovăz, migdale).",
+       "price": "15 / 18",
+       "image": "/m/cafes/cafeDemo01/demo-menu-latte.webp",
+       "tags": [],
+       "available": true
+      }
+     ]
+    },
+    {
+     "id": "filtru",
+     "name": "Filtru și specialități",
+     "items": [
+      {
+       "id": "v600",
+       "name": "V60 din cafeaua săptămânii",
+       "desc": "Întreabă baristul ce origine avem azi.",
+       "price": "18",
+       "image": "/m/cafes/cafeDemo01/demo-menu-v60.webp",
+       "tags": [],
+       "available": true
+      },
+      {
+       "id": "cbr0",
+       "name": "Cold brew",
+       "desc": "Infuzat 18 ore la rece.",
+       "price": "16",
+       "image": "/m/cafes/cafeDemo01/demo-menu-coldbrew.webp",
+       "tags": [
+        "fara-lactoza",
+        "vegan"
+       ],
+       "available": true
+      },
+      {
+       "id": "lav0",
+       "name": "Latte cu lavandă",
+       "desc": "Sirop de lavandă făcut în casă.",
+       "price": "19",
+       "image": "/m/cafes/cafeDemo01/demo-menu-lavender.webp",
+       "tags": [
+        "nou"
+       ],
+       "available": true
+      },
+      {
+       "id": "cha0",
+       "name": "Chai latte",
+       "desc": "Amestec de condimente preparat de noi.",
+       "price": "17",
+       "image": "/m/cafes/cafeDemo01/demo-menu-chai.webp",
+       "tags": [
+        "picant"
+       ],
+       "available": true
+      },
+      {
+       "id": "chm0",
+       "name": "Ciocolată caldă",
+       "desc": "Ciocolată belgiană 54%.",
+       "price": "16",
+       "image": "/m/cafes/cafeDemo01/demo-menu-chocolate.webp",
+       "tags": [],
+       "available": true
+      }
+     ]
+    },
+    {
+     "id": "reci",
+     "name": "Ceai și răcoritoare",
+     "items": [
+      {
+       "id": "cea0",
+       "name": "Ceai la ceainic",
+       "desc": "Verde, negru sau infuzie de fructe.",
+       "price": "12",
+       "image": "/m/cafes/cafeDemo01/demo-menu-tea.webp",
+       "tags": [
+        "vegan"
+       ],
+       "available": true
+      },
+      {
+       "id": "lim0",
+       "name": "Limonadă cu mentă",
+       "desc": "",
+       "price": "15",
+       "image": "/m/cafes/cafeDemo01/demo-menu-lemonade.webp",
+       "tags": [
+        "vegan"
+       ],
+       "available": true
+      },
+      {
+       "id": "ton0",
+       "name": "Espresso tonic",
+       "desc": "Apă tonică, gheață și un shot de espresso.",
+       "price": "17",
+       "image": "/m/cafes/cafeDemo01/demo-menu-tonic.webp",
+       "tags": [
+        "nou",
+        "fara-lactoza"
+       ],
+       "available": true
+      },
+      {
+       "id": "suc0",
+       "name": "Suc de portocale fresh",
+       "desc": "",
+       "price": "16",
+       "image": "/m/cafes/cafeDemo01/demo-menu-orange.webp",
+       "tags": [],
+       "available": false
+      }
+     ]
+    },
+    {
+     "id": "patiserie",
+     "name": "Patiserie",
+     "items": [
+      {
+       "id": "cro0",
+       "name": "Croissant cu unt",
+       "desc": "",
+       "price": "10",
+       "image": "/m/cafes/cafeDemo01/demo-menu-croissant.webp",
+       "tags": [],
+       "available": true
+      },
+      {
+       "id": "pac0",
+       "name": "Pain au chocolat",
+       "desc": "",
+       "price": "12",
+       "image": "/m/cafes/cafeDemo01/demo-menu-painchoc.webp",
+       "tags": [
+        "popular"
+       ],
+       "available": true
+      },
+      {
+       "id": "chc0",
+       "name": "Cheesecake cu fructe de pădure",
+       "desc": "",
+       "price": "19",
+       "image": "/m/cafes/cafeDemo01/demo-menu-cheesecake.webp",
+       "tags": [],
+       "available": true
+      },
+      {
+       "id": "ban0",
+       "name": "Banana bread",
+       "desc": "Fără ouă și fără lapte.",
+       "price": "14",
+       "image": "/m/cafes/cafeDemo01/demo-menu-bananabread.webp",
+       "tags": [
+        "vegan",
+        "fara-lactoza"
+       ],
+       "available": true
+      },
+      {
+       "id": "brw0",
+       "name": "Brownie fără gluten",
+       "desc": "",
+       "price": "13",
+       "image": "/m/cafes/cafeDemo01/demo-menu-brownie.webp",
+       "tags": [
+        "fara-gluten"
+       ],
+       "available": true
+      }
+     ]
+    }
+   ],
+   "updatedAt": {
+    "__ts": 1798354800000
+   },
+   "updatedBy": "KNef3dtn26XGtZGvpVUjJsQp0Pgf"
+  },
+  "cafes/cafeDemo01/site/page": {
+   "template": "poveste",
+   "theme": {
+    "mode": "light",
+    "bg": "#f4ebe6",
+    "surface": "#fffaf6",
+    "text": "#2a1a17",
+    "accent": "#a8322d",
+    "headFont": "Fraunces",
+    "bodyFont": "Manrope",
+    "radius": "mare",
+    "buttons": "pastila"
+   },
+   "cover": {
+    "image": "/m/cafes/cafeDemo01/demo-cover-bar.webp",
+    "title": "",
+    "subtitle": "Cafea de specialitate, prăjită de noi, pe Republicii din 2019",
+    "style": "poza"
+   },
+   "sections": [
+    {
+     "id": "poveste1",
+     "type": "story",
+     "on": true,
+     "kicker": "Povestea noastră",
+     "title": "De la un espressor vechi la cafeneaua de pe Republicii",
+     "chapters": [
+      {
+       "k": "2019",
+       "title": "Primul espressor",
+       "body": "Am început cu un espressor cumpărat la mâna a doua și o tejghea de 2 metri. Prima zi am făcut 23 de cafele și am ținut minte fiecare client."
+      },
+      {
+       "k": "2021",
+       "title": "Prăjim singuri",
+       "body": "Am adus un prăjitor mic în spatele cafenelei. De atunci fiecare lot de boabe e gustat de noi înainte să ajungă în ceașca ta."
+      },
+      {
+       "k": "2024",
+       "title": "Atelierele de joi",
+       "body": "Joia seara învățăm împreună latte art, metode de filtrare și cum alegi cafeaua potrivită pentru acasă."
+      }
+     ]
+    },
+    {
+     "id": "citat01",
+     "type": "quote",
+     "on": true,
+     "variant": "card",
+     "text": "O cafea bună nu se grăbește. Nici oamenii care o beau.",
+     "author": "Ioana, fondatoare"
+    },
+    {
+     "id": "galerie1",
+     "type": "gallery",
+     "on": true,
+     "variant": "mozaic",
+     "title": "La noi în cafenea",
+     "images": [
+      "/m/cafes/cafeDemo01/demo-gal-latte.webp",
+      "/m/cafes/cafeDemo01/demo-gal-beans.webp",
+      "/m/cafes/cafeDemo01/demo-gal-pour.webp",
+      "/m/cafes/cafeDemo01/demo-gal-pastry.webp",
+      "/m/cafes/cafeDemo01/demo-gal-table.webp"
+     ]
+    },
+    {
+     "id": "meniu01",
+     "type": "menu",
+     "on": true,
+     "variant": "carduri",
+     "title": "Meniu"
+    },
+    {
+     "id": "rezerv01",
+     "type": "booking",
+     "on": true,
+     "title": "Închiriază cafeneaua",
+     "body": "Organizăm ateliere, lansări de carte, petreceri private și evenimente corporate pentru până la 40 de persoane. Spune-ne ce ai în minte și îți răspundem în 24 de ore.",
+     "types": [
+      "Atelier",
+      "Eveniment privat",
+      "Corporate",
+      "Zi de naștere",
+      "Lansare de carte"
+     ],
+     "open": "09:00",
+     "close": "22:00",
+     "maxHours": 6,
+     "maxGuests": 40,
+     "note": "Pentru grupuri de peste 20 de persoane cerem un avans de 30%."
+    },
+    {
+     "id": "recenzii",
+     "type": "reviews",
+     "on": true,
+     "variant": "carusel",
+     "title": "Ce spun clienții"
+    },
+    {
+     "id": "locatie1",
+     "type": "location",
+     "on": true,
+     "title": "Unde ne găsești",
+     "address": "Str. Republicii 12",
+     "city": "Brașov",
+     "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Str.%20Republicii%2012%2C%20Bra%C8%99ov",
+     "note": "La 3 minute de Piața Sfatului. Intrarea e prin curtea interioară."
+    },
+    {
+     "id": "social01",
+     "type": "social",
+     "on": true,
+     "variant": "butoane",
+     "title": "Urmărește-ne",
+     "links": [
+      {
+       "kind": "instagram",
+       "url": "https://instagram.com/cafeneaua.demo",
+       "label": "@cafeneaua.demo"
+      },
+      {
+       "kind": "facebook",
+       "url": "https://facebook.com/cafeneaua.demo",
+       "label": "Facebook"
+      },
+      {
+       "kind": "tiktok",
+       "url": "https://www.tiktok.com/@cafeneaua.demo",
+       "label": "TikTok"
+      },
+      {
+       "kind": "phone",
+       "url": "tel:0722000111",
+       "label": "0722 000 111"
+      },
+      {
+       "kind": "website",
+       "url": "https://cafeneaua-demo.ro",
+       "label": "cafeneaua-demo.ro"
+      }
+     ]
+    }
+   ],
+   "updatedAt": {
+    "__ts": 1798354800000
+   },
+   "updatedBy": "KNef3dtn26XGtZGvpVUjJsQp0Pgf"
+  },
+  "cafes/cafeDemo01/staff/4VnfAmsOeYuiYMBC1biRQmSyGNXH": {
+   "name": "Mihai Manager",
+   "email": "manager@demo.test",
+   "role": "manager",
+   "createdAt": {
+    "__ts": 1791612000000
+   }
+  },
+  "cafes/cafeDemo01/staff/KNef3dtn26XGtZGvpVUjJsQp0Pgf": {
+   "name": "Ioana Demo",
+   "email": "owner@demo.test",
+   "role": "owner",
+   "createdAt": {
+    "__ts": 1791612000000
+   }
+  },
+  "cafes/cafeDemo01/staff/mGCD3gdne0VtXihzuE6jHMtSwTbz": {
+   "name": "Bianca Barista",
+   "email": "barista@demo.test",
+   "role": "barista",
+   "createdAt": {
+    "__ts": 1791612000000
+   }
+  },
+  "platformAdmins/kQ8fuExMn0yGpECjk2g2Ruz4nUWA": {
+   "email": "admin@boabe.test"
+  },
+  "staffIndex/4VnfAmsOeYuiYMBC1biRQmSyGNXH": {
+   "cafeId": "cafeDemo01",
+   "role": "manager"
+  },
+  "staffIndex/7BT7WlBt16sOVQArJOujm6ITPXrr": {
+   "cafeId": "cafeCeasca01",
+   "role": "barista"
+  },
+  "staffIndex/KNef3dtn26XGtZGvpVUjJsQp0Pgf": {
+   "cafeId": "cafeDemo01",
+   "role": "owner"
+  },
+  "staffIndex/W9QesKRAeBWLzQkvrtLzjmq54Gel": {
+   "cafeId": "cafeCeasca01",
+   "role": "owner"
+  },
+  "staffIndex/iUodoXXViaWTm0l6qB7kbAB3ccNS": {
+   "cafeId": "cafeCeasca01",
+   "role": "manager"
+  },
+  "staffIndex/mGCD3gdne0VtXihzuE6jHMtSwTbz": {
+   "cafeId": "cafeDemo01",
+   "role": "barista"
+  },
+  "users/ObkVg9dTsYPNsDuUWFte9CO7lBaF": {
+   "uid": "ObkVg9dTsYPNsDuUWFte9CO7lBaF",
+   "email": "maria@test.ro",
+   "code": "BOA-104512",
+   "name": "Maria Popescu",
+   "phone": "0722123456",
+   "consentAge": true,
+   "privacyVersion": "2026-01",
+   "cafes": [
+    "cafeDemo01",
+    "cafeCeasca01"
+   ],
+   "createdAt": {
+    "__ts": 1793341800000
+   },
+   "pushSubs": [],
+   "pushOn": false
+  },
+  "users/WlBuYLss79eWKUVPippcQKgBkxC2": {
+   "uid": "WlBuYLss79eWKUVPippcQKgBkxC2",
+   "email": "andrei@test.ro",
+   "code": "BOA-238871",
+   "name": "Andrei Ionescu",
+   "phone": "0733456789",
+   "consentAge": true,
+   "privacyVersion": "2026-01",
+   "cafes": [
+    "cafeDemo01"
+   ],
+   "createdAt": {
+    "__ts": 1793773800000
+   },
+   "pushSubs": [],
+   "pushOn": false
+  },
+  "users/qC1zOW9bLeJIe65HEhvnjvIWNpca": {
+   "uid": "qC1zOW9bLeJIe65HEhvnjvIWNpca",
+   "email": "radu@test.ro",
+   "code": "BOA-907415",
+   "name": "Radu Stan",
+   "phone": "0755222333",
+   "consentAge": true,
+   "privacyVersion": "2026-01",
+   "cafes": [
+    "cafeDemo01"
+   ],
+   "createdAt": {
+    "__ts": 1798266600000
+   },
+   "pushSubs": [],
+   "pushOn": false
+  },
+  "users/vaERtDqOiHOW7MyuNmicftIKkqVp": {
+   "uid": "vaERtDqOiHOW7MyuNmicftIKkqVp",
+   "email": "elena@test.ro",
+   "code": "BOA-561230",
+   "name": "Elena Dumitru",
+   "phone": "0744987654",
+   "consentAge": true,
+   "privacyVersion": "2026-01",
+   "cafes": [
+    "cafeDemo01"
+   ],
+   "createdAt": {
+    "__ts": 1793428200000
+   },
+   "pushSubs": [],
+   "pushOn": false
+  }
+ }
+}

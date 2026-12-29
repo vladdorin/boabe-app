@@ -689,7 +689,9 @@
       await pageRef().set(Object.assign({}, doc, { updatedAt: FieldValue.serverTimestamp(), updatedBy: auth.currentUser.uid }));
       pg.saved = S.clone(doc);
       pg.base = S.clone(doc);
-      pg.draft = S.clone(doc);
+      // Keep the same draft object: open controls hold references to it. Swap it (and re-render) only when
+      // saving normalised something, e.g. an unknown template fell back to 'clasic'.
+      if (!S.same(pg.draft, doc)) { pg.draft = S.clone(doc); render(); }
       stateText();
       S.ok('Pagina a fost salvată. Clienții o văd imediat.');
     } catch (e) { S.fail(S.fsErrorMsg(e, 'Nu am putut salva pagina. Încearcă din nou.')); }
