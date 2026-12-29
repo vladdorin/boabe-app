@@ -397,8 +397,18 @@ textarea.input { min-height: 0; resize: vertical; line-height: 1.45; font-weight
 .mn-item { border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
 .mn-item.off .mn-line { opacity: .55; }
 .mn-line { display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 8px; }
-.mn-thumb { width: 44px; height: 44px; border-radius: 9px; background: var(--panel); flex: none; overflow: hidden; }
-.mn-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mn-thumb { position: relative; width: 52px; height: 52px; border-radius: 10px; background: var(--panel); flex: none; overflow: hidden; cursor: pointer; display: grid; place-items: center; }
+.mn-thumb input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+.mn-thumb.empty { border: 1.5px dashed color-mix(in srgb, var(--acc) 55%, transparent); background: color-mix(in srgb, var(--acc) 7%, transparent); }
+.mn-thumb-add { font-size: 11px; font-weight: 700; color: var(--acc); text-align: center; line-height: 1.1; padding: 2px; pointer-events: none; }
+.mn-thumb:hover img { filter: brightness(.85); }
+.mn-thumb:focus-within { outline: 2px solid var(--acc); outline-offset: 2px; }
+.mn-thumb.busy::after { content: ''; position: absolute; inset: 0; background: rgba(255,255,255,.55); }
+.mn-thumb-busy { position: absolute; z-index: 1; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--acc); border-right-color: transparent; animation: mnspin .8s linear infinite; }
+@keyframes mnspin { to { transform: rotate(360deg); } }
+.mn-photos { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: var(--panel); font-size: 14px; }
+.mn-photos.todo { background: color-mix(in srgb, var(--acc) 9%, transparent); }
+.mn-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
 .mn-title { flex: 1; text-align: left; background: none; border: 0; padding: 4px 0; display: grid; min-height: 44px; align-content: center; }
 .mn-name { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mn-meta { font-size: 13px; color: var(--mut); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

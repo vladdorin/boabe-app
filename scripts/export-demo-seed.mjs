@@ -134,6 +134,11 @@ function addPhotos(docs) {
       if (gallery.images.length) page.sections.splice(at >= 0 ? at + 1 : 1, 0, gallery);
       const m = page.sections.find(s => s.type === 'menu');
       if (m) m.variant = 'carduri';
+      // Photos on a story chapter and on the space for rent, so the demo shows where cafés can add their own.
+      const story = page.sections.find(s => s.type === 'story');
+      if (story && story.chapters[1]) story.chapters[1].image = p('demo-gal-beans');
+      const booking = page.sections.find(s => s.type === 'booking');
+      if (booking) booking.images = ['demo-gal-table', 'demo-cover-bar', 'demo-gal-pastry'].map(p).filter(Boolean);
     }
     if (menu) {
       const photos = { esp0: 'demo-menu-espresso', flw0: 'demo-menu-flatwhite', cap0: 'demo-menu-cappuccino', lat0: 'demo-menu-latte',

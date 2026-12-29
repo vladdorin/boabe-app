@@ -146,7 +146,7 @@
     },
     story: {
       label: 'Povestea', icon: ICONS.story, desc: 'Capitole scurte, ca o cronologie.',
-      fields: [T('kicker', 'Supratitlu', 40), TITLE, { key: 'chapters', label: 'Capitole', kind: 'list', max: 6, itemFields: [T('k', 'Etichetă', 40), T('title', 'Titlu', 80), TA('body', 'Text', 400)] }],
+      fields: [T('kicker', 'Supratitlu', 40), TITLE, { key: 'chapters', label: 'Capitole', kind: 'list', max: 6, itemFields: [T('k', 'Etichetă', 40), T('title', 'Titlu', 80), TA('body', 'Text', 400), { key: 'image', label: 'Poză', hint: 'opțional', kind: 'image', mediaKind: 'section' }] }],
       defaults: {
         kicker: 'Povestea noastră', title: 'Cum am ajuns aici',
         chapters: [
@@ -197,7 +197,7 @@
     },
     booking: {
       label: 'Rezervări', icon: ICONS.booking, desc: 'Închirierea localului sau rezervări de evenimente.', unique: true,
-      fields: [TITLE, TA('body', 'Descriere', 600), { key: 'types', label: 'Tipuri de eveniment', kind: 'list', max: 8, itemMax: 40 },
+      fields: [TITLE, TA('body', 'Descriere', 600), { key: 'images', label: 'Poze cu spațiul', hint: 'opțional, până la 6', kind: 'images', max: 6, mediaKind: 'gallery' }, { key: 'types', label: 'Tipuri de eveniment', kind: 'list', max: 8, itemMax: 40 },
         { key: 'open', label: 'De la ora', kind: 'time' }, { key: 'close', label: 'Până la ora', kind: 'time' },
         { key: 'maxHours', label: 'Durata maximă (ore)', kind: 'number', min: 1, max: 12 }, { key: 'maxGuests', label: 'Maximum persoane', kind: 'number', min: 1, max: 500 },
         TA('note', 'Notă', 300)],
@@ -558,7 +558,7 @@
   R.story = s => {
     const ch = arr(s.chapters).slice(0, 6).filter(c => c && (c.title || c.body));
     return head(s.title, s.kicker) + (ch.length ? '<ol class="bp-chapters">' + ch.map(c =>
-      '<li>' + (c.k ? '<span class="bp-k">' + esc(str(c.k, 40)) + '</span>' : '') + (c.title ? '<h3>' + esc(str(c.title, 80)) + '</h3>' : '') + (c.body ? '<p>' + esc(str(c.body, 400)) + '</p>' : '') + '</li>').join('') + '</ol>' : '');
+      '<li>' + (B.mediaUrl(c.image) ? '<img class="bp-chimg" src="' + esc(B.mediaUrl(c.image)) + '" alt="" loading="lazy" data-bp-act="zoom" data-src="' + esc(B.mediaUrl(c.image)) + '">' : '') + (c.k ? '<span class="bp-k">' + esc(str(c.k, 40)) + '</span>' : '') + (c.title ? '<h3>' + esc(str(c.title, 80)) + '</h3>' : '') + (c.body ? '<p>' + esc(str(c.body, 400)) + '</p>' : '') + '</li>').join('') + '</ol>' : '');
   };
   R.quote = s => s.text ? '<blockquote class="bp-quote bp-quote-' + variantOf(s) + '"><span aria-hidden="true">“</span><p>' + esc(str(s.text, 300)) + '</p>' + (s.author ? '<cite>' + esc(str(s.author, 80)) + '</cite>' : '') + '</blockquote>' : '';
   R.image = (s, c) => {
@@ -782,7 +782,9 @@
     const maxH = Math.min(12, Math.max(1, parseInt(s.maxHours, 10) || 4));
     const maxG = Math.min(500, Math.max(1, parseInt(s.maxGuests, 10) || 30));
     const open = TIME_RE.test(s.open || '') ? s.open : '', close = TIME_RE.test(s.close || '') ? s.close : '';
+    const pics = arr(s.images).slice(0, 6).map(B.mediaUrl).filter(Boolean);
     let h = head(s.title) + (s.body ? '<div class="bp-rich">' + richText(s.body) + '</div>' : '') +
+      (pics.length ? '<div class="' + (pics.length === 1 ? 'bp-gal bp-gal-1 bp-bkpics' : 'bp-gcar bp-bkpics') + '">' + pics.map(u => '<img src="' + esc(u) + '" alt="" loading="lazy" data-bp-act="zoom" data-src="' + esc(u) + '">').join('') + '</div>' : '') +
       '<div class="bp-tiles">' + (open && close ? '<div><span>Program</span><strong>' + esc(open) + ' - ' + esc(close) + '</strong></div>' : '') +
       '<div><span>Cel mult</span><strong>' + maxH + ' ' + plural(maxH, 'oră', 'ore') + '</strong><small>' + maxG + ' ' + plural(maxG, 'persoană', 'persoane') + '</small></div></div>';
     const uid = c.user && c.user.uid;

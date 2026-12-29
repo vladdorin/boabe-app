@@ -322,7 +322,7 @@ Pagina publică a cafenelei, construită din secțiuni. O citește oricine. Scri
 | type | câmpuri | `variant` |
 | --- | --- | --- |
 | `text` | `title` ≤80, `body` ≤2000 (paragrafe separate prin rând gol; `**bold**` permis) | `simplu` \| `centrat` \| `evidentiat` |
-| `story` | `kicker` ≤40, `title` ≤80, `chapters` ≤6 × `{ k ≤40, title ≤80, body ≤400 }` | |
+| `story` | `kicker` ≤40, `title` ≤80, `chapters` ≤6 × `{ k ≤40, title ≤80, body ≤400, image? }` (image = cale R2, kind `section`) | |
 | `quote` | `text` ≤300, `author` ≤80 | `accent` (pe culoarea accent) \| `simplu` \| `card` |
 | `image` | `image` (R2), `caption` ≤120 | |
 | `gallery` | `title` ≤80, `images` ≤12 × poză R2 | `grila` \| `carusel` \| `mozaic` |
@@ -331,7 +331,7 @@ Pagina publică a cafenelei, construită din secțiuni. O citește oricine. Scri
 | `location` | `title` ≤80, `address` ≤120, `city` ≤60, `mapsUrl` (URL), `note` ≤200 | |
 | `social` | `title` ≤80, `links` ≤10 × `{ kind, url, label ≤40 }`, `kind`: `instagram` `facebook` `tiktok` `youtube` `website` `whatsapp` `email` `phone` `maps` `custom` | `pastile` \| `butoane` \| `iconite` |
 | `buttons` | `items` ≤6 × `{ label ≤40, url }` | `lista` \| `grila` \| `pastile` |
-| `booking` | `title` ≤80, `body` ≤600, `types` ≤8 × text ≤40, `open` și `close` `'HH:MM'`, `maxHours` 1..12, `maxGuests` 1..500, `note` ≤300 | |
+| `booking` | `title` ≤80, `body` ≤600, `images` ≤6 căi R2 (poze cu spațiul, kind `gallery`), `types` ≤8 × text ≤40, `open` și `close` `'HH:MM'`, `maxHours` 1..12, `maxGuests` 1..500, `note` ≤300 | |
 | `reviews` | `title` ≤80 | `lista` \| `carusel` |
 | `faq` | `title` ≤80, `items` ≤12 × `{ q ≤120, a ≤600 }` | |
 | `wifi` | `title` ≤80, `network` ≤60, `password` ≤60 | |

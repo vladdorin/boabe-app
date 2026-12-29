@@ -202,6 +202,7 @@ button.bpc { cursor: pointer; }
 .bp .bp-k { display: block; font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--bp-accent-text); margin-bottom: 2px; }
 .bp .bp-chapters h3 { font: 700 21px/1.2 var(--bp-head); margin: 0 0 4px; }
 .bp .bp-chapters p { margin: 0; font-size: 15px; color: var(--bp-muted); }
+.bp .bp-chapters .bp-chimg { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--bp-r-sm); margin: 0 0 12px; cursor: zoom-in; background: var(--bp-soft); }
 .bp .bp-quote { position: relative; margin: 0 -16px; padding: 38px 24px 34px; background: var(--bp-accent); color: var(--bp-on-accent); overflow: hidden; }
 .bp .bp-quote span { position: absolute; right: 12px; top: -40px; font: 700 200px/1 Georgia, serif; opacity: .16; }
 .bp .bp-quote p { position: relative; margin: 0; font: italic 700 26px/1.25 var(--bp-head); }
@@ -483,3 +484,7 @@ button.bpc { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   .bp *, .bpc * { animation: none !important; transition: none !important; }
 }
+
+/* Booking: photos of the space for rent */
+.bp .bp-bkpics { margin-top: 14px; }
+.bp .bp-gcar.bp-bkpics img { flex-basis: 85%; width: 85%; aspect-ratio: 4 / 3; }

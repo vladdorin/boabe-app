@@ -1,5 +1,5 @@
 {
- "id": "seed-my8uidjp",
+ "id": "seed-my8v74y7",
  "exportedAt": 1798557184789,
  "password": "parola123",
  "accounts": [
@@ -1259,7 +1259,8 @@
       {
        "k": "2021",
        "title": "Prăjim singuri",
-       "body": "Am adus un prăjitor mic în spatele cafenelei. De atunci fiecare lot de boabe e gustat de noi înainte să ajungă în ceașca ta."
+       "body": "Am adus un prăjitor mic în spatele cafenelei. De atunci fiecare lot de boabe e gustat de noi înainte să ajungă în ceașca ta.",
+       "image": "/m/cafes/cafeDemo01/demo-gal-beans.webp"
       },
       {
        "k": "2024",
@@ -1314,7 +1315,12 @@
      "close": "22:00",
      "maxHours": 6,
      "maxGuests": 40,
-     "note": "Pentru grupuri de peste 20 de persoane cerem un avans de 30%."
+     "note": "Pentru grupuri de peste 20 de persoane cerem un avans de 30%.",
+     "images": [
+      "/m/cafes/cafeDemo01/demo-gal-table.webp",
+      "/m/cafes/cafeDemo01/demo-cover-bar.webp",
+      "/m/cafes/cafeDemo01/demo-gal-pastry.webp"
+     ]
     },
     {
      "id": "recenzii",

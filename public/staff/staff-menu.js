@@ -73,6 +73,13 @@
     cur.classList.add('mn-currency');
     top.append(cur, el('p', 'note mn-count', S.plural(d.categories.length, 'o categorie', 'categorii') + ' · ' + S.plural(itemCount(), 'un produs', 'produse')));
     box.appendChild(top);
+    if (itemCount()) {
+      const withPic = d.categories.reduce((n, c) => n + c.items.filter(i => i.image).length, 0);
+      const tip = el('p', 'mn-photos' + (withPic < itemCount() ? ' todo' : ''));
+      tip.append(el('b', null, withPic + ' din ' + itemCount() + ' produse au poză. '),
+        document.createTextNode(withPic < itemCount() ? 'Apasă pe pătratul din stânga unui produs ca să pui o poză făcută de voi. Pozele reale cu produsele vând mai bine.' : 'Apasă pe o poză ca s-o schimbi.'));
+      box.appendChild(tip);
+    }
     if (!d.categories.length) {
       const empty = el('div', 'empty-box');
       empty.append(el('p', null, 'Meniul e gol. Adaugă o categorie (de exemplu Cafea), apoi produsele din ea.'));
@@ -153,6 +160,41 @@
   function savedImage(p) {
     return !!m.saved && m.saved.categories.some(c => c.items.some(i => i.image === p));
   }
+  // The square at the left of a product: shows its photo and uploads a new one in one tap (no need to open the product).
+  function thumbPicker(it) {
+    const lab = el('label', 'mn-thumb');
+    lab.title = it.image ? 'Schimbă poza' : 'Adaugă o poză';
+    const img = document.createElement('img'); img.alt = '';
+    const add = el('span', 'mn-thumb-add', '+ Poză');
+    const busy = el('span', 'mn-thumb-busy'); busy.hidden = true;
+    const input = document.createElement('input'); input.type = 'file'; input.accept = 'image/jpeg,image/png,image/webp';
+    input.setAttribute('aria-label', (it.name || 'Produs') + ': ' + lab.title.toLowerCase());
+    lab.append(img, add, busy, input);
+    lab.show = src => { img.hidden = !src; if (src) img.src = src; else img.removeAttribute('src'); add.hidden = !!src; lab.classList.toggle('empty', !src); lab.title = src ? 'Schimbă poza' : 'Adaugă o poză'; };
+    lab.show(S.mediaUrl(it.image));
+    input.addEventListener('change', async () => {
+      const file = input.files && input.files[0];
+      input.value = '';
+      if (!file) return;
+      const local = URL.createObjectURL(file);
+      lab.show(local); busy.hidden = false; lab.classList.add('busy'); input.disabled = true;
+      try {
+        const path = await S.uploadImage(file, 'menu');
+        const old = it.image;
+        it.image = path;
+        if (old && old !== path) S.forgetImage(old, savedImage);
+        render();
+      } catch (e) {
+        if (!['bad-type', 'bad-image', 'too-large', 'media-limit', 'network'].includes(e && e.code)) console.error(e);
+        S.fail(e && e.code === 'unavailable' ? 'Încărcarea pozelor nu e disponibilă încă.' : S.uploadErrorMsg(e));
+        lab.show(S.mediaUrl(it.image));
+      } finally {
+        busy.hidden = true; lab.classList.remove('busy'); input.disabled = false;
+        setTimeout(() => URL.revokeObjectURL(local), 4000);
+      }
+    });
+    return lab;
+  }
   function itemRow(c, ci, it, ii) {
     const d = m.draft;
     const row = el('div', 'mn-item' + (it.available ? '' : ' off'));
@@ -160,8 +202,7 @@
     const open = m.open.has(it.id);
     // Compact line: thumb, name, price, availability, expand.
     const line = el('div', 'mn-line');
-    const thumb = el('span', 'mn-thumb');
-    if (it.image) { const img = document.createElement('img'); img.src = S.mediaUrl(it.image); img.alt = ''; thumb.appendChild(img); }
+    const thumb = thumbPicker(it);
     const title = el('button', 'mn-title');
     title.type = 'button';
     title.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -196,8 +237,7 @@
       label: 'Poză', hint: 'opțional', kind: 'menu', shape: 'square', value: it.image, inUse: savedImage,
       onChange: v => {
         it.image = v;
-        thumb.innerHTML = '';
-        if (v) { const img = document.createElement('img'); img.src = S.mediaUrl(v); img.alt = ''; thumb.appendChild(img); }
+        thumb.show(S.mediaUrl(v));
         stateText();
       }
     }));
