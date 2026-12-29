@@ -115,6 +115,28 @@
   .next b { display: block; font-size: 17px; margin-bottom: 6px; }
   .next p { margin: 0; color: var(--mut); font-size: 15px; }
   .next .n { font: 700 13px/1 'Space Grotesk', sans-serif; color: #c9732c; margin-bottom: 10px; display: block; }
+  .r2 { scroll-margin-top: 16px; }
+  .r2-title { font: 700 clamp(28px, 4vw, 40px)/1.1 'Fraunces', serif; margin: 0 0 6px; }
+  .pick2 { background: #e2573c; color: #fff8ee; }
+  .pick2 p { color: #fff1e4; } .pick2 a { color: #2b1a14; }
+  .r2-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; margin: 18px 0 0; }
+  .nm { background: var(--n-bg); color: var(--n-ink); border-radius: 24px; padding: 22px 22px 20px; display: flex; flex-direction: column; gap: 12px; position: relative; overflow: hidden; scroll-margin-top: 16px; }
+  .nm.fav { outline: 3px solid #e2573c; outline-offset: 3px; }
+  .nm .top2 { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .nm svg { width: 64px; height: 64px; flex: none; filter: drop-shadow(0 8px 14px rgba(0,0,0,.22)); }
+  .nm .w { font-family: var(--n-font); font-weight: var(--n-weight, 700); font-size: var(--n-size, 52px); line-height: 1; margin: 0; letter-spacing: var(--n-space, -.02em); color: var(--n-word, inherit); }
+  .nm .say { font-family: 'Fraunces', serif; font-size: 19px; line-height: 1.25; margin: 0; }
+  .nm .what { font-size: 14px; margin: 0; opacity: .85; }
+  .nm .vibe { display: flex; flex-wrap: wrap; gap: 6px; }
+  .nm .vibe span { font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 999px; background: rgba(255,255,255,.55); color: #2a201b; }
+  .nm .dom { margin: 0; }
+  .nm .dom span { background: rgba(255,255,255,.7); }
+  .nm .dom span.free { background: #dff3e6; } .nm .dom span.taken { background: #f6e1de; } .nm .dom span.check { background: #fff1cf; }
+  .nm .minus { font-size: 13px; margin: 0; opacity: .8; }
+  .nm .badge { position: absolute; top: 0; right: 22px; background: #e2573c; color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 5px 10px; border-radius: 0 0 10px 10px; }
+  .nm.fav .top2 { margin-top: 14px; }
+  #zahar { border: 1px solid var(--line); }
+  .r2-note { font-size: 14px; color: var(--mut); margin: 16px 0 0; max-width: 80ch; }
   footer { color: var(--mut); font-size: 13px; padding: 0 0 50px; }
 
   @media (max-width: 980px) {
@@ -136,23 +158,42 @@
   <header class="top">
     <p class="kicker">Propuneri · nume și identitate vizuală</p>
     <h1>Un nume nou pentru aplicația de fidelitate</h1>
-    <p class="lead">Patru direcții, fiecare cu logo, iconiță de aplicație, culori, fonturi și cardul de fidelitate desenat în stilul ei. Toate merg și pentru aplicația cafenelei, „<i>Nume</i> Casă”.</p>
+    <p class="lead">Două runde. <b>Runda 2</b> are nume jucăușe, calde, care sună a vorbă de la tejghea. <b>Runda 1</b> are direcții mai clasice, desenate complet: logo, iconițe, culori, fonturi și cardul de fidelitate. Toate merg și pentru aplicația cafenelei, „<i>Nume</i> Casă”.</p>
     <div class="why">
       <div class="warn"><b>De ce nu „Boabe”</b><p><a href="https://boabe.ro" target="_blank" rel="noopener">boabe.ro</a> e deja un magazin de cafea de specialitate prăjită. Aceeași industrie, deci <mark>risc de confuzie și de conflict de marcă</mark>.</p></div>
       <div><b>Ce am căutat</b><p>Scurt, fără diacritice, ușor de spus la telefon, legat de cafea sau de clientul fidel, cu domeniu liber.</p></div>
       <div><b>Ce am verificat</b><p>Domeniile .ro, .app și .cafe (pe 29 decembrie 2026) și dacă există deja aplicații sau cafenele cu numele ăsta în România. <mark>Marca nu e verificată încă</mark> la OSIM/EUIPO.</p></div>
     </div>
+    <nav class="jump" aria-label="Runde"><a href="#runda2">Runda 2 · jucăușe</a><a href="#runda1">Runda 1 · clasice</a><a href="#comparatie">Comparație</a></nav>
+  </header>
+
+  <section class="r2" id="runda2">
+    <p class="kicker">Runda 2 · mai jucăușe, mai puțin rigide</p>
+    <h2 class="r2-title">Nume care sună a vorbă de la tejghea</h2>
+    <div class="pick pick2">
+      <svg viewBox="0 0 100 100" aria-hidden="true" id="pick2-icon"></svg>
+      <div>
+        <h2>Favoritul meu din runda asta: Poftim</h2>
+        <p>„Poftim!” e ce spune barista când îți întinde cafeaua. Aplicația devine o voce prietenoasă: <i>„Poftim, a zecea e din partea casei!”</i> E un cuvânt pe care îl știe toată lumea, fără diacritice, și <b>poftim.ro pare liber</b>. <a href="#poftim">Vezi mai jos</a></p>
+      </div>
+    </div>
+    <div class="r2-grid" id="r2-grid"></div>
+    <p class="r2-note">Domeniile .ro marcate „pare liber” nu au niciun server DNS; serverul oficial .ro ne-a blocat după multe verificări, așa că le confirm înainte să le cumperi. Iconițele și fonturile de aici sunt schițe rapide: pentru numele ales fac identitatea completă, ca în runda 1.</p>
+  </section>
+
+  <section id="runda1">
+    <p class="kicker" style="margin-top:64px">Runda 1 · variante clasice, desenate complet</p>
     <div class="pick">
       <svg viewBox="0 0 100 100" aria-hidden="true" id="pick-icon"></svg>
       <div>
-        <h2>Recomandarea mea: Tura</h2>
+        <h2>Din runda 1 aș alege Tura</h2>
         <p>„Fac eu tura asta” e exact ce face cafeneaua când îți dă a zecea cafea. Cercul de ștampile e chiar o tură completă, iar pentru aplicația de la casă „tura” înseamnă și tura de lucru. E un singur cuvânt, se reține din prima și sună bine și în engleză. <a href="#tura">Vezi direcția</a></p>
       </div>
     </div>
     <nav class="jump" aria-label="Direcții">
       <a href="#tura">1 · Tura</a><a href="#sorb">2 · Sorb</a><a href="#abur">3 · Abur</a><a href="#deobicei">4 · De obicei</a><a href="#comparatie">Comparație</a>
     </nav>
-  </header>
+  </section>
 
   <main id="concepts"></main>
 
@@ -282,6 +323,73 @@ function cardHtml(c) {
     '<div class="stamps">' + stamps + '</div>' +
     '<div class="foot"><span>Încă 3 până la o cafea din partea casei</span><span class="brandmark">' + c.word + '</span></div></div>';
 }
+
+// ---------- round 2: playful names ----------
+const N2 = [
+  { id: 'poftim', w: 'Poftim!', fav: true, font: "'Pacifico'", weight: 400, size: '46px', space: '0', bg: '#ffd9c7', ink: '#3a1d12', word: '#c2401f',
+    say: '„Poftim, a zecea e din partea casei!”', what: 'Ce spune barista când îți întinde cafeaua. Aplicația vorbește ca un om de la tejghea, nu ca o bancă.',
+    vibe: ['prietenos', 'vorbit', 'zâmbet'], dom: [['poftim.ro', 'check', 'pare liber'], ['poftim.cafe', 'free'], ['poftim.app', 'taken']],
+    minus: '„Poftim?” înseamnă și „pardon?”, dar asta îl face și mai simpatic.',
+    icon: (a, b, c) => '<rect width="100" height="100" rx="23" fill="' + a + '"/><ellipse cx="50" cy="74" rx="30" ry="6" fill="' + c + '"/><path d="M28 46h40v8a18 18 0 0 1-18 18h-4a18 18 0 0 1-18-18z" fill="' + b + '"/><path d="M68 52h3a7 7 0 0 1 0 14h-4" stroke="' + b + '" stroke-width="4.5" fill="none"/><path d="M48 38c-6-5-10-9-10-13a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 4-4 8-10 13z" fill="' + b + '"/>',
+    ic: ['#c2401f', '#fff3ea', '#3a1d12'] },
+  { id: 'tabiet', w: 'tabiet', font: "'Lora'", weight: 700, space: '-.01em', bg: '#f3e6cf', ink: '#2e2418', word: '#7a4a1e',
+    say: '„Cafeaua de dimineață e un tabiet.”', what: 'Tabiet = obiceiul tău drag, ritualul pe care nu-l ratezi. Exact ce devine cafeneaua preferată.',
+    vibe: ['cald', 'ritual', 'românesc'], dom: [['tabiet.app', 'free'], ['tabiet.cafe', 'free'], ['tabiet.ro', 'taken']],
+    minus: 'Unii tineri nu folosesc cuvântul, dar îl înțeleg imediat.',
+    icon: (a, b, c) => '<rect width="100" height="100" rx="23" fill="' + a + '"/><circle cx="50" cy="50" r="18" fill="' + c + '"/>' + [0,1,2,3,4].map(i => { const ang = Math.PI + i * Math.PI / 4; return '<line x1="' + (50 + 24 * Math.cos(ang)).toFixed(1) + '" y1="' + (50 + 24 * Math.sin(ang)).toFixed(1) + '" x2="' + (50 + 31 * Math.cos(ang)).toFixed(1) + '" y2="' + (50 + 31 * Math.sin(ang)).toFixed(1) + '" stroke="' + c + '" stroke-width="4" stroke-linecap="round"/>'; }).join('') + '<path d="M26 52h44v6a18 18 0 0 1-18 18h-8a18 18 0 0 1-18-18z" fill="' + b + '"/><path d="M70 56h3a6 6 0 0 1 0 12h-4" stroke="' + b + '" stroke-width="4" fill="none"/>',
+    ic: ['#7a4a1e', '#f9eedd', '#f2b950'] },
+  { id: 'filigean', w: 'filigean', font: "'Playfair Display'", weight: 700, size: '46px', space: '-.01em', bg: '#dfe8f1', ink: '#1b2a3d', word: '#1f3f73',
+    say: '„Un filigean de vorbă?”', what: 'Filigean e cuvântul vechi, de la bunici, pentru ceașca mică de cafea. Nostalgic, rar, imposibil de confundat.',
+    vibe: ['nostalgic', 'elegant', 'unic'], dom: [['filigean.ro', 'check', 'pare liber'], ['filigean.app', 'free'], ['filigean.cafe', 'free']],
+    minus: 'Trebuie explicat o dată; după aceea nu-l mai uită nimeni.',
+    icon: (a, b, c) => '<rect width="100" height="100" rx="23" fill="' + a + '"/><ellipse cx="50" cy="72" rx="28" ry="6" fill="' + b + '" opacity=".55"/><path d="M32 42h36l-4 22a10 10 0 0 1-10 8h-8a10 10 0 0 1-10-8z" fill="' + b + '"/>' + [38,46,54,62].map(x => '<circle cx="' + x + '" cy="52" r="2.4" fill="' + c + '"/>').join('') + '<path d="M67 47h3a6 6 0 0 1 0 12h-5" stroke="' + b + '" stroke-width="4" fill="none"/>',
+    ic: ['#1f3f73', '#f5f1e8', '#d2412f'] },
+  { id: 'mustata', w: 'mustață', font: "'Caveat'", weight: 700, size: '58px', space: '0', bg: '#fff1d6', ink: '#2b1a14', word: '#2b1a14',
+    say: '„Ți-a rămas mustață de spumă.”', what: 'Mustața de spumă după primul gât de cappuccino. Logo-ul e chiar o mustață: amuzant și se ține minte instant.',
+    vibe: ['amuzant', 'memorabil', 'vizual'], dom: [['mustata.ro', 'check', 'pare liber'], ['mustata.app', 'free'], ['mustata.cafe', 'free']],
+    minus: 'Are diacritice (ț): în linkuri devine „mustata”.',
+    icon: (a, b) => '<rect width="100" height="100" rx="23" fill="' + a + '"/><path d="M50 50c-6-9-17-12-26-6-6 4-7 11-14 11 7 8 20 7 29 0 5-4 8-5 11-5s6 1 11 5c9 7 22 8 29 0-7 0-8-7-14-11-9-6-20-3-26 6z" fill="' + b + '"/>',
+    ic: ['#e2573c', '#fff8ee'] },
+  { id: 'ibric', w: 'ibric', font: "'DM Serif Display'", weight: 400, size: '56px', space: '0', bg: '#e9d3bd', ink: '#2b1a14', word: '#8b3c1c',
+    say: '„Pune de-un ibric.”', what: 'Ibricul de aramă, cafeaua românească de acasă. Retro, simpatic, foarte local.',
+    vibe: ['retro', 'local', 'scurt'], dom: [['ibric.ro', 'check', 'pare liber'], ['ibric.app', 'free'], ['ibric.cafe', 'free']],
+    minus: 'Pentru mulți „ibric” e și fierbătorul electric; sună puțin a bucătărie.',
+    icon: (a, b, c) => '<rect width="100" height="100" rx="23" fill="' + a + '"/><path d="M36 34h26l6 36a6 6 0 0 1-6 7H36a6 6 0 0 1-6-7z" fill="' + b + '"/><path d="M36 34l-8-6" stroke="' + b + '" stroke-width="5" stroke-linecap="round"/><path d="M64 46l22-8" stroke="' + c + '" stroke-width="6" stroke-linecap="round"/>',
+    ic: ['#8b3c1c', '#f2b36b', '#2b1a14'] },
+  { id: 'puf', w: 'puf', font: "'Quicksand'", weight: 700, size: '64px', space: '-.03em', bg: '#f6e9f0', ink: '#3a2030', word: '#9b3d6b',
+    say: '„Puf! A apărut o ștampilă.”', what: 'Pufușorul de spumă de lapte. Scurt cât un sunet, moale și jucăuș: perfect pentru animația ștampilei.',
+    vibe: ['moale', 'jucăuș', 'super scurt'], dom: [['puf.cafe', 'free'], ['puf.ro', 'taken'], ['puf.app', 'taken']],
+    minus: 'Cuvânt foarte comun: în magazine e „Puf · cafenelele tale”.',
+    icon: (a, b) => '<rect width="100" height="100" rx="23" fill="' + a + '"/><g fill="' + b + '"><circle cx="36" cy="56" r="14"/><circle cx="52" cy="46" r="17"/><circle cx="66" cy="58" r="13"/><rect x="30" y="56" width="42" height="14" rx="7"/></g>',
+    ic: ['#9b3d6b', '#fff6fa'] },
+  { id: 'bobita', w: 'Bobiță', font: "'Fraunces'", weight: 700, size: '48px', space: '-.01em', bg: '#e4efdc', ink: '#1e2b1a', word: '#2f5a2a',
+    say: '„Bobiță zice: încă două și e gratis!”', what: 'Un bob de cafea cu personalitate, mascota aplicației. Apare pe card, în notificări și când strângi ștampile.',
+    vibe: ['mascotă', 'drăguț', 'pentru toți'], dom: [['bobita.app', 'free'], ['bobita.cafe', 'free'], ['bobita.ro', 'taken']],
+    minus: 'Are diacritice (ț) și sună puțin copilăros pentru cafenelele foarte serioase.',
+    icon: (a, b, c) => '<rect width="100" height="100" rx="23" fill="' + a + '"/><ellipse cx="50" cy="52" rx="24" ry="30" transform="rotate(-18 50 52)" fill="' + b + '"/><path d="M44 26c8 10 4 22 10 34" stroke="' + a + '" stroke-width="3" fill="none" stroke-linecap="round" opacity=".5"/><circle cx="42" cy="50" r="3.4" fill="' + c + '"/><circle cx="58" cy="46" r="3.4" fill="' + c + '"/><path d="M43 60c4 4 11 3 14-2" stroke="' + c + '" stroke-width="3" fill="none" stroke-linecap="round"/>',
+    ic: ['#2f5a2a', '#8a5a33', '#fff8ee'] },
+  { id: 'zahar', w: 'zahăr', font: "'Space Grotesk'", weight: 700, size: '56px', space: '-.03em', bg: '#fdf6ec', ink: '#2b2118', word: '#2b2118',
+    say: '„Puțin zahăr pentru clienții fideli.”', what: 'Recompensa e „zahărul” de după: un mic dulce pentru cine revine. Logo: un cub de zahăr.',
+    vibe: ['dulce', 'modern', 'curat'], dom: [['zahar.cafe', 'free'], ['zahar.ro', 'check', 'neverificat'], ['zahar.app', 'check', 'neverificat']],
+    minus: 'Are diacritice (ă) și nu toată lumea pune zahăr în cafea.',
+    icon: (a, b, c) => '<rect width="100" height="100" rx="23" fill="' + a + '"/><path d="M50 24l24 13v26L50 76 26 63V37z" fill="' + c + '"/><path d="M50 24l24 13-24 13-24-13z" fill="' + b + '"/><path d="M50 50v26L26 63V37z" fill="' + b + '" opacity=".75"/>',
+    ic: ['#e2573c', '#fffdf8', '#f1d9c4'] }
+];
+const grid = document.getElementById('r2-grid');
+N2.forEach(n => {
+  const d = document.createElement('article');
+  d.className = 'nm' + (n.fav ? ' fav' : ''); d.id = n.id;
+  const v = { '--n-bg': n.bg, '--n-ink': n.ink, '--n-word': n.word, '--n-font': n.font, '--n-weight': n.weight, '--n-size': n.size, '--n-space': n.space };
+  for (const k in v) if (v[k] != null) d.style.setProperty(k, v[k]);
+  d.innerHTML = (n.fav ? '<span class="badge">Favorit</span>' : '') +
+    '<div class="top2"><h3 class="w">' + n.w + '</h3>' + icon(n.icon(...n.ic), n.w) + '</div>' +
+    '<p class="say">' + n.say + '</p><p class="what">' + n.what + '</p>' +
+    '<div class="vibe">' + n.vibe.map(x => '<span>' + x + '</span>').join('') + '</div>' +
+    '<div class="dom">' + n.dom.map(([dm, st, lab]) => '<span class="' + st + '" title="' + (lab || ({ free: 'liber', taken: 'ocupat', check: 'de verificat' })[st]) + '">' + dm + (lab ? ' · ' + lab : '') + '</span>').join('') + '</div>' +
+    '<p class="minus">− ' + n.minus + '</p>';
+  grid.appendChild(d);
+});
+document.getElementById('pick2-icon').innerHTML = N2[0].icon(...N2[0].ic);
 
 const main = document.getElementById('concepts');
 C.forEach((c, n) => {
