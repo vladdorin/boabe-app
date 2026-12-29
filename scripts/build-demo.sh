@@ -27,6 +27,7 @@ if [ -d demo/vitrina ]; then cp -R demo/vitrina .demo-dist/vitrina; fi
 
 # Presentation (written separately; copied as is)
 if [ -d presentation ]; then cp -R presentation .demo-dist/prezentare; fi
+if [ -d identitate ]; then cp -R identitate .demo-dist/identitate; fi
 
 # Shim + seed, boabe.js media hook, sw.js cache name, showcase accounts
 node demo/build-patch.mjs
