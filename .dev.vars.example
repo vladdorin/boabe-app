@@ -9,3 +9,9 @@ EMAIL_ENABLED=false
 # Generate with: node scripts/vapid-keys.mjs
 VAPID_PUBLIC_KEY=
 VAPID_PRIVATE_KEY=
+# Native push (FCM) needs real credentials; keep it off with the emulators.
+FCM_ENABLED=false
+# App links (/.well-known/*), optional locally.
+APPLE_TEAM_ID=
+ANDROID_SHA256=
+ANDROID_SHA256_CASA=

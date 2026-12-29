@@ -18,6 +18,10 @@
   const HISTORY_PREVIEW = 3;
 
   const $ = id => document.getElementById(id);
+  // Native shell bridge (public/shared/native.js). Undefined or inert on the web: guard every call.
+  const NATIVE = () => window.BoabeNative || null;
+  function isNative() { try { return !!(CFG.native || (NATIVE() && NATIVE().isNative && NATIVE().isNative())); } catch (_) { return false; } }
+  function nativeHas(f) { try { return !!(isNative() && NATIVE().has && NATIVE().has(f)); } catch (_) { return false; } }
   const esc = Boabe.esc;
   const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -41,7 +45,9 @@
     joinError: '',
     deleting: false,
     historyOpen: false,
-    discover: null, discoverAt: 0, discoverErr: false
+    discover: null, discoverAt: 0, discoverErr: false,
+    site: null,             // café page being viewed: { id, cafe, page, menu, reviews, bookings, ... }
+    forceAuth: false        // signed out on a café page and asked to sign in
   };
   let unsubMe = null, meRetry = null;
 
@@ -122,7 +128,10 @@
   const BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
   const GOOGLE = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
   const SHARE = '<svg class="ios-share" viewBox="0 0 24 24" aria-label="Partajează"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 10H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
-  const EMPTY_ART = '<svg viewBox="0 0 72 72" aria-hidden="true"><rect x="6" y="14" width="60" height="40" rx="10" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="6 6" opacity=".45"/><g transform="translate(22 20) scale(.9)">' + BEAN.replace(/^<svg[^>]*>|<\/svg>$/g, '') + '</g></svg>';
+  const STORE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 9.5 5.5 4h13L20 9.5M4 9.5h16M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0M5.5 12v8h13v-8M10 20v-4.5h4V20"/></svg>';
+  const APPLE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.2 1-4 2.5-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.1-1.2 2.9-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.4-1-2.4-4zM14 5.4c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z"/></svg>';
+  const EMPTY_ART =
+ '<svg viewBox="0 0 72 72" aria-hidden="true"><rect x="6" y="14" width="60" height="40" rx="10" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="6 6" opacity=".45"/><g transform="translate(22 20) scale(.9)">' + BEAN.replace(/^<svg[^>]*>|<\/svg>$/g, '') + '</g></svg>';
 
   // ---------- QR ----------
   const qrCache = new Map();
@@ -278,8 +287,27 @@
     p.setCustomParameters({ prompt: 'select_account' });
     return p;
   }
-  async function signInGoogle() {
-    const p = googleProvider();
+  function appleAvailable() { return isNative() ? nativeHas('apple') : !!CFG.appleSignIn; }
+  function appleProvider() {
+    const p = new firebase.auth.OAuthProvider('apple.com');
+    p.addScope('email'); p.addScope('name');
+    p.setCustomParameters({ locale: 'ro' });
+    return p;
+  }
+  // Native sign-in (Google or Apple sheet in the app), then the web SDK signs in with the credential.
+  async function signInNative(kind) {
+    try {
+      const N = NATIVE();
+      const cred = kind === 'apple' ? await N.signInApple() : await N.signInGoogle();
+      if (!cred) {
+        const why = N.lastError;
+        if (why && why !== 'canceled') showMsg('auth-msg', why === 'not-configured' ? 'Autentificarea cu ' + (kind === 'apple' ? 'Apple' : 'Google') + ' nu e disponibilă încă. Folosește emailul.' : 'Nu am putut porni autentificarea. Încearcă din nou.');
+        return;
+      }
+      await auth.signInWithCredential(cred);
+    } catch (e) { showMsg('auth-msg', authErrorMsg(e)); }
+  }
+  async function signInWeb(p) {
     // The installed iPhone app cannot come back from a popup window: use the redirect there.
     if (isIOS() && isInstalled()) return auth.signInWithRedirect(p).catch(e => showMsg('auth-msg', authErrorMsg(e)));
     try {
@@ -292,9 +320,16 @@
       showMsg('auth-msg', authErrorMsg(e));
     }
   }
+  function signInApple() { return isNative() ? signInNative('apple') : signInWeb(appleProvider()); }
+  async function signInGoogle() {
+    if (isNative()) return signInNative('google');
+    return signInWeb(googleProvider());
+  }
   async function logout() {
     await pushUnsubscribe();
     stopAll();
+    if (isNative()) { try { await NATIVE().signOut(); } catch (_) {} }
+    S.forceAuth = false;
     await auth.signOut();
     if (location.hash) history.replaceState(null, '', location.pathname);
     toast('Ai ieșit din cont.');
@@ -438,6 +473,7 @@
     if (unsubMe) { unsubMe(); unsubMe = null; }
     stopCards();
     S.me = null; S.meLoaded = false; S.pop = null; S.discover = null;
+    stopSite();
     togglePanel(false); dismissPop(true);
   }
   // Safety net: while a card is on screen, re-read it from the server every few seconds.
@@ -552,6 +588,7 @@
     const h = location.hash.replace(/^#\/?/, '');
     const parts = h.split('/');
     if (parts[0] === 'card' && parts[1]) return { name: 'card', id: decodeURIComponent(parts[1]) };
+    if (parts[0] === 'cafe' && /^[A-Za-z0-9_-]{1,128}$/.test(parts[1] || '')) return { name: 'cafe', id: parts[1] };
     if (parts[0] === 'descopera') return { name: 'discover' };
     if (parts[0] === 'cont') return { name: 'account' };
     return { name: 'wallet' };
@@ -560,19 +597,24 @@
     if (location.hash !== hash) location.hash = hash;
     else render(true);
   }
-  window.addEventListener('hashchange', () => { S.historyOpen = false; togglePanel(false); render(true); });
+  window.addEventListener('hashchange', () => {
+    S.historyOpen = false; togglePanel(false);
+    if (location.hash === '#/confidentialitate') { history.replaceState(null, '', location.pathname); openPrivacy(); return; }
+    if (route().name !== 'cafe') S.forceAuth = false;
+    render(true);
+  });
 
   function pickView() {
     if (!S.authReady || S.registering || S.deleting) return 'splash';
     const join = getJoin();
-    if (!S.user) return join && !join.confirmed ? 'join' : 'auth';
+    if (!S.user) return join && !join.confirmed ? 'join' : route().name === 'cafe' && !S.forceAuth ? 'cafe' : 'auth';
     if (!S.meLoaded) return 'splash';
     if (!S.me) return 'profile';
     if (S.joining) return 'joining';
     if (join) return 'join';
     return route().name;
   }
-  const TAB_VIEWS = ['wallet', 'card', 'discover', 'account'];
+  const TAB_VIEWS = ['wallet', 'card', 'discover', 'account', 'cafe'];
   const FORM_VIEWS = ['auth', 'profile', 'join', 'account'];   // not re-rendered by data updates (typing must survive)
   let viewKey = '';
   let renderToken = 0;
@@ -591,13 +633,18 @@
       if ((S.me.cafes || []).includes(j.cafeId)) { clearJoin(); return go('#/card/' + encodeURIComponent(j.cafeId)); }
       if (j.confirmed && !S.joinError) { doJoin(j.cafeId, j.consent); return; }
     }
-    const key = v === 'card' ? 'card:' + r.id : v === 'join' ? 'join:' + j.cafeId + ':' + (S.user ? 1 : 0) : v === 'auth' ? 'auth:' + S.authMode : v;
+    const key = v === 'card' ? 'card:' + r.id : v === 'cafe' ? 'cafe:' + r.id + ':' + (S.user ? 1 : 0) : v === 'join' ? 'join:' + j.cafeId + ':' + (S.user ? 1 : 0) : v === 'auth' ? 'auth:' + S.authMode : v;
     const changed = key !== viewKey;
-    document.body.classList.toggle('no-nav', !TAB_VIEWS.includes(v));
-    for (const b of document.querySelectorAll('[data-nav]')) {
+    document.body.classList.toggle('no-nav', !TAB_VIEWS.includes(v) || !S.user);
+    document.body.classList.toggle('site-view', v === 'cafe');
+    if (v !== 'cafe') { document.body.style.removeProperty('background'); if (S.site) stopSite(); }
+    const mine = v === 'cafe' && S.me && (S.me.cafes || []).includes(r.id);
+    for (const b of document.querySelectorAll('#nav [data-nav]')) {
       const target = b.dataset.nav === '#/' ? 'wallet' : b.dataset.nav === '#/descopera' ? 'discover' : 'account';
-      if (target === v || (v === 'card' && target === 'wallet')) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+      if (target === v || ((v === 'card' || mine) && target === 'wallet') || (v === 'cafe' && !mine && target === 'discover')) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     }
+    // The café page re-renders in place on data updates (typed forms and open tabs survive).
+    if (!changed && !force && v === 'cafe') { updateSite(); refreshNotifications(); return; }
     if (!changed && !force && FORM_VIEWS.includes(v)) {
       if (v === 'account') updateAccountLive();
       refreshNotifications();
@@ -615,6 +662,8 @@
       case 'join': viewJoin(main, token); break;
       case 'wallet': viewWallet(main); break;
       case 'card': viewCard(main, r.id); break;
+      case 'cafe': viewCafe(main, r.id); break;
+
       case 'discover': viewDiscover(main, token); break;
       case 'account': viewAccount(main); break;
     }
@@ -649,7 +698,9 @@
         : '<header class="hero"><div class="brand">' + BEAN + 'Boabe</div><h1>Cardurile tale de fidelitate, într-un singur loc.</h1><p>Strângi ștampile la cafenelele preferate cu un singur cod QR.</p></header>') +
       '<div class="stack">' +
       '<div class="msg err" id="auth-msg"' + (S.authErr ? '' : ' hidden') + '>' + esc(S.authErr || '') + '</div>' +
+      (S.forceAuth && route().name === 'cafe' ? '<button type="button" class="link" data-act="auth-back" style="justify-self:start">← Înapoi la cafenea</button>' : '') +
       '<button type="button" class="btn google" data-act="google">' + GOOGLE + 'Continuă cu Google</button>' +
+      (appleAvailable() ? '<button type="button" class="btn apple" data-act="apple">' + APPLE + 'Continuă cu Apple</button>' : '') +
       '<div class="divider">sau cu email</div>' +
       '<div class="tabs" role="tablist"><button type="button" role="tab" data-act="mode-login" aria-selected="' + !reg + '">Am cont</button><button type="button" role="tab" data-act="mode-register" aria-selected="' + reg + '">Cont nou</button></div>' +
       (reg
@@ -687,21 +738,6 @@
   }
 
   // ---------- join screen ----------
-  function slotsHtml(cafe, card, pop) {
-    const p = prog(cafe);
-    const live = card ? liveOf(cafe, card) : 0;
-    const full = live >= p.stamps;
-    const slots = p.stamps + 1;
-    const cols = slots > 7 ? Math.ceil(slots / 2) : slots;
-    let h = '<div class="stamps" style="grid-template-columns:repeat(' + cols + ',minmax(0,1fr))" role="img" aria-label="' + live + ' din ' + p.stamps + ' ștampile">';
-    for (let i = 0; i < slots; i++) {
-      const gift = i === p.stamps;
-      const on = gift ? full : i < live;
-      const popped = pop && on && (gift ? pop.to >= p.stamps && pop.from < p.stamps : i >= pop.from && i < pop.to);
-      h += '<span class="slot' + (gift ? ' gift' : '') + (on ? ' on' : '') + (popped ? ' just' : '') + '"' + (popped && gift ? ' style="animation-delay:.25s"' : '') + '>' + (gift ? GIFT : on ? CUP : '') + '</span>';
-    }
-    return h + '</div>';
-  }
   function programText(cafe) {
     const p = prog(cafe);
     return p.stamps + ' ștampile = ' + p.reward;
@@ -720,8 +756,8 @@
     const where = [info.address, info.city].filter(Boolean).join(', ');
     main.innerHTML = '<div id="cv">' +
       '<div class="top"><h1>Adaugă cardul<span class="sub">' + esc(cafe.name) + '</span></h1></div>' +
-      '<div class="card big" style="' + Boabe.cardStyle(cafe.brand) + '"><div class="ctop">' + Boabe.logoHtml(cafe) + '<span class="cname">' + esc(cafe.name) + '</span></div>' +
-      slotsHtml(cafe, null) + '<div class="rew">' + esc(programText(cafe)) + '</div></div>' +
+      BoabePage.cardHtml(cafe, null, { size: 'big', rewardText: programText(cafe) }) +
+      '<button type="button" class="link" data-act="join-page" data-cafe="' + esc(j.cafeId) + '">Vezi pagina cafenelei: meniu, recenzii, program</button>' +
       (where || info.hours ? '<div class="blk info">' + (where ? '<div><span>Adresă</span>' + esc(where) + '</div>' : '') + (info.hours ? '<div><span>Program</span>' + esc(info.hours) + '</div>' : '') + '</div>' : '') +
       (paused
         ? '<div class="blk"><h2>Momentan nu se pot adăuga carduri</h2><p class="note">' + esc(cafe.name) + ' nu primește carduri noi acum. Încearcă din nou mai târziu.</p></div><div class="stack" style="margin-top:16px">' + cancel + '</div>'
@@ -739,14 +775,7 @@
   function cardFace(id) {
     const cafe = S.cafes.get(id), card = S.cards.get(id);
     if (!cafe || !card) return '<div class="card skel" aria-hidden="true"><div class="ctop"><span class="logo" style="background:var(--line)"></span><span class="cname">Se încarcă…</span></div><div class="cfoot"></div></div>';
-    const p = prog(cafe);
-    const live = liveOf(cafe, card);
-    const ready = live >= p.stamps;
-    let dots = '';
-    for (let i = 0; i < p.stamps; i++) dots += '<i' + (i < live ? ' class="on"' : '') + '></i>';
-    return '<button type="button" class="card" data-open="' + esc(id) + '" style="' + Boabe.cardStyle(cafe.brand) + '" aria-label="' + esc(cafe.name + ', ' + (ready ? 'recompensă gata' : live + ' din ' + p.stamps + ' ștampile')) + '">' +
-      '<div class="ctop">' + Boabe.logoHtml(cafe) + '<span class="cname">' + esc(cafe.name) + '</span></div>' +
-      '<div class="cfoot"><span>' + (ready ? '<span class="badge">Recompensă gata</span>' : live + ' / ' + p.stamps + ' ștampile') + '</span><span class="dots" aria-hidden="true">' + dots + '</span></div></button>';
+    return BoabePage.cardHtml(cafe, card, { size: 'small', tag: 'button', attrs: 'data-open="' + esc(id) + '"' });
   }
   function qrBlockHtml() {
     return '<button type="button" class="blk qr" data-act="qr-open" aria-label="Mărește codul QR"><img src="' + qrDataUrl(S.me.code, 300) + '" alt=""><span><b>Arată codul la casă</b><span>Același cod la toate cafenelele. Atinge ca să-l mărești.</span><span class="code">' + esc(S.me.code) + '</span></span></button>';
@@ -808,9 +837,10 @@
     const expire = p.expireMonths ? 'Ștampilele expiră după ' + p.expireMonths + ' luni fără vizită.' : 'Ștampilele nu expiră.';
     const legalName = (cafe.legal && cafe.legal.company) || cafe.name;
 
+    const rating = BoabePage.ratingOf(cafe, null);
     let h = '<div id="cv">' + backHtml('Cardurile mele') +
-      '<div class="card big" style="' + Boabe.cardStyle(cafe.brand) + '"><div class="ctop">' + Boabe.logoHtml(cafe) + '<span class="cname">' + esc(cafe.name) + '</span><span class="count">' + live + ' / ' + p.stamps + '</span></div>' +
-      slotsHtml(cafe, card, pop) + '<div class="rew">' + esc(rew) + '</div></div>';
+      BoabePage.cardHtml(cafe, card, { size: 'big', pop, rewardText: rew }) +
+      '<button type="button" class="blk site-link" data-nav="#/cafe/' + esc(encodeURIComponent(id)) + '"><span class="site-ico">' + STORE + '</span><span><b>Pagina cafenelei</b><small>Meniu, recenzii, rezervări și program' + (rating.count ? ' · ★ ' + esc(rating.avg.toFixed(1).replace('.', ',')) : '') + '</small></span><i aria-hidden="true">→</i></button>';
     if (cafe.status === 'paused') h += '<div class="blk"><p class="note">' + esc(cafe.name) + ' a pus programul de fidelitate pe pauză. Ștampilele tale rămân pe card.</p></div>';
     if (offers.length) {
       h += '<div class="blk" id="offers"><h2>Oferte pentru tine</h2>' + offers.map(o =>
@@ -912,15 +942,156 @@
     if (!list.length) return '<div class="empty">' + EMPTY_ART + '<h2>Încă nicio cafenea</h2><p>Revino în curând: cafenelele se alătură pe rând.</p></div>';
     const mine = new Set((S.me && S.me.cafes) || []);
     return '<div class="disc">' + list.map(c => {
-      const sub = [(c.info && c.info.city) || '', programText(c)].filter(Boolean).join(' · ');
+      const r = BoabePage.ratingOf(c, null);
+      const sub = [(c.info && c.info.city) || '', r.count ? '★ ' + r.avg.toFixed(1).replace('.', ',') + ' (' + r.count + ')' : '', programText(c)].filter(Boolean).join(' · ');
       const has = mine.has(c.id);
-      return '<div class="dc">' + Boabe.logoHtml(c) + '<div><b style="font-family:' + esc(Boabe.FONTS[(c.brand || {}).font] || Boabe.FONTS.Manrope) + '">' + esc(c.name) + '</b><small>' + esc(sub) + '</small></div>' +
+      return '<div class="dc"><button type="button" class="dc-open" data-nav="#/cafe/' + esc(encodeURIComponent(c.id)) + '" aria-label="Pagina ' + esc(c.name) + '">' + Boabe.logoHtml(c) + '<span><b style="font-family:' + esc(Boabe.FONTS[(c.brand || {}).font] || Boabe.FONTS.Manrope) + '">' + esc(c.name) + '</b><small>' + esc(sub) + '</small></span></button>' +
         (has ? '<button type="button" class="btn small has" data-open="' + esc(c.id) + '">Ai cardul</button>'
           : '<button type="button" class="btn small" data-join="' + esc(c.id) + '" aria-label="Adaugă cardul ' + esc(c.name) + '">Adaugă</button>') + '</div>';
     }).join('') + '</div><p class="note center" style="margin-top:14px">Sau scanează codul QR de pe tejgheaua cafenelei.</p>';
   }
 
+  // ---------- café page (#/cafe/{id}): public, live, rendered by BoabePage ----------
+  // Listens to the café, its page, menu and reviews (and the customer's own bookings) while the page is open.
+  function ensureSite(id) {
+    const uid = S.user ? S.user.uid : null;
+    if (S.site && S.site.id === id && S.site.uid === uid) return S.site;
+    if (S.site) stopSite();
+    const host = document.createElement('div');
+    host.className = 'site-host';
+    const site = S.site = { id, uid, host, cafe: S.cafeCache.get(id) || null, cafeLoaded: S.cafeCache.has(id), page: null, pageLoaded: false, menu: null, reviews: [], bookings: [], missing: false, err: false, unsubs: [] };
+    const ref = db.collection('cafes').doc(id);
+    const fail = what => err => { console.error(what, err); if (what === 'cafe') site.err = !site.cafe; if (what === 'page') site.pageLoaded = true; siteChanged(site); };
+    site.unsubs.push(ref.onSnapshot(snap => {
+      if (snap.exists) { site.cafe = snap.data(); S.cafeCache.set(id, site.cafe); site.missing = false; }
+      else if (!snap.metadata.fromCache) { site.cafe = null; site.missing = true; }
+      site.cafeLoaded = true; site.err = false;
+      siteChanged(site);
+    }, fail('cafe')));
+    site.unsubs.push(ref.collection('site').doc('page').onSnapshot(snap => {
+      if (snap.exists) site.page = snap.data(); else if (!snap.metadata.fromCache) site.page = null;
+      site.pageLoaded = true;
+      siteChanged(site);
+    }, fail('page')));
+    site.unsubs.push(ref.collection('site').doc('menu').onSnapshot(snap => { site.menu = snap.exists ? snap.data() : null; siteChanged(site); }, fail('menu')));
+    site.unsubs.push(ref.collection('reviews').orderBy('updatedAt', 'desc').limit(100).onSnapshot(snap => {
+      site.reviews = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+      siteChanged(site);
+    }, fail('reviews')));
+    if (uid) {
+      site.unsubs.push(ref.collection('bookings').where('uid', '==', uid).orderBy('createdAt', 'desc').limit(30).onSnapshot(snap => {
+        site.bookings = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+        siteChanged(site);
+      }, fail('bookings')));
+    }
+    return site;
+  }
+  function stopSite() {
+    if (!S.site) return;
+    for (const u of S.site.unsubs) { try { u(); } catch (_) {} }
+    S.site = null;
+  }
+  function siteChanged(site) { if (S.site === site && route().name === 'cafe') scheduleRender(); }
+  function viewCafe(main, id) {
+    const site = ensureSite(id);
+    const mine = S.me && (S.me.cafes || []).includes(id);
+    main.innerHTML = '<div class="site" id="site"><button type="button" class="site-back" data-act="site-back" aria-label="Înapoi">' + BACK + '</button></div>';
+    $('site').appendChild(site.host);
+    site.backTo = mine ? '#/card/' + encodeURIComponent(id) : S.user ? '#/descopera' : '';
+    updateSite();
+  }
+  function updateSite() {
+    const site = S.site;
+    if (!site || !site.host.isConnected) return;
+    if (site.missing || (site.cafeLoaded && !site.cafe && !site.err)) {
+      site.host.innerHTML = '<div class="site-msg"><div class="empty">' + EMPTY_ART + '<h2>Nu am găsit cafeneaua</h2><p>Linkul nu mai este valabil.</p><button type="button" class="btn" data-nav="' + (S.user ? '#/descopera' : '#/') + '">Descoperă cafenele</button></div></div>';
+      return;
+    }
+    if (site.err) {
+      site.host.innerHTML = '<div class="site-msg"><div class="empty">' + EMPTY_ART + '<h2>Nu am putut încărca pagina</h2><p>Verifică conexiunea la internet și încearcă din nou.</p><button type="button" class="btn" data-act="site-retry">Încearcă din nou</button></div></div>';
+      return;
+    }
+    if (!site.cafe || !site.pageLoaded) { site.host.innerHTML = '<div class="site-msg">' + splashHtml('Se încarcă pagina…') + '</div>'; return; }
+    const card = S.user && (S.me && (S.me.cafes || []).includes(site.id)) ? S.cards.get(site.id) || null : null;
+    const page = site.page || BoabePage.defaultPage(site.cafe);
+    BoabePage.renderPage(site.host, {
+      cafe: site.cafe, page, menu: site.menu, reviews: site.reviews, bookings: site.bookings,
+      card, user: S.user, mode: 'app', onAction: (name, data) => siteAction(site, name, data)
+    });
+    const bg = page.theme && /^#[0-9a-fA-F]{6}$/.test(page.theme.bg || '') ? page.theme.bg : '';
+    if (bg) document.body.style.background = bg;
+  }
+  function apiErrorText(e, fallback) {
+    switch (e && e.code) {
+      case 'network': return 'Nu există conexiune la internet.';
+      case 'unauthenticated': return 'Intră din nou în cont și încearcă iar.';
+      case 'no-visit': return 'După prima ștampilă poți lăsa o recenzie.';
+      case 'invalid': return 'Verifică ce ai completat.';
+      case 'cafe-paused': return 'Cafeneaua nu primește recenzii acum.';
+      case 'not-found': return 'Nu am găsit cardul tău la această cafenea.';
+      default: console.error(e); return fallback || 'A apărut o eroare. Încearcă din nou.';
+    }
+  }
+  // Actions from the café page (BoabePage). Throwing shows the message next to the form; false = cancelled.
+  async function siteAction(site, name, data) {
+    const id = site.id;
+    switch (name) {
+      case 'join': return startJoin(id);
+      case 'open-card': return go('#/card/' + encodeURIComponent(id));
+      case 'login': S.forceAuth = true; S.authMode = 'login'; return render(true);
+      case 'menu-category': return;
+      case 'review-save':
+        try {
+          await Boabe.api('/api/reviews', { method: 'POST', body: { cafeId: id, stars: data.stars, text: data.text } });
+          toast('Mulțumim! Recenzia ta a fost salvată.');
+          return true;
+        } catch (e) { throw new Error(apiErrorText(e, 'Nu am putut salva recenzia. Încearcă din nou.')); }
+      case 'review-delete': {
+        const ok = await ask({ title: 'Ștergi recenzia?', text: 'Recenzia ta dispare de pe pagina cafenelei.', ok: 'Șterge', danger: true });
+        if (!ok) return false;
+        try {
+          await Boabe.api('/api/reviews', { method: 'DELETE', body: { cafeId: id } });
+          toast('Recenzia a fost ștearsă.');
+          return true;
+        } catch (e) { throw new Error(apiErrorText(e, 'Nu am putut șterge recenzia.')); }
+      }
+      case 'review-report': {
+        const reason = await ask({ title: 'Raportezi recenzia?', text: 'Spune-ne pe scurt ce nu e în regulă. Echipa Boabe o verifică.', input: { label: 'Motivul (opțional)', type: 'text' }, ok: 'Raportează' });
+        if (reason === null) return false;
+        try { await Boabe.api('/api/reviews/report', { method: 'POST', body: { cafeId: id, uid: data.uid, reason: String(reason || '').trim().slice(0, 300) } }); } catch (e) { console.warn('report', e && e.code); }
+        toast('Mulțumim! Verificăm recenzia.');
+        return true;
+      }
+      case 'booking-submit': {
+        if (!S.user || !S.me) throw new Error('Intră în cont ca să trimiți cererea.');
+        try {
+          await db.collection('cafes').doc(id).collection('bookings').add({
+            uid: S.user.uid, name: S.me.name, phone: S.me.phone, email: S.me.email || S.user.email || '',
+            type: data.type, date: data.date, start: data.start, hours: data.hours, guests: data.guests, details: data.details || '',
+            status: 'pending', reply: '', decidedBy: '',
+            createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp()
+          });
+          toast('Am trimis cererea. Îți spunem când e confirmată.');
+          return true;
+        } catch (e) {
+          console.error(e);
+          throw new Error(e && e.code === 'permission-denied' ? 'Nu am putut trimite cererea. Cafeneaua poate să nu primească rezervări acum.' : 'Nu am putut trimite cererea. Verifică conexiunea și încearcă din nou.');
+        }
+      }
+      case 'booking-cancel': {
+        const ok = await ask({ title: 'Anulezi rezervarea?', text: 'Cafeneaua vede că ai anulat. Poți trimite oricând o cerere nouă.', ok: 'Anulează rezervarea', cancel: 'Înapoi', danger: true });
+        if (!ok) return false;
+        try {
+          await db.collection('cafes').doc(id).collection('bookings').doc(data.id).update({ status: 'cancelled', updatedAt: FieldValue.serverTimestamp() });
+          toast('Rezervarea a fost anulată.');
+          return true;
+        } catch (e) { console.error(e); throw new Error('Nu am putut anula rezervarea. Încearcă din nou.'); }
+      }
+    }
+  }
+
   // ---------- account ----------
+
   function viewAccount(main) {
     const me = S.me;
     main.innerHTML = topHtml('Contul meu', '', { bell: true }) +
@@ -992,11 +1163,19 @@
           db.collection('cafes').doc(id).collection('cards').doc(user.uid).get().catch(() => null),
           getCafe(id).catch(() => null)
         ]);
+        const cafeRef = db.collection('cafes').doc(id);
+        const [rv, bk] = await Promise.all([
+          cafeRef.collection('reviews').doc(user.uid).get().catch(() => null),
+          cafeRef.collection('bookings').where('uid', '==', user.uid).get().catch(() => null)
+        ]);
         cards.push({
           cafenea: f ? f.name : id,
           operator: f && f.legal ? cleanData(f.legal) : null,
-          card: c && c.exists ? cleanData(c.data()) : null
+          card: c && c.exists ? cleanData(c.data()) : null,
+          recenzie: rv && rv.exists ? cleanData(rv.data()) : null,
+          rezervari: bk ? bk.docs.map(d => cleanData(d.data())) : []
         });
+
       }
       const data = {
         platforma: BOABE.company + ', ' + BOABE.email,
@@ -1021,16 +1200,30 @@
   // Firebase asks for a recent sign-in before deleting the login. Returns false if the person gave up.
   async function reauth() {
     const user = auth.currentUser;
-    const hasPassword = user.providerData.some(p => p.providerId === 'password');
+    const ids = user.providerData.map(p => p.providerId);
+    const hasPassword = ids.includes('password');
+    const apple = !hasPassword && ids.includes('apple.com') && !ids.includes('google.com');
     try {
       if (hasPassword) {
         const pw = await ask({ title: 'Confirmă cu parola', text: 'Ca să ștergi contul, scrie parola contului ' + user.email + '.', input: { label: 'Parola', type: 'password' }, ok: 'Confirmă' });
         if (!pw) return false;
         await user.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(user.email, pw));
       } else {
-        const ok = await ask({ title: 'Confirmă cu Google', text: 'Ca să ștergi contul, alege din nou contul Google ' + user.email + '.', ok: 'Continuă' });
+        const who = apple ? 'Apple' : 'Google';
+        const ok = await ask({ title: 'Confirmă cu ' + who, text: 'Ca să ștergi contul, alege din nou contul ' + who + (user.email ? ' ' + user.email : '') + '.', ok: 'Continuă' });
         if (!ok) return false;
-        await user.reauthenticateWithPopup(googleProvider());
+        if (isNative()) {
+          const N = NATIVE();
+          const cred = apple ? await N.signInApple() : await N.signInGoogle();
+          if (!cred) return false;
+          await user.reauthenticateWithCredential(cred);
+          // Apple asks apps to revoke the Sign in with Apple token when the account is deleted (best effort).
+          if (apple && N.lastProfile && N.lastProfile.authorizationCode && typeof auth.revokeAccessToken === 'function') {
+            try { await auth.revokeAccessToken(N.lastProfile.authorizationCode); } catch (e) { console.warn('apple revoke', e); }
+          }
+        } else {
+          await user.reauthenticateWithPopup(apple ? appleProvider() : googleProvider());
+        }
       }
       return true;
     } catch (e) {
@@ -1055,9 +1248,13 @@
     S.deleting = true;
     render(true);
     try {
+      // Bookings, reviews and review reports at every café are removed by the Worker (the rules don't let the
+      // client delete them). If this fails we stop, so no personal data is left behind an account that's gone.
+      await Boabe.api('/api/account/cleanup', { method: 'POST', timeout: 15000 });
       await pushUnsubscribe();
       stopAll();
       const batch = db.batch();
+
       for (const id of cafes) batch.delete(db.collection('cafes').doc(id).collection('cards').doc(user.uid));
       batch.delete(db.collection('users').doc(user.uid));
       await batch.commit();
@@ -1170,7 +1367,7 @@
 
   // ========== PUSH (installed app) ==========
   function isInstalled() {
-    return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true
+    return isNative() || window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true
       || (Boabe.IS_LOCAL && /[?&]standalone=1/.test(location.search));   // local preview
   }
   function isIOS() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
@@ -1181,7 +1378,21 @@
     const raw = atob((b64 + pad).replace(/-/g, '+').replace(/_/g, '/'));
     return Uint8Array.from(raw, c => c.charCodeAt(0));
   }
+  // ---- native app: FCM token through the shell (no web push, no opt-in sheet) ----
+  const fcmKey = () => 'boabe_fcm_' + (auth.currentUser ? auth.currentUser.uid : '');
+  function fcmSaved() { try { return JSON.parse(lsGet(fcmKey()) || 'null'); } catch (_) { return null; } }
+  async function syncNativePush(force) {
+    if (!auth.currentUser || !isNative()) return false;
+    const token = await NATIVE().pushToken();
+    if (!token) return false;
+    const saved = fcmSaved(), today = new Date().toDateString();
+    if (!force && saved && saved.t === token && saved.d === today) return true;
+    await Boabe.api('/api/push', { method: 'POST', body: { fcmToken: token } });
+    lsSet(fcmKey(), JSON.stringify({ t: token, d: today }));
+    return true;
+  }
   function maybeAskPush() {
+    if (isNative()) { if (S.me && (S.me.cafes || []).length) syncNativePush(false).catch(e => console.error(e)); return; }
     if (!S.me || !isInstalled() || !pushSupported() || !pushKeyOk()) return;
     if (Notification.permission === 'granted') { syncPushSubscription(false).catch(e => console.error(e)); return; }
     if (Notification.permission !== 'default' || !(S.me.cafes || []).length) return;
@@ -1217,28 +1428,30 @@
     const reg = await navigator.serviceWorker.ready;
     let sub = await reg.pushManager.getSubscription();
     if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushKeyBytes(CFG.vapidPublicKey) });
-    const token = await auth.currentUser.getIdToken();
-    const res = await fetch('/api/push', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token }, body: JSON.stringify({ subscription: sub.toJSON() }) });
-    if (!res.ok) throw new Error('push save failed: ' + res.status);
+    await Boabe.api('/api/push', { method: 'POST', body: { subscription: sub.toJSON() } });
     lsSet(key, today);
   }
   // A shared phone must not keep getting the previous customer's notifications.
   async function pushUnsubscribe() {
     try {
-      if (!auth.currentUser || !pushSupported()) return;
+      if (!auth.currentUser) return;
+      if (isNative()) {
+        const saved = fcmSaved();
+        if (saved && saved.t) await Boabe.api('/api/push', { method: 'DELETE', body: { fcmToken: saved.t }, timeout: 2500 }).catch(() => null);
+        lsDel(fcmKey());
+        return;
+      }
+      if (!pushSupported()) return;
       const reg = await navigator.serviceWorker.getRegistration();
       const sub = reg && await reg.pushManager.getSubscription();
       if (!sub) return;
-      const token = await auth.currentUser.getIdToken();
-      await Promise.race([
-        fetch('/api/push', { method: 'DELETE', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token }, body: JSON.stringify({ subscription: sub.toJSON() }) }),
-        new Promise(r => setTimeout(r, 2500))
-      ]);
+      await Boabe.api('/api/push', { method: 'DELETE', body: { subscription: sub.toJSON() }, timeout: 2500 }).catch(() => null);
       await sub.unsubscribe();
       lsDel('boabe_push_synced_' + auth.currentUser.uid);
     } catch (e) { console.error(e); }
   }
   async function pushStatus() {
+    if (isNative()) return fcmSaved() ? 'on' : 'off';
     if (isIOS() && !isInstalled()) return 'install';
     if (!pushSupported()) return 'unsupported';
     if (!pushKeyOk()) return 'unavailable';
@@ -1269,6 +1482,13 @@
   }
   async function togglePush(input) {
     input.disabled = true;
+    if (isNative()) {
+      if (input.checked) {
+        const ok = await syncNativePush(true).catch(e => { console.error(e); return false; });
+        toast(ok ? 'Gata! Îți dăm de veste când ai ceva nou pe carduri.' : 'Pornește notificările din setările telefonului, la Boabe.');
+      } else { await pushUnsubscribe(); toast('Notificările sunt oprite pe acest telefon.'); }
+      return renderPushRow();
+    }
     if (input.checked) await enablePush(null);
     else { await pushUnsubscribe(); toast('Notificările sunt oprite pe acest telefon.'); renderPushRow(); }
   }
@@ -1316,6 +1536,8 @@
       '<h3>2. Ce date prelucrăm</h3><ul>' +
       '<li><b>Contul:</b> email, nume, telefon, codul de client, confirmarea că ai cel puțin 16 ani și versiunea acestei politici. Parola e gestionată de Firebase Authentication (Google); nimeni din Boabe sau din cafenele nu o vede. Dacă intri cu Google, primim de la Google doar emailul și numele.</li>' +
       '<li><b>Cardul de la fiecare cafenea:</b> codul de client, numele și telefonul (copiate din cont), ștampilele, recompensele primite, istoricul vizitelor (data și ora fiecărei ștampile, recompense și oferte folosite) și acordul tău pentru ofertele acelei cafenele, cu data la care l-ai dat sau retras.</li>' +
+      '<li><b>Recenzii:</b> dacă lași o recenzie unei cafenele, stelele, textul și numele scurt (prenumele și inițiala) sunt publice pe pagina cafenelei. Cafeneaua îți poate răspunde public.</li>' +
+      '<li><b>Rezervări:</b> când trimiți o cerere de rezervare, cafeneaua primește numele, telefonul, emailul și detaliile cererii (data, ora, durata, numărul de persoane, mesajul tău).</li>' +
       '<li><b>Notificări:</b> dacă le pornești, adresa tehnică de notificări a telefonului (dată de Apple, Google sau Mozilla).</li>' +
       '<li><b>Pe telefonul tău:</b> sesiunea de autentificare, o copie a cardurilor ca să meargă și fără semnal și câteva preferințe (de exemplu ce notificări ai văzut). Nu folosim cookie-uri de publicitate sau de analiză.</li></ul>' +
       '<h3>3. De ce și pe ce temei</h3><ul>' +
@@ -1328,7 +1550,12 @@
       '<p>Personalul unei cafenele vede doar cardul tău de la acea cafenea (nume, telefon, cod, ștampile, istoric) și nu vede celelalte carduri. Furnizorii care prelucrează datele pentru noi: <b>Google (Firebase)</b>, pentru conturi și baza de date; <b>Cloudflare</b>, pentru găzduirea aplicației și trimiterea notificărilor; <b>Brevo</b> (Franța), pentru emailurile cu oferte, doar dacă ai dat acordul. Google și Cloudflare sunt companii din SUA, așa că datele pot ajunge și acolo, cu garanțiile prevăzute de GDPR (cadrul UE-SUA privind protecția datelor sau clauze contractuale standard). Nu vindem datele tale.</p>' +
       '<h3>5. Cât timp le păstrăm</h3><ul>' +
       '<li>Contul, cât timp îl ai. Când îți ștergi contul, contul și toate cardurile se șterg imediat.</li>' +
-      '<li>Un card, până îl elimini din aplicație sau până îți ștergi contul.</li></ul>' +
+      '<li>Un card, până îl elimini din aplicație sau până îți ștergi contul.</li>' +
+      '<li>O recenzie, până o ștergi sau până îți ștergi contul. O cerere de rezervare, cât timp e utilă cafenelei pentru eveniment, cel mult 12 luni.</li></ul>' +
+      '<h3>Cum îți ștergi contul</h3><ol>' +
+      '<li>Deschide aplicația Boabe și intră în cont.</li><li>Mergi la <b>Cont</b> (jos, în dreapta).</li><li>Apasă <b>Șterge contul</b> și confirmă cu parola sau cu contul Google / Apple.</li></ol>' +
+      '<p>Se șterg pe loc contul, toate cardurile, ștampilele, istoricul și recenziile tale. Dacă nu mai ai acces la aplicație, scrie-ne la <a href="mailto:' + esc(BOABE.email) + '">' + esc(BOABE.email) + '</a> de pe adresa contului și îl ștergem noi.</p>' +
+      '<h3>Recenzii nepotrivite</h3><p>Orice recenzie are butonul <b>Raportează</b>. Echipa Boabe verifică raportările și ascunde recenziile jignitoare, false sau ilegale.</p>' +
       '<h3>6. Drepturile tale</h3>' +
       '<p>Ai dreptul de acces, rectificare, ștergere, restricționare, opoziție, portabilitate și dreptul de a-ți retrage acordul. Direct din aplicație poți:</p><ul>' +
       '<li>descărca toate datele (Cont, <b>Descarcă datele mele</b>);</li><li>schimba numele și telefonul (Cont);</li><li>porni sau opri ofertele fiecărei cafenele (din cardul ei);</li><li>elimina un card sau șterge contul.</li></ul>' +
@@ -1345,7 +1572,9 @@
   // ========== SERVICE WORKER + UPDATE BANNER ==========
   let swReg = null, swReloading = false;
   function showUpdate(reg) { swReg = reg; $('update-bar').hidden = false; }
-  if ('serviceWorker' in navigator) {
+  // The native apps package the files themselves: no service worker, no update banner.
+  if ('serviceWorker' in navigator && !isNative()) {
+
     window.addEventListener('load', async () => {
       try {
         const reg = await navigator.serviceWorker.register('/sw.js');
@@ -1378,6 +1607,16 @@
     if (d.notif != null) { const n = ($('notif-list')._items || [])[+d.notif]; togglePanel(false); return openNotif(n); }
     switch (d.act) {
       case 'google': return signInGoogle();
+      case 'apple': return signInApple();
+      case 'auth-back': S.forceAuth = false; return render(true);
+      case 'site-back': {
+        const to = S.site && S.site.backTo;
+        if (to) return go(to);
+        if (history.length > 1) return history.back();
+        return go('#/');
+      }
+      case 'site-retry': stopSite(); return render(true);
+      case 'join-page': { const id = d.cafe; clearJoin(); S.forceAuth = false; return go('#/cafe/' + encodeURIComponent(id)); }
       case 'mode-login': S.authMode = 'login'; return render(true);
       case 'mode-register': S.authMode = 'register'; return render(true);
       case 'reset': return resetPassword(t.closest('form'));
@@ -1435,7 +1674,46 @@
   });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.me) refreshNotifications(); });
 
+  // ========== NATIVE SHELL ==========
+  // Deep links (/j/{slug}, /?join=, /?cafe=, &cont=1), foreground pushes, Android back button.
+  async function openDeepLink(l) {
+    if (!l) return;
+    const ok = v => typeof v === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(v);
+    try {
+      let joinId = ok(l.join) ? l.join : null;
+      if (!joinId && typeof l.slug === 'string' && /^[a-z0-9-]{3,40}$/.test(l.slug)) {
+        const snap = await db.collection('cafes').where('slug', '==', l.slug).limit(1).get();
+        if (snap.empty) { toast('Nu am găsit cafeneaua din link.'); return; }
+        joinId = snap.docs[0].id;
+        S.cafeCache.set(joinId, snap.docs[0].data());
+      }
+      if (joinId) {
+        if (S.me && (S.me.cafes || []).includes(joinId)) return go('#/card/' + encodeURIComponent(joinId));
+        setJoin({ cafeId: joinId, confirmed: false, consent: false, fromQr: true });
+        return render(true);
+      }
+      if (ok(l.cafe)) {
+        if (l.cont) S.focusConsent = l.cafe;
+        go('#/card/' + encodeURIComponent(l.cafe));
+      }
+    } catch (e) { console.error(e); }
+  }
+  if (isNative()) {
+    try { NATIVE().onDeepLink(openDeepLink); } catch (e) { console.error(e); }
+    try { NATIVE().onPush(m => { if (m && (m.title || m.body)) toast([m.title, m.body].filter(Boolean).join(': ')); }); } catch (e) { console.error(e); }
+  }
+  window.addEventListener('boabe:back', e => {
+    const z = document.querySelector('.bp-zoom');
+    if (z) { z.remove(); e.preventDefault(); return; }
+    if ($('dlg').open) { $('dlg-cancel').click(); e.preventDefault(); return; }
+    for (const [id, close] of [['qr-zoom', closeQr], ['privacy', closePrivacy], ['push-sheet', hidePushSheet], ['notif-panel', () => togglePanel(false)]]) {
+      if ($(id).classList.contains('on')) { close(); e.preventDefault(); return; }
+    }
+  });
+
   // ========== BOOT ==========
   readUrlParams();
+  if (location.hash === '#/confidentialitate') { history.replaceState(null, '', location.pathname); openPrivacy(); }
   render(true);
+
 })();

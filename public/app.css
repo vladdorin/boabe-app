@@ -57,7 +57,9 @@ body.no-nav .nav { display: none; }
 .btn.acc { background: var(--acc); color: #1b1714; }
 .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
 .btn.google { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
-.btn.google svg { width: 20px; height: 20px; }
+.btn.google svg, .btn.apple svg { width: 20px; height: 20px; }
+.btn.apple { background: #000; color: #fff; }
+@media (prefers-color-scheme: dark) { .btn.apple { background: #fff; color: #000; } }
 .btn.danger { background: var(--danger); color: #fff; }
 .btn.small { width: auto; min-height: 44px; padding: 8px 16px; font-size: 14px; border-radius: 999px; }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
@@ -113,9 +115,9 @@ body.no-nav .nav { display: none; }
 .dots i.on { background: var(--c2); border-color: var(--c2); opacity: 1; }
 .badge { display: inline-block; background: var(--c2); color: var(--onc2); border-radius: 999px; padding: 3px 10px; font-size: 13px; }
 .wallet { padding-bottom: 6px; }
-.wallet .card { min-height: 156px; transition: transform .2s ease; }
-.wallet .card + .card { margin-top: -90px; }
-.wallet .card:hover, .wallet .card:focus-visible { transform: translateY(-6px); }
+.wallet .card, .wallet .bpc { min-height: 156px; transition: transform .2s ease; }
+.wallet > * + * { margin-top: -90px; }
+.wallet .bpc:hover, .wallet .bpc:focus-visible { transform: translateY(-6px); }
 .card.skel { background: var(--surface2); color: var(--mut); }
 
 .big { padding: 18px; }
@@ -157,10 +159,35 @@ body.no-nav .nav { display: none; }
 .info span { color: var(--mut); font-weight: 600; }
 .info a { overflow-wrap: anywhere; }
 
+/* link from the card to the café page */
+.site-link { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; border: 0; color: var(--ink); }
+.site-link > span:nth-child(2) { flex: 1; }
+.site-link b { display: block; font-size: 16px; }
+.site-link small { display: block; color: var(--mut); font-size: 13px; font-weight: 600; }
+.site-link i { font-style: normal; font-weight: 800; color: var(--mut); font-size: 18px; }
+.site-ico { width: 44px; height: 44px; border-radius: 12px; background: var(--c2, var(--acc)); color: var(--onc2, #1b1714); display: grid; place-items: center; flex: none; }
+.site-ico svg { width: 24px; height: 24px; }
+#cv > .bpc { margin-top: 4px; }
+
+/* café page (#/cafe/{id}): full bleed, themed by the page itself */
+body.site-view #main { padding: 0 0 calc(var(--nav-h) + var(--safe-b)); }
+body.site-view.no-nav #main { padding-bottom: var(--safe-b); }
+.site { position: relative; min-height: 100dvh; }
+.site .bp { min-height: 100dvh; }
+.site .bp .bp-cover-card, .site .bp .bp-cover-culoare { padding-top: var(--safe-t); }
+.site-back { position: fixed; z-index: 30; top: calc(var(--safe-t) + 10px); left: max(10px, calc(50% - 250px)); width: 44px; height: 44px; border-radius: 50%; border: 0;
+  background: rgba(20, 14, 10, .55); color: #fff; display: grid; place-items: center; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.site-back svg { width: 22px; height: 22px; }
+.site .bp .bp-cover-culoare .bp-cover-in, .site .bp .bp-cover-card { padding-top: 70px; }
+.site-msg { padding: 70px 16px 24px; }
+.site .bp .bp-jump { padding-left: 64px; }
+
 /* discover */
 .disc { display: grid; gap: 10px; }
 .dc { display: flex; gap: 12px; align-items: center; background: var(--surface); border-radius: 16px; padding: 12px; }
-.dc > div { flex: 1; }
+.dc-open { flex: 1; display: flex; gap: 12px; align-items: center; border: 0; background: none; padding: 0; text-align: left; color: var(--ink); min-height: 48px; }
+.dc-open > span:last-child { flex: 1; }
+.dc-open .logo { flex: none; }
 .dc b { display: block; font-size: 16px; line-height: 1.25; }
 .dc small { display: block; color: var(--mut); font-size: 13px; line-height: 1.35; }
 .dc .btn.small { flex: none; }

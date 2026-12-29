@@ -11,6 +11,15 @@ export function cleanText(v, min, max) {
   return /[\u0000-\u001f\u007f]/.test(s) ? null : s;
 }
 
+// Multi-line text (reviews, replies): \r\n becomes \n, other control characters are refused,
+// more than two blank lines in a row collapse. Length is checked after trimming.
+export function cleanMultiline(v, min, max) {
+  if (typeof v !== 'string') return null;
+  const s = v.replace(/\r\n?/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  if (s.length < min || s.length > max) return null;
+  return /[\u0000-\u0009\u000b-\u001f\u007f]/.test(s) ? null : s;
+}
+
 export const cleanCafeName = v => cleanText(v, 1, LIMITS.nameMax);
 export const cleanPersonName = v => cleanText(v, 1, 80);
 
@@ -37,4 +46,13 @@ export const cleanStaffRole = v => v === 'manager' || v === 'barista' ? v : null
 // Firebase uids and Firestore ids used in paths: no slashes, bounded length.
 export const cleanUid = v => typeof v === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(v) ? v : null;
 export const cleanDocId = v => typeof v === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(v) ? v : null;
+// R2 media: ids, file names and the Firestore path of one café's image.
+export const MEDIA_ID = /^[A-Za-z0-9_-]{10,40}$/;
+export const cleanMediaFile = v => typeof v === 'string' && /^[A-Za-z0-9_-]{10,40}\.(webp|jpg|png)$/.test(v) ? v : null;
+// '/m/cafes/{cafeId}/{file}' -> { cafeId, file } or null.
+export function parseMediaUrl(v) {
+  const m = typeof v === 'string' && /^\/m\/cafes\/([A-Za-z0-9_-]{1,64})\/([A-Za-z0-9_-]{10,40}\.(?:webp|jpg|png))$/.exec(v);
+  return m ? { cafeId: m[1], file: m[2] } : null;
+}
+
 export const cleanOfferId = v => typeof v === 'string' && /^[a-z0-9]{4,20}$/.test(v) ? v : null;

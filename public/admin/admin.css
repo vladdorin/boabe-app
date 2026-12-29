@@ -67,4 +67,17 @@ td small { display: block; color: var(--mut); font-size: 13px; }
 .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 50; max-width: min(92vw, 560px); padding: 14px 18px; border-radius: 14px; background: var(--ink); color: #fff; font-weight: 700; font-size: 15px; box-shadow: 0 16px 40px -16px rgba(0,0,0,.6); }
 .toast.err { background: var(--err); }
 .toast.ok { background: var(--ok); }
+/* reviews moderation */
+#reviews-box .panel-head { margin-bottom: 8px; }
+#reviews-box h2 { margin: 0; }
+.rv-list { display: grid; gap: 8px; }
+.rv { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.rv.is-hidden { opacity: .7; border-style: dashed; }
+.rv-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.rv-top small { color: var(--mut); font-size: 13px; }
+.rv-top .btn { margin-left: auto; }
+.rv p { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.rv-reply { font-size: 14px; color: var(--mut); border-left: 3px solid var(--acc); padding-left: 10px; }
+.status.reported { background: var(--err-bg); color: var(--err); }
+.stars { color: #f0a500; letter-spacing: 1px; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

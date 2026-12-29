@@ -2,11 +2,12 @@
 //   { type: 'campaign', offerId }  owner/manager: sends the campaign now (push to every card holder, email to
 //                                  those with consentMarketing) and sets offers[i].notifiedAt when everyone was reached.
 //   { type: 'stamp', uid }         any staff: best-effort push to the customer after a stamp.
+//   { type: 'booking', bookingId } owner/manager: push to the customer with the decision (confirmed/declined + reply).
 import { firestore } from '../lib/firestore.js';
 import { requireUser, requireStaff } from '../lib/access.js';
 import { json, readJson, fail, badRequest } from '../lib/http.js';
-import { cleanOfferId, cleanUid } from '../lib/validate.js';
-import { sendToCards, markNotified, pushToUser, stampPush } from '../lib/deliver.js';
+import { cleanOfferId, cleanUid, cleanDocId } from '../lib/validate.js';
+import { sendToCards, markNotified, pushToUser, pushCost, stampPush, bookingPush } from '../lib/deliver.js';
 
 export async function notifyRoute(io, request) {
   const user = await requireUser(io, request);
@@ -35,8 +36,24 @@ export async function notifyRoute(io, request) {
     const docs = await db.batchGet(['cafes/' + me.cafeId, 'cafes/' + me.cafeId + '/cards/' + uid, 'users/' + uid]);
     const cafe = docs.get('cafes/' + me.cafeId), card = docs.get('cafes/' + me.cafeId + '/cards/' + uid), u = docs.get('users/' + uid);
     if (!cafe || !card) fail(404, 'not-found');
-    if (!u || io.env.PUSH_ENABLED !== 'true') return json(200, { ok: true, push: 0 });
+    if (!u || !pushCost(io.env, u.data)) return json(200, { ok: true, push: 0 });
     const r = await pushToUser(io, db, u, stampPush(me.cafeId, cafe.data, card.data), { ttl: 3600 });
+    return json(200, { ok: true, push: r.sent });
+  }
+
+  if (body.type === 'booking') {
+    const me = await requireStaff(io, db, user, ['owner', 'manager']);
+    const bookingId = cleanDocId(body.bookingId); if (!bookingId) badRequest('bookingId');
+    const bPath = 'cafes/' + me.cafeId + '/bookings/' + bookingId;
+    const docs = await db.batchGet(['cafes/' + me.cafeId, bPath]);
+    const cafe = docs.get('cafes/' + me.cafeId), booking = docs.get(bPath);
+    if (!cafe || !booking) fail(404, 'not-found');
+    const b = booking.data;
+    if (b.status !== 'confirmed' && b.status !== 'declined') fail(409, 'not-decided');
+    const uid = cleanUid(b.uid);
+    const u = uid ? await db.get('users/' + uid) : null;
+    if (!u || !pushCost(io.env, u.data)) return json(200, { ok: true, push: 0 });
+    const r = await pushToUser(io, db, u, bookingPush(me.cafeId, cafe.data, bookingId, b), { ttl: 7 * 86400 });
     return json(200, { ok: true, push: r.sent });
   }
 

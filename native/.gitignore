@@ -1,0 +1,4 @@
+# Build output of scripts/build-native.sh
+*/www/
+node_modules/
+.DS_Store

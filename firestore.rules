@@ -6,7 +6,9 @@ rules_version = '2';
 //    the cards of their own café. Owners and managers edit the café's brand and program.
 //  - The Boabe team (platformAdmins/{uid}) may read everything; their writes go through the Worker.
 //  - The Worker uses the Admin SDK, which skips these rules: cafés, staff, staffIndex,
-//    platformAdmins, pushSubs/pushOn are written only there.
+//    platformAdmins, pushSubs/pushOn/fcmTokens, cafes/{id}.rating and reviews are written only there.
+//  - v2: public café page and menu (site/*), reviews (Worker only, public read), bookings,
+//    images as R2 paths '/m/cafes/{cafeId}/{id}.{ext}' (see ARCHITECTURE.md, "Versiunea 2").
 //  - Everything not listed here is denied (no collection-group reads).
 // Allowed values must match Boabe.LIMITS / FONTS / PATTERNS in public/shared/boabe.js.
 service cloud.firestore {
@@ -41,15 +43,37 @@ service cloud.firestore {
     function validPhone(v) { return v is string && v.matches('^07[0-9]{8}$'); }
 
     // ---------- cafés ----------
-    function validBrand(b) {
-      let keys = ['c1', 'c2', 'pattern', 'font', 'ini', 'logo'];
-      return b is map && b.keys().hasAll(keys) && b.keys().hasOnly(keys)
+    // An image stored in R2 for this café (see /api/media): '/m/cafes/{cafeId}/{id}.{ext}'.
+    function r2Path(cafeId, v) {
+      return v is string && v.matches('^/m/cafes/' + cafeId + '/[A-Za-z0-9_-]{10,40}[.](webp|jpg|png)$');
+    }
+    function imageOrEmpty(cafeId, v) { return v == '' || r2Path(cafeId, v); }
+    function hexOrEmpty(v) { return v == '' || hex(v); }
+    // Brand v1 keys are required, v2 keys optional (missing = default look, so old cards stay the same).
+    function validBrand(b, cafeId) {
+      let req = ['c1', 'c2', 'pattern', 'font', 'ini', 'logo'];
+      return b is map && b.keys().hasAll(req)
+        && b.keys().hasOnly(req.concat(['c1b', 'text', 'layout', 'stampIcon', 'stampShape', 'radius', 'bgImage', 'bgDim', 'showName']))
         && hex(b.c1) && hex(b.c2)
-        && b.pattern in ['simplu', 'dungi', 'boabe']
-        && b.font in ['Manrope', 'Fraunces', 'Space Grotesk']
+        && b.pattern in ['simplu', 'dungi', 'boabe', 'puncte', 'valuri', 'grila', 'frunze', 'zigzag', 'carouri', 'terrazzo']
+        && b.font in allowedFonts()
         && str(b.ini, 1, 3)
-        && b.logo is string && b.logo.size() < 60000
-        && (b.logo == '' || b.logo.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$'));
+        && validLogo(b.logo, cafeId)
+        && (!('c1b' in b) || hexOrEmpty(b.c1b))
+        && (!('text' in b) || hexOrEmpty(b.text))
+        && (!('layout' in b) || b.layout in ['clasic', 'centrat', 'minimal', 'poza', 'bilet', 'polaroid', 'premium', 'impartit'])
+        && (!('stampIcon' in b) || b.stampIcon in ['cana', 'boaba', 'inima', 'stea', 'frunza', 'croissant', 'ceainic', 'briosa', 'coroana', 'logo'])
+        && (!('stampShape' in b) || b.stampShape in ['cerc', 'rotunjit', 'patrat', 'picatura', 'hexagon', 'floare'])
+        && (!('radius' in b) || b.radius in ['fara', 'mic', 'mediu', 'mare', 'extra'])
+        && (!('bgImage' in b) || imageOrEmpty(cafeId, b.bgImage))
+        && (!('bgDim' in b) || (b.bgDim is int && b.bgDim >= 0 && b.bgDim <= 90))
+        && (!('showName' in b) || b.showName is bool);
+    }
+    function allowedFonts() { return ['Manrope', 'Fraunces', 'Space Grotesk', 'Playfair Display', 'Caveat', 'Bebas Neue', 'DM Serif Display', 'Lora', 'Pacifico', 'Quicksand']; }
+    // '' , an R2 image of this café, or the old inline data URL (strictly under 60 000 characters).
+    function validLogo(v, cafeId) {
+      return v is string && v.size() < 60000
+        && (v == '' || r2Path(cafeId, v) || v.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$'));
     }
     function validProgram(p) {
       let keys = ['stamps', 'reward', 'expireMonths', 'welcomeBonus'];
@@ -70,12 +94,13 @@ service cloud.firestore {
         && optStr(l, 'address', 120) && optStr(l, 'email', 120);
     }
     // Only owner/manager, only the editable keys; every editable key that changes is validated.
-    function validCafeUpdate() {
+    // rating, status, plan, slug, name stay Worker-only.
+    function validCafeUpdate(cafeId) {
       let d = request.resource.data;
       return onlyChanged(['brand', 'program', 'info', 'offers', 'legal', 'updatedAt', 'updatedBy'])
         && d.updatedBy == request.auth.uid
         && d.updatedAt == request.time
-        && (!changed('brand') || validBrand(d.brand))
+        && (!changed('brand') || validBrand(d.brand, cafeId))
         && (!changed('program') || validProgram(d.program))
         && (!changed('info') || validInfo(d.info))
         && (!changed('legal') || validLegal(d.legal))
@@ -85,7 +110,7 @@ service cloud.firestore {
     match /cafes/{cafeId} {
       // Public profile: the customer app needs it before login.
       allow get, list: if true;
-      allow update: if roleIn(cafeId, ['owner', 'manager']) && validCafeUpdate();
+      allow update: if roleIn(cafeId, ['owner', 'manager']) && validCafeUpdate(cafeId);
       allow create, delete: if false;   // Worker only
 
       // Staff accounts: written only by the Worker (/api/staff).
@@ -105,6 +130,93 @@ service cloud.firestore {
                       || (staffOf(cafeId) && validStaffCardUpdate(cafeId));
         allow delete: if isSelf(uid);
       }
+
+      // Public café page and menu (site/page, site/menu). Only the top-level shape is checked here;
+      // sections and items are escaped when shown (BoabePage) and validated by the editor.
+      match /site/{docId} {
+        allow get, list: if true;
+        allow create, update: if roleIn(cafeId, ['owner', 'manager'])
+                              && ((docId == 'page' && validPage()) || (docId == 'menu' && validMenu()));
+        allow delete: if roleIn(cafeId, ['owner', 'manager']);
+      }
+
+      // Reviews: public, written only by the Worker (/api/reviews), which also keeps cafes/{id}.rating.
+      match /reviews/{uid} {
+        allow get, list: if true;
+        allow write: if false;
+      }
+
+      // Bookings and venue rental requests.
+      match /bookings/{bookingId} {
+        // Customers read (and query with where uid == own uid) their own; café staff read all of the café.
+        allow get, list: if (signedIn() && resource.data.uid == request.auth.uid) || staffOf(cafeId) || isPlatformAdmin();
+        allow create: if signedIn() && validNewBooking(cafeId);
+        allow update: if (signedIn() && resource.data.uid == request.auth.uid && validBookingCancel())
+                      || (roleIn(cafeId, ['owner', 'manager']) && validBookingDecision());
+        allow delete: if false;
+      }
+    }
+
+    // ---------- café page, menu ----------
+    function stamped() {
+      let d = request.resource.data;
+      return d.updatedAt == request.time && d.updatedBy == request.auth.uid;
+    }
+    function validPage() {
+      let d = request.resource.data;
+      return d.keys().hasAll(['sections', 'updatedAt', 'updatedBy'])
+        && d.keys().hasOnly(['template', 'theme', 'cover', 'sections', 'updatedAt', 'updatedBy'])
+        && (!('template' in d) || d.template in ['clasic', 'minimal', 'indraznet', 'poveste', 'elegant', 'retro', 'natura', 'urban', 'pastel', 'noapte'])
+        && (!('theme' in d) || d.theme is map)
+        && (!('cover' in d) || d.cover is map)
+        && d.sections is list && d.sections.size() <= 30
+        && stamped();
+    }
+    function validMenu() {
+      let d = request.resource.data;
+      return d.keys().hasAll(['categories', 'updatedAt', 'updatedBy'])
+        && d.keys().hasOnly(['currency', 'categories', 'updatedAt', 'updatedBy'])
+        && (!('currency' in d) || str(d.currency, 0, 8))
+        && d.categories is list && d.categories.size() <= 30
+        && stamped();
+    }
+
+    // ---------- bookings ----------
+    function validNewBooking(cafeId) {
+      let d = request.resource.data;
+      let keys = ['uid', 'name', 'phone', 'email', 'type', 'date', 'start', 'hours', 'guests', 'details',
+                  'status', 'reply', 'createdAt', 'updatedAt', 'decidedBy'];
+      return d.keys().hasAll(keys) && d.keys().hasOnly(keys)
+        && d.uid == request.auth.uid
+        && str(d.name, 1, 80)
+        && str(d.phone, 0, 20)
+        && str(d.email, 0, 254)
+        && str(d.type, 1, 40)
+        && d.date is string && d.date.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$')
+        && d.start is string && d.start.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')
+        && d.hours is int && d.hours >= 1 && d.hours <= 12
+        && d.guests is int && d.guests >= 1 && d.guests <= 500
+        && str(d.details, 0, 1000)
+        && d.status == 'pending' && d.reply == '' && d.decidedBy == ''
+        && d.createdAt == request.time && d.updatedAt == request.time
+        && cafeData(cafeId).status == 'active';
+    }
+    // The customer may only cancel a pending or confirmed booking.
+    function validBookingCancel() {
+      return onlyChanged(['status', 'updatedAt'])
+        && resource.data.status in ['pending', 'confirmed']
+        && request.resource.data.status == 'cancelled'
+        && request.resource.data.updatedAt == request.time;
+    }
+    // Owner/manager confirm or decline (and may change their mind), never a cancelled booking.
+    function validBookingDecision() {
+      let d = request.resource.data;
+      return onlyChanged(['status', 'reply', 'decidedBy', 'updatedAt'])
+        && resource.data.status != 'cancelled'
+        && d.status in ['confirmed', 'declined']
+        && str(d.reply, 0, 500)
+        && d.decidedBy == request.auth.uid
+        && d.updatedAt == request.time;
     }
 
     // A new card starts empty, copies code/name/phone from users/{uid} and needs an active café.

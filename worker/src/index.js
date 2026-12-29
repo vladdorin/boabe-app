@@ -1,11 +1,16 @@
 // Boabe Worker: static apps from public/ (env.ASSETS), the API under /api/*, join links /j/{slug},
-// and the daily cron. Contract: ARCHITECTURE.md.
+// café images from R2 under /m/*, app links under /.well-known/*, and the daily cron. Contract: ARCHITECTURE.md.
 import { createIO } from './lib/io.js';
 import { json, errorResponse } from './lib/http.js';
 import { joinRoute } from './routes/join.js';
 import { pushRoute } from './routes/push.js';
 import { createStaffRoute, deleteStaffRoute } from './routes/staff.js';
 import { notifyRoute } from './routes/notify.js';
+import { uploadMediaRoute, deleteMediaRoute, serveMediaRoute } from './routes/media.js';
+import { accountCleanupRoute } from './routes/account.js';
+import { postReviewRoute, deleteReviewRoute, replyReviewRoute, hideReviewRoute, reportReviewRoute } from './routes/reviews.js';
+import { wellKnownRoute } from './routes/wellknown.js';
+import { isCorsPath, preflight, withCors } from './lib/cors.js';
 import { listCafesRoute, createCafeRoute, patchCafeRoute } from './routes/admin.js';
 import { runCron } from './cron.js';
 
@@ -13,7 +18,7 @@ const methodNotAllowed = allow => new Response(JSON.stringify({ ok: false, error
   status: 405, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', allow }
 });
 
-async function api(io, request, path) {
+async function api(io, request, path, url) {
   const m = request.method;
   if (path === '/api/push') {
     if (m === 'POST' || m === 'DELETE') return pushRoute(io, request);
@@ -23,6 +28,20 @@ async function api(io, request, path) {
   let r = /^\/api\/staff\/([^/]+)$/.exec(path);
   if (r) return m === 'DELETE' ? deleteStaffRoute(io, request, decodeURIComponent(r[1])) : methodNotAllowed('DELETE');
   if (path === '/api/notify') return m === 'POST' ? notifyRoute(io, request) : methodNotAllowed('POST');
+  if (path === '/api/media') {
+    if (m === 'POST') return uploadMediaRoute(io, request, url);
+    if (m === 'DELETE') return deleteMediaRoute(io, request);
+    return methodNotAllowed('POST, DELETE');
+  }
+  if (path === '/api/reviews') {
+    if (m === 'POST') return postReviewRoute(io, request);
+    if (m === 'DELETE') return deleteReviewRoute(io, request);
+    return methodNotAllowed('POST, DELETE');
+  }
+  if (path === '/api/account/cleanup') return m === 'POST' ? accountCleanupRoute(io, request) : methodNotAllowed('POST');
+  if (path === '/api/reviews/report') return m === 'POST' ? reportReviewRoute(io, request) : methodNotAllowed('POST');
+  if (path === '/api/reviews/reply') return m === 'POST' ? replyReviewRoute(io, request) : methodNotAllowed('POST');
+  if (path === '/api/admin/reviews/hide') return m === 'POST' ? hideReviewRoute(io, request) : methodNotAllowed('POST');
   if (path === '/api/admin/cafes') {
     if (m === 'GET') return listCafesRoute(io, request);
     if (m === 'POST') return createCafeRoute(io, request);
@@ -48,13 +67,24 @@ async function authProxy(request, env, url) {
 export async function handle(request, env, ctx, opts = {}) {
   const url = new URL(request.url);
   const path = url.pathname;
+  if (isCorsPath(path)) {
+    if (request.method === 'OPTIONS') return preflight(request, url);
+    return withCors(await route(request, env, url, path, opts), request, url);
+  }
+  return route(request, env, url, path, opts);
+}
+
+async function route(request, env, url, path, opts) {
   const io = createIO(env, { fetchImpl: opts.fetchImpl });
   try {
     if (path.startsWith('/__/auth/') || path.startsWith('/__/firebase/')) return await authProxy(request, env, url);
     if (path.startsWith('/j/')) return await joinRoute(io, request, path.slice(3));
-    if (path === '/api' || path.startsWith('/api/')) return await api(io, request, path.replace(/\/+$/, '') || '/api');
+    if (path === '/api' || path.startsWith('/api/')) return await api(io, request, path.replace(/\/+$/, '') || '/api', url);
+    if (path.startsWith('/m/')) return await serveMediaRoute(io, request, path);
+    if (path.startsWith('/.well-known/')) { const r = wellKnownRoute(env, request, path); if (r) return r; }
   } catch (e) {
     if (path.startsWith('/j/')) { console.error('[join] ' + (e && e.stack || e)); return new Response('Eroare temporară', { status: 503 }); }
+    if (path.startsWith('/m/')) { console.error('[media] ' + (e && e.stack || e)); return new Response('Eroare temporară', { status: 503 }); }
     return errorResponse(e);
   }
   if (env.ASSETS) return env.ASSETS.fetch(request);

@@ -37,6 +37,25 @@ const card = (uid, code, over = {}) => ({
   consentMarketing: false, createdAt: Timestamp.now(), ...over
 });
 
+const page = (uid, over = {}) => ({
+  template: 'clasic',
+  theme: { mode: 'light', bg: '#faf7f2', surface: '#ffffff', text: '#1b1714', accent: '#0e4a43', headFont: 'Fraunces', bodyFont: 'Manrope', radius: 'mare' },
+  cover: { image: '', title: '', subtitle: 'Cafea de specialitate', style: 'poza' },
+  sections: [{ id: 'anun1', type: 'announcement', on: true, text: 'Deschis de sărbători', tone: 'info' }],
+  updatedAt: serverTimestamp(), updatedBy: uid, ...over
+});
+const menu = (uid, over = {}) => ({
+  currency: 'lei',
+  categories: [{ id: 'cafea', name: 'Cafea', items: [{ id: 'esp', name: 'Espresso', desc: '', price: '9', image: '', tags: [], available: true }] }],
+  updatedAt: serverTimestamp(), updatedBy: uid, ...over
+});
+const booking = (uid, over = {}) => ({
+  uid, name: `Client ${uid}`, phone: '0722000000', email: `${uid}@test.ro`, type: 'Atelier', date: '2027-03-14', start: '18:00',
+  hours: 2, guests: 20, details: 'Atelier de latte art', status: 'pending', reply: '', decidedBy: '',
+  createdAt: serverTimestamp(), updatedAt: serverTimestamp(), ...over
+});
+const R2 = (cafeId, id = 'abcDEF123_-xyz', ext = 'webp') => `/m/cafes/${cafeId}/${id}.${ext}`;
+
 async function seed() {
   await env.withSecurityRulesDisabled(async ctx => {
     const db = ctx.firestore();
@@ -58,6 +77,12 @@ async function seed() {
     await put('cafes/A/cards/maria', card('maria', 'BOA-111111'));
     await put('cafes/P/cards/maria', card('maria', 'BOA-111111'));
     await put('cafes/B/cards/george', card('george', 'BOA-333333'));
+    await put('cafes/A/site/page', page('ownerA'));
+    await put('cafes/A/site/menu', menu('ownerA'));
+    await put('cafes/A/reviews/maria', { uid: 'maria', name: 'Client M.', stars: 5, text: 'Super', createdAt: Timestamp.now(), updatedAt: Timestamp.now(), reply: null, hidden: false });
+    await put('cafes/A/bookings/bk1', booking('maria', { createdAt: Timestamp.now(), updatedAt: Timestamp.now() }));
+    await put('cafes/A/bookings/bk2', booking('ion', { createdAt: Timestamp.now(), updatedAt: Timestamp.now() }));
+    await put('cafes/A/bookings/bkx', booking('maria', { status: 'cancelled', createdAt: Timestamp.now(), updatedAt: Timestamp.now() }));
   });
 }
 
@@ -452,6 +477,250 @@ describe('cards', () => {
   });
 });
 
+// ---------- v2: brand ----------
+describe('brand v2', () => {
+  const save = (uid, brand) => updateDoc(doc(as(uid), 'cafes/A'), cafeEdit(uid, { brand }));
+  const v2 = (over = {}) => validBrand({
+    c1b: '#223344', text: '', layout: 'poza', stampIcon: 'croissant', stampShape: 'rotunjit', radius: 'mediu',
+    bgImage: R2('A'), bgDim: 40, showName: false, pattern: 'valuri', font: 'Playfair Display', ...over
+  });
+
+  test('owner saves every v2 field; each is optional', async () => {
+    await assertSucceeds(save('ownerA', v2()));
+    await assertSucceeds(save('managerA', validBrand({ pattern: 'grila', font: 'Bebas Neue', text: '#ffffff' })));
+    await assertSucceeds(save('ownerA', validBrand({ pattern: 'puncte', font: 'Caveat', bgDim: 0, bgImage: '' })));
+    await assertSucceeds(save('ownerA', v2({ bgDim: 90, layout: 'centrat', stampIcon: 'logo', stampShape: 'patrat', radius: 'mic', c1b: '' })));
+  });
+
+  test('every value of the extended lists is accepted (fonts, patterns, layouts, stamp icons and shapes, corners)', async () => {
+    const fonts = ['Manrope', 'Fraunces', 'Space Grotesk', 'Playfair Display', 'Caveat', 'Bebas Neue', 'DM Serif Display', 'Lora', 'Pacifico', 'Quicksand'];
+    const patterns = ['simplu', 'dungi', 'boabe', 'puncte', 'valuri', 'grila', 'frunze', 'zigzag', 'carouri', 'terrazzo'];
+    const layouts = ['clasic', 'centrat', 'minimal', 'poza', 'bilet', 'polaroid', 'premium', 'impartit'];
+    const icons = ['cana', 'boaba', 'inima', 'stea', 'frunza', 'croissant', 'ceainic', 'briosa', 'coroana', 'logo'];
+    const shapes = ['cerc', 'rotunjit', 'patrat', 'picatura', 'hexagon', 'floare'];
+    const radii = ['fara', 'mic', 'mediu', 'mare', 'extra'];
+    for (let i = 0; i < 10; i++) {
+      await assertSucceeds(save('ownerA', v2({ font: fonts[i], pattern: patterns[i], layout: layouts[i % layouts.length],
+        stampIcon: icons[i], stampShape: shapes[i % shapes.length], radius: radii[i % radii.length] })));
+    }
+  });
+
+  test('new values are case and spelling exact', async () => {
+    for (const over of [
+      { font: 'lora' }, { font: 'DM Serif' }, { pattern: 'Terrazzo' }, { pattern: 'carouri ' }, { layout: 'împărțit' },
+      { layout: 'ticket' }, { stampIcon: 'brioșă' }, { stampIcon: 'coroană' }, { stampShape: 'picătură' }, { radius: 'fără' }, { radius: 'xl' }
+    ]) await assertFails(save('ownerA', v2(over)));
+  });
+
+  test('logo: an R2 path of this café, or the old data URL', async () => {
+    await assertSucceeds(save('ownerA', v2({ logo: R2('A', 'logo_0123456789', 'png') })));
+    await assertSucceeds(save('ownerA', v2({ logo: R2('A', 'x'.repeat(40), 'jpg') })));
+    await assertSucceeds(save('ownerA', v2({ logo: 'data:image/png;base64,AAAA' })));
+  });
+
+  test('R2 paths of another café or malformed ones are denied', async () => {
+    await assertFails(save('ownerA', v2({ logo: R2('B') })));
+    await assertFails(save('ownerA', v2({ bgImage: R2('B') })));
+    await assertFails(save('ownerA', v2({ bgImage: R2('A', 'short') })));
+    await assertFails(save('ownerA', v2({ bgImage: R2('A', 'x'.repeat(41)) })));
+    await assertFails(save('ownerA', v2({ bgImage: R2('A', 'abcDEF123xyz', 'gif') })));
+    await assertFails(save('ownerA', v2({ bgImage: '/m/cafes/A/../B/abcDEF123xyz.webp' })));
+    await assertFails(save('ownerA', v2({ bgImage: 'https://evil.example/m/cafes/A/abcDEF123xyz.webp' })));
+    await assertFails(save('ownerA', v2({ bgImage: R2('A') + '?x=1' })));
+  });
+
+  test('invalid v2 values are denied', async () => {
+    for (const over of [
+      { c1b: 'blue' }, { text: '#fff' }, { layout: 'grid' }, { stampIcon: 'pisica' }, { stampShape: 'triunghi' },
+      { radius: 'urias' }, { bgDim: 91 }, { bgDim: -1 }, { bgDim: 40.5 }, { bgDim: '40' }, { showName: 'da' },
+      { pattern: 'flori' }, { font: 'Comic Sans' }, { other: 1 }
+    ]) await assertFails(save('ownerA', v2(over)));
+  });
+
+  test('clients cannot write rating (Worker only)', async () => {
+    await assertFails(updateDoc(doc(as('ownerA'), 'cafes/A'), cafeEdit('ownerA', { rating: { avg: 5, count: 100 } })));
+    await assertFails(updateDoc(doc(as('maria'), 'cafes/A'), { rating: { avg: 5, count: 100 } }));
+    await assertFails(updateDoc(doc(as('admin'), 'cafes/A'), { rating: { avg: 5, count: 100 } }));
+  });
+});
+
+// ---------- v2: site/page, site/menu ----------
+describe('site page and menu', () => {
+  test('anyone reads the page and the menu', async () => {
+    await assertSucceeds(getDoc(doc(anon(), 'cafes/A/site/page')));
+    await assertSucceeds(getDoc(doc(anon(), 'cafes/A/site/menu')));
+    await assertSucceeds(getDocs(collection(anon(), 'cafes/A/site')));
+  });
+
+  test('owner and manager save the page and the menu', async () => {
+    await assertSucceeds(setDoc(doc(as('ownerA'), 'cafes/A/site/page'), page('ownerA', { template: 'poveste' })));
+    await assertSucceeds(setDoc(doc(as('managerA'), 'cafes/A/site/menu'), menu('managerA')));
+    await assertSucceeds(updateDoc(doc(as('managerA'), 'cafes/A/site/page'), { sections: [], updatedAt: serverTimestamp(), updatedBy: 'managerA' }));
+    const sections = Array.from({ length: 30 }, (_, i) => ({ id: `sec${i}x`, type: 'text', on: true, title: '', body: '' }));
+    await assertSucceeds(setDoc(doc(as('ownerA'), 'cafes/A/site/page'), page('ownerA', { sections })));
+    const categories = Array.from({ length: 30 }, (_, i) => ({ id: `cat${i}`, name: 'C', items: [] }));
+    await assertSucceeds(setDoc(doc(as('ownerA'), 'cafes/A/site/menu'), menu('ownerA', { categories })));
+  });
+
+  test('barista, other cafés, customers and anon cannot write', async () => {
+    await assertFails(setDoc(doc(as('baristaA'), 'cafes/A/site/page'), page('baristaA')));
+    await assertFails(setDoc(doc(as('ownerB'), 'cafes/A/site/page'), page('ownerB')));
+    await assertFails(setDoc(doc(as('maria'), 'cafes/A/site/menu'), menu('maria')));
+    await assertFails(setDoc(doc(anon(), 'cafes/A/site/menu'), menu('x')));
+    await assertFails(deleteDoc(doc(as('baristaA'), 'cafes/A/site/page')));
+  });
+
+  test('only page and menu documents exist under site', async () => {
+    await assertFails(setDoc(doc(as('ownerA'), 'cafes/A/site/other'), page('ownerA')));
+  });
+
+  test('every page template is accepted', async () => {
+    for (const template of ['clasic', 'minimal', 'indraznet', 'poveste', 'elegant', 'retro', 'natura', 'urban', 'pastel', 'noapte']) {
+      await assertSucceeds(setDoc(doc(as('ownerA'), 'cafes/A/site/page'), page('ownerA', { template })));
+    }
+    // Theme and section fields stay loose by design (new keys such as theme.buttons and section variants pass).
+    await assertSucceeds(setDoc(doc(as('ownerA'), 'cafes/A/site/page'), page('ownerA', {
+      template: 'urban', theme: { mode: 'light', buttons: 'umbra', radius: 'fara' }, cover: { style: 'split', image: '' },
+      sections: [{ id: 'meniu01', type: 'menu', on: true, title: 'Meniu', variant: 'tabla' }]
+    })));
+    for (const template of ['Elegant', 'natură', 'noaptea', '']) await assertFails(setDoc(doc(as('ownerA'), 'cafes/A/site/page'), page('ownerA', { template })));
+  });
+
+  test('page shape: known keys, sections list up to 30, maps, template, server time, writer', async () => {
+    const db = as('ownerA');
+    const bad = over => setDoc(doc(db, 'cafes/A/site/page'), page('ownerA', over));
+    await assertFails(bad({ sections: Array.from({ length: 31 }, (_, i) => ({ id: `s${i}abc`, type: 'text' })) }));
+    await assertFails(bad({ sections: { a: 1 } }));
+    await assertFails(bad({ theme: 'dark' }));
+    await assertFails(bad({ cover: [] }));
+    await assertFails(bad({ template: 'altul' }));
+    await assertFails(bad({ script: '<script>' }));
+    await assertFails(bad({ updatedBy: 'managerA' }));
+    await assertFails(bad({ updatedAt: Timestamp.fromDate(new Date('2026-01-01')) }));
+    const { sections, ...noSections } = page('ownerA');
+    await assertFails(setDoc(doc(db, 'cafes/A/site/page'), noSections));
+  });
+
+  test('menu shape: known keys, categories up to 30, currency up to 8', async () => {
+    const db = as('ownerA');
+    const bad = over => setDoc(doc(db, 'cafes/A/site/menu'), menu('ownerA', over));
+    await assertFails(bad({ categories: Array.from({ length: 31 }, (_, i) => ({ id: `c${i}` })) }));
+    await assertFails(bad({ categories: 'cafea' }));
+    await assertFails(bad({ currency: 'x'.repeat(9) }));
+    await assertFails(bad({ extra: true }));
+    await assertFails(bad({ updatedAt: Timestamp.fromDate(new Date('2026-01-01')) }));
+  });
+});
+
+// ---------- v2: reviews ----------
+describe('reviews', () => {
+  test('anyone reads reviews', async () => {
+    await assertSucceeds(getDoc(doc(anon(), 'cafes/A/reviews/maria')));
+    await assertSucceeds(getDocs(collection(anon(), 'cafes/A/reviews')));
+  });
+
+  test('nobody writes reviews from a client (Worker only)', async () => {
+    const r = { uid: 'maria', name: 'Maria P.', stars: 5, text: '', createdAt: serverTimestamp(), updatedAt: serverTimestamp(), reply: null, hidden: false };
+    await assertFails(setDoc(doc(as('ion'), 'cafes/A/reviews/ion'), { ...r, uid: 'ion' }));
+    await assertFails(updateDoc(doc(as('maria'), 'cafes/A/reviews/maria'), { stars: 1 }));
+    await assertFails(updateDoc(doc(as('ownerA'), 'cafes/A/reviews/maria'), { reply: { text: 'Mersi', at: serverTimestamp(), by: 'ownerA' } }));
+    await assertFails(updateDoc(doc(as('admin'), 'cafes/A/reviews/maria'), { hidden: true }));
+    await assertFails(deleteDoc(doc(as('maria'), 'cafes/A/reviews/maria')));
+  });
+});
+
+// ---------- v2: bookings ----------
+describe('bookings', () => {
+  test('customer creates a booking for themselves at an active café', async () => {
+    await assertSucceeds(setDoc(doc(as('ion'), 'cafes/A/bookings/new1'), booking('ion')));
+    await assertSucceeds(setDoc(doc(as('maria'), 'cafes/A/bookings/new2'), booking('maria', { hours: 12, guests: 500, details: '', type: 'x'.repeat(40) })));
+  });
+
+  test('a paused café, someone else’s uid or signed out are denied', async () => {
+    await assertFails(setDoc(doc(as('maria'), 'cafes/P/bookings/new1'), booking('maria')));
+    await assertFails(setDoc(doc(as('maria'), 'cafes/A/bookings/new1'), booking('ion')));
+    await assertFails(setDoc(doc(anon(), 'cafes/A/bookings/new1'), booking('maria')));
+  });
+
+  test('a new booking is pending, without reply or decision, with server times', async () => {
+    const db = as('ion');
+    const bad = over => setDoc(doc(db, 'cafes/A/bookings/new1'), booking('ion', over));
+    await assertFails(bad({ status: 'confirmed' }));
+    await assertFails(bad({ reply: 'Da' }));
+    await assertFails(bad({ decidedBy: 'ownerA' }));
+    await assertFails(bad({ createdAt: Timestamp.fromDate(new Date('2026-01-01')) }));
+    await assertFails(bad({ updatedAt: Timestamp.fromDate(new Date('2026-01-01')) }));
+  });
+
+  test('field types and limits', async () => {
+    const db = as('ion');
+    const bad = over => setDoc(doc(db, 'cafes/A/bookings/new1'), booking('ion', over));
+    for (const over of [
+      { hours: 0 }, { hours: 13 }, { hours: 2.5 }, { guests: 0 }, { guests: 501 }, { guests: '20' },
+      { date: '14.03.2027' }, { date: '2027-13-01' }, { start: '25:00' }, { start: '9:00' },
+      { type: '' }, { type: 'x'.repeat(41) }, { details: 'x'.repeat(1001) }, { name: '' }, { extra: 1 }
+    ]) await assertFails(bad(over));
+    const { phone, ...noPhone } = booking('ion');
+    await assertFails(setDoc(doc(db, 'cafes/A/bookings/new1'), noPhone));
+  });
+
+  test('customer reads and queries only their own bookings', async () => {
+    const db = as('maria');
+    await assertSucceeds(getDoc(doc(db, 'cafes/A/bookings/bk1')));
+    await assertSucceeds(getDocs(query(collection(db, 'cafes/A/bookings'), where('uid', '==', 'maria'))));
+    await assertFails(getDoc(doc(db, 'cafes/A/bookings/bk2')));
+    await assertFails(getDocs(collection(db, 'cafes/A/bookings')));
+    await assertFails(getDoc(doc(anon(), 'cafes/A/bookings/bk1')));
+  });
+
+  test('customer cancels a pending or confirmed booking, nothing else', async () => {
+    const db = as('maria');
+    await assertFails(updateDoc(doc(db, 'cafes/A/bookings/bk1'), { status: 'confirmed', updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(db, 'cafes/A/bookings/bk1'), { status: 'cancelled', guests: 40, updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(db, 'cafes/A/bookings/bk1'), { status: 'cancelled' }));
+    await assertFails(updateDoc(doc(as('ion'), 'cafes/A/bookings/bk1'), { status: 'cancelled', updatedAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(doc(db, 'cafes/A/bookings/bk1'), { status: 'cancelled', updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(db, 'cafes/A/bookings/bkx'), { status: 'cancelled', updatedAt: serverTimestamp() }));
+    await assertFails(deleteDoc(doc(db, 'cafes/A/bookings/bk2')));
+  });
+
+  test('a confirmed booking can still be cancelled by the customer', async () => {
+    await assertSucceeds(updateDoc(doc(as('ownerA'), 'cafes/A/bookings/bk1'), { status: 'confirmed', reply: 'Vă așteptăm!', decidedBy: 'ownerA', updatedAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(doc(as('maria'), 'cafes/A/bookings/bk1'), { status: 'cancelled', updatedAt: serverTimestamp() }));
+  });
+
+  test('owner and manager read all bookings and decide', async () => {
+    await assertSucceeds(getDocs(collection(as('ownerA'), 'cafes/A/bookings')));
+    await assertSucceeds(updateDoc(doc(as('ownerA'), 'cafes/A/bookings/bk1'), { status: 'confirmed', reply: 'Vă așteptăm!', decidedBy: 'ownerA', updatedAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(doc(as('managerA'), 'cafes/A/bookings/bk1'), { status: 'declined', reply: '', decidedBy: 'managerA', updatedAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(doc(as('managerA'), 'cafes/A/bookings/bk2'), { status: 'declined', reply: 'x'.repeat(500), decidedBy: 'managerA', updatedAt: serverTimestamp() }));
+  });
+
+  test('decision rules: only status/reply/decidedBy/updatedAt, decidedBy = writer, no cancelled bookings', async () => {
+    const db = as('ownerA');
+    const decide = (id, over = {}) => updateDoc(doc(db, 'cafes/A/bookings/' + id), { status: 'confirmed', reply: '', decidedBy: 'ownerA', updatedAt: serverTimestamp(), ...over });
+    await assertFails(decide('bk1', { status: 'cancelled' }));
+    await assertFails(decide('bk1', { status: 'pending' }));
+    await assertFails(decide('bk1', { decidedBy: 'managerA' }));
+    await assertFails(decide('bk1', { reply: 'x'.repeat(501) }));
+    await assertFails(decide('bk1', { guests: 2 }));
+    await assertFails(decide('bk1', { updatedAt: Timestamp.fromDate(new Date('2026-01-01')) }));
+    await assertFails(decide('bkx'));
+  });
+
+  test('barista reads bookings but cannot decide; other cafés see nothing', async () => {
+    await assertSucceeds(getDocs(collection(as('baristaA'), 'cafes/A/bookings')));
+    await assertFails(updateDoc(doc(as('baristaA'), 'cafes/A/bookings/bk1'), { status: 'confirmed', reply: '', decidedBy: 'baristaA', updatedAt: serverTimestamp() }));
+    await assertFails(getDocs(collection(as('ownerB'), 'cafes/A/bookings')));
+    await assertFails(getDoc(doc(as('ownerB'), 'cafes/A/bookings/bk1')));
+    await assertFails(updateDoc(doc(as('ownerB'), 'cafes/A/bookings/bk1'), { status: 'confirmed', reply: '', decidedBy: 'ownerB', updatedAt: serverTimestamp() }));
+  });
+
+  test('the Boabe team reads bookings', async () => {
+    await assertSucceeds(getDocs(collection(as('admin'), 'cafes/A/bookings')));
+  });
+});
+
 // ---------- everything else ----------
 describe('default deny', () => {
   test('unknown collections and collection-group queries are denied', async () => {
@@ -459,5 +728,6 @@ describe('default deny', () => {
     await assertFails(setDoc(doc(as('maria'), 'suggestions/x'), { text: 'hi' }));
     await assertFails(setDoc(doc(as('ownerA'), 'cafes/A/notes/x'), { text: 'hi' }));
     await assertFails(getDocs(query(collectionGroup(as('baristaA'), 'cards'), where('code', '==', 'BOA-111111'))));
+    await assertFails(getDocs(query(collectionGroup(as('maria'), 'bookings'), where('uid', '==', 'maria'))));
   });
 });

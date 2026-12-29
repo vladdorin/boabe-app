@@ -5,7 +5,6 @@
 
   const B = window.Boabe;
   const { auth, db } = B.initFirebase();
-  const API = (window.BOABE_CONFIG && window.BOABE_CONFIG.apiBase) || '';
   const esc = B.esc;
   const $ = id => document.getElementById(id);
   const PLANS = { start: 'Start', pro: 'Pro', retea: 'Rețea' };
@@ -82,23 +81,10 @@
     if (c === 'invalid') return 'Valoare invalidă: ' + (FIELD_LABEL[e.field] || e.field || 'date') + '.';
     return API_ERRORS[c] || 'Eroare: ' + c;
   }
+  // Every call goes through Boabe.api (apiBase + ID token); errors keep { code, field }.
   async function api(method, path, body) {
-    let res;
-    try {
-      const token = await auth.currentUser.getIdToken();
-      res = await fetch(API + path, {
-        method,
-        headers: Object.assign({ authorization: 'Bearer ' + token }, body ? { 'content-type': 'application/json' } : {}),
-        body: body ? JSON.stringify(body) : undefined
-      });
-    } catch (_) { throw Object.assign(new Error('network'), { code: 'network' }); }
-    let data = null;
-    try { data = await res.json(); } catch (_) {}
-    if (!res.ok || !data || data.ok !== true) {
-      const code = (data && data.error) || 'http-' + res.status;
-      throw Object.assign(new Error(code), { code, field: data && data.field });
-    }
-    return data;
+    try { return await B.api(path, body === undefined ? { method } : { method, body }); }
+    catch (e) { throw Object.assign(new Error((e && e.code) || 'unknown'), { code: (e && e.code) || 'unknown', field: e && e.field }); }
   }
 
   // ---------- auth ----------
@@ -162,6 +148,7 @@
         '<td><div class="row-actions">' +
           '<button type="button" class="btn btn-line btn-small" data-action="toggle" data-id="' + esc(c.id) + '">' + (paused ? 'Reactivează' : 'Pune pe pauză') + '</button>' +
           '<button type="button" class="btn btn-line btn-small" data-action="links" data-id="' + esc(c.id) + '">Linkuri</button>' +
+          '<button type="button" class="btn btn-line btn-small" data-action="reviews" data-id="' + esc(c.id) + '">Recenzii' + (c.rating && c.rating.count ? ' (' + esc(c.rating.count) + ')' : '') + '</button>' +
         '</div></td></tr>';
     }
     box.innerHTML = h + '</tbody></table></div>';
@@ -249,6 +236,60 @@
     r.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
+  // ---------- reviews (moderation) ----------
+  let rvCafe = null, rvList = [];
+  function starsText(n) { n = Math.max(0, Math.min(5, Math.round(Number(n) || 0))); return '★'.repeat(n) + '☆'.repeat(5 - n); }
+  async function openReviews(id) {
+    const c = cafes.find(x => x.id === id);
+    if (!c) return;
+    rvCafe = c;
+    const box = $('reviews-box');
+    box.hidden = false;
+    $('rv-title').textContent = 'Recenzii: ' + (c.name || '');
+    $('rv-body').innerHTML = '<p class="note">Se încarcă…</p>';
+    box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    try {
+      const snap = await db.collection('cafes').doc(id).collection('reviews').orderBy('createdAt', 'desc').limit(300).get();
+      rvList = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+      renderReviews();
+    } catch (e) { console.error(e); $('rv-body').innerHTML = '<p class="note">Nu am putut încărca recenziile.</p>'; }
+  }
+  function renderReviews() {
+    const body = $('rv-body');
+    const visible = rvList.filter(r => !r.hidden);
+    const avg = visible.length ? (visible.reduce((s, r) => s + (Number(r.stars) || 0), 0) / visible.length).toFixed(1).replace('.', ',') : '–';
+    const reported = rvList.filter(r => Number(r.reportCount) > 0).length;
+    let h = '<p class="note">' + rvList.length + ' recenzii · ' + (rvList.length - visible.length) + ' ascunse · ' + reported + ' raportate · media afișată ' + avg + '</p>';
+    if (!rvList.length) { body.innerHTML = h + '<p class="note">Nicio recenzie.</p>'; return; }
+    h += '<div class="rv-list">';
+    for (const r of rvList) {
+      const d = B.toDate(r.createdAt);
+      h += '<div class="rv' + (r.hidden ? ' is-hidden' : '') + '"><div class="rv-top"><span class="stars" aria-label="' + esc(r.stars) + ' din 5">' + starsText(r.stars) + '</span><b>' + esc(r.name || 'Client') + '</b>' +
+        '<small>' + esc(d ? d.toLocaleDateString('ro-RO', { day: 'numeric', month: 'short', year: 'numeric' }) : '') + ' · uid ' + esc(r.uid || r.id) + '</small>' +
+        (r.hidden ? '<span class="status paused">Ascunsă</span>' : '') +
+        (Number(r.reportCount) > 0 ? '<span class="status reported">' + esc(Number(r.reportCount)) + (Number(r.reportCount) === 1 ? ' raportare' : ' raportări') + '</span>' : '') +
+        '<button type="button" class="btn btn-line btn-small" data-action="hide-review" data-id="' + esc(r.id) + '">' + (r.hidden ? 'Reafișează' : 'Ascunde') + '</button></div>' +
+        (r.text ? '<p>' + esc(r.text) + '</p>' : '<p class="muted">Fără text.</p>') +
+        (r.reply && r.reply.text ? '<p class="rv-reply"><b>Răspunsul cafenelei:</b> ' + esc(r.reply.text) + '</p>' : '') + '</div>';
+    }
+    body.innerHTML = h + '</div>';
+  }
+  async function toggleReview(id, btn) {
+    const r = rvList.find(x => x.id === id);
+    if (!r || !rvCafe) return;
+    const hidden = !r.hidden;
+    if (hidden && !confirm('Ascunzi recenzia lui ' + (r.name || 'client') + '? Nu va mai apărea și nu va mai intra în medie.')) return;
+    setBusy(btn, true, '…');
+    try {
+      const res = await api('POST', '/api/admin/reviews/hide', { cafeId: rvCafe.id, uid: r.uid || r.id, hidden });
+      r.hidden = res && typeof res.hidden === 'boolean' ? res.hidden : hidden;
+      if (res && res.rating) rvCafe.rating = res.rating;
+      renderReviews();
+      render();
+      ok(r.hidden ? 'Recenzia a fost ascunsă.' : 'Recenzia e din nou vizibilă.');
+    } catch (e) { setBusy(btn, false); fail(apiErrorMsg(e)); }
+  }
+
   // ---------- events ----------
   document.addEventListener('click', async e => {
     const t = e.target.closest('[data-action]');
@@ -274,6 +315,9 @@
         if (!confirm(pause ? 'Pui pe pauză ' + c.name + '? Nu va mai putea da ștampile și nu va mai primi clienți noi.' : 'Reactivezi ' + c.name + '?')) return;
         return patchCafe(id, { status: pause ? 'paused' : 'active' }, t);
       }
+      case 'reviews': return openReviews(id);
+      case 'close-reviews': $('reviews-box').hidden = true; rvCafe = null; return;
+      case 'hide-review': return toggleReview(id, t);
       case 'links': {
         const c = cafes.find(x => x.id === id);
         if (c) showLinks({ name: c.name, slug: c.slug });

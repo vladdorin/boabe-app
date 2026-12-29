@@ -1,9 +1,10 @@
 // Boabe service worker (customer app). Makes the app open instantly and show the cards and QR with weak signal.
 // - HTML and the app's own scripts/styles: network first (updates arrive right away), cached copy when offline.
 // - /shared/vendor/, /shared/fonts/ and /icons/: cache first (they change only with a new VERSION).
+// - /m/ (café pictures, immutable): cache first in a separate cache that survives VERSION bumps (trimmed to MEDIA_MAX).
 // - /api/, /j/ (join links), /staff/, /admin/ and Firebase traffic are never touched. Firestore has its own offline cache.
 // Bump VERSION when a vendor file, font or icon changes. The app shows an "update" banner when a new worker waits.
-const VERSION = 'boabe-v1';
+const VERSION = 'boabe-v3';
 const SHELL = [
   '/',
   '/app.js',
@@ -11,6 +12,9 @@ const SHELL = [
   '/manifest.webmanifest',
   '/shared/config.js',
   '/shared/boabe.js',
+  '/shared/page.js',
+  '/shared/page.css',
+  '/shared/native.js',
   '/shared/fonts.css',
   '/shared/fonts/Manrope-500-800-latin.woff2',
   '/shared/fonts/Manrope-500-800-latin-ext.woff2',
@@ -18,6 +22,20 @@ const SHELL = [
   '/shared/fonts/Fraunces-700-latin-ext.woff2',
   '/shared/fonts/SpaceGrotesk-700-latin.woff2',
   '/shared/fonts/SpaceGrotesk-700-latin-ext.woff2',
+  '/shared/fonts/PlayfairDisplay-700-latin.woff2',
+  '/shared/fonts/PlayfairDisplay-700-latin-ext.woff2',
+  '/shared/fonts/Caveat-400-700-latin.woff2',
+  '/shared/fonts/Caveat-400-700-latin-ext.woff2',
+  '/shared/fonts/BebasNeue-400-latin.woff2',
+  '/shared/fonts/BebasNeue-400-latin-ext.woff2',
+  '/shared/fonts/DMSerifDisplay-400-latin.woff2',
+  '/shared/fonts/DMSerifDisplay-400-latin-ext.woff2',
+  '/shared/fonts/Lora-400-700-latin.woff2',
+  '/shared/fonts/Lora-400-700-latin-ext.woff2',
+  '/shared/fonts/Pacifico-400-latin.woff2',
+  '/shared/fonts/Pacifico-400-latin-ext.woff2',
+  '/shared/fonts/Quicksand-400-700-latin.woff2',
+  '/shared/fonts/Quicksand-400-700-latin-ext.woff2',
   '/shared/vendor/firebase-app-compat.js',
   '/shared/vendor/firebase-auth-compat.js',
   '/shared/vendor/firebase-firestore-compat.js',
@@ -28,7 +46,11 @@ const SHELL = [
   '/icons/favicon-32.png',
   '/icons/badge-96.png'
 ];
+// /m/ = café pictures from R2: immutable (a new picture gets a new name), kept in their own cache.
 const CACHE_FIRST = ['/shared/vendor/', '/shared/fonts/', '/icons/'];
+const MEDIA = '/m/';
+const MEDIA_CACHE = 'boabe-media';
+const MEDIA_MAX = 300;
 const SKIP = ['/api/', '/j/', '/staff/', '/admin/', '/__/'];
 
 self.addEventListener('install', event => {
@@ -44,7 +66,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(k => k.startsWith('boabe-') && k !== VERSION).map(k => caches.delete(k)));
+    await Promise.all(keys.filter(k => k.startsWith('boabe-') && k !== VERSION && k !== MEDIA_CACHE).map(k => caches.delete(k)));
     await self.clients.claim();
   })());
 });
@@ -59,6 +81,7 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (SKIP.some(p => url.pathname.startsWith(p))) return;
+  if (url.pathname.startsWith(MEDIA)) { event.respondWith(mediaFirst(req)); return; }
   if (CACHE_FIRST.some(p => url.pathname.startsWith(p))) { event.respondWith(cacheFirst(req)); return; }
   event.respondWith(networkFirst(req, url));
 });
@@ -69,6 +92,19 @@ async function cacheFirst(req) {
   if (hit) return hit;
   const res = await fetch(req);
   if (res.ok) cache.put(req, res.clone());
+  return res;
+}
+
+async function mediaFirst(req) {
+  const cache = await caches.open(MEDIA_CACHE);
+  const hit = await cache.match(req);
+  if (hit) return hit;
+  const res = await fetch(req);
+  if (res.ok) {
+    await cache.put(req, res.clone());
+    const keys = await cache.keys();
+    if (keys.length > MEDIA_MAX) await Promise.all(keys.slice(0, keys.length - MEDIA_MAX).map(k => cache.delete(k)));
+  }
   return res;
 }
 

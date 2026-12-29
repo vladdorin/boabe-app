@@ -219,7 +219,7 @@ Răspunsurile de eroare au forma `{ ok: false, error }`; datele invalide dau 400
 - `Boabe.cardStyle(brand)`, `Boabe.applyTheme(el, brand)`, `Boabe.patternImage(name)`, `Boabe.onColor(hex)`: aspectul cardului.
 - `Boabe.logoHtml(cafe)`, `Boabe.esc(text)`.
 - `Boabe.eligibleOffers(offers, card, now)`, `Boabe.offerRewardText(o)`, `Boabe.offerTitle(o)`, `Boabe.offerUntilText(o)`, `Boabe.lastVisit(card)`: logica ofertelor, preluată din pilot.
-- `Boabe.FONTS`, `Boabe.PATTERNS`, `Boabe.LIMITS`: valorile permise, aceleași ca în reguli.
+- `Boabe.FONTS`, `Boabe.PATTERNS`, `Boabe.LIMITS`: valorile permise, aceleași ca în reguli (lista completă, versiunea 2: vezi „Cardul, versiunea 2”).
 
 ## Rularea locală
 
@@ -263,20 +263,31 @@ Câmpuri noi, toate opționale (lipsa lor înseamnă valoarea implicită, deci c
 
 ```js
 brand: {
-  c1, c2, pattern, font, ini, logo,          // ca înainte; pattern primește în plus 'puncte' | 'valuri' | 'grila'
+  c1, c2, pattern, font, ini, logo,          // ca înainte; pattern și font au liste mai lungi, vezi mai jos
   c1b: '',                // '' sau #rrggbb: a doua culoare, pentru gradient (c1 -> c1b)
   text: '',               // '' (automat, alb sau negru după contrast) sau #rrggbb
-  layout: 'clasic',       // 'clasic' | 'centrat' | 'minimal' | 'poza'
-  stampIcon: 'cana',      // 'cana' | 'boaba' | 'inima' | 'stea' | 'frunza' | 'croissant' | 'logo'
-  stampShape: 'cerc',     // 'cerc' | 'rotunjit' | 'patrat'
-  radius: 'mare',         // 'mic' | 'mediu' | 'mare'
+  layout: 'clasic',       // vezi LAYOUTS
+  stampIcon: 'cana',      // vezi STAMP_ICONS
+  stampShape: 'cerc',     // vezi STAMP_SHAPES
+  radius: 'mare',         // vezi RADII
   bgImage: '',            // '' sau poză R2: imaginea de fundal a cardului
   bgDim: 40,              // 0..90: cât de mult se întunecă poza de fundal (procente)
   showName: true          // numele cafenelei pe card
 }
 ```
 
-`font` primește în plus `'Playfair Display' | 'Caveat' | 'Bebas Neue'` (fonturi găzduite în `public/shared/fonts/`, licență OFL). Lista completă e în `Boabe.FONTS`, iar regulile o repetă.
+Listele de valori permise (aceleași, în aceeași ordine, în `public/shared/boabe.js`, `firestore.rules`, `worker/src/lib/defaults.js`; testul `worker/test/enums.test.js` verifică asta). Etichetele românești pentru editoare sunt în `Boabe.*_LABELS`.
+
+| Listă | Valori (etichetă) |
+| --- | --- |
+| `FONTS` (10) | `Manrope` (Modern), `Fraunces` (Clasic), `Space Grotesk` (Tehnic), `Playfair Display` (Elegant), `Caveat` (De mână), `Bebas Neue` (Afiș), `DM Serif Display` (Editorial), `Lora` (Carte), `Pacifico` (Retro), `Quicksand` (Rotunjit) |
+| `PATTERNS` (10) | `simplu`, `dungi`, `boabe`, `puncte`, `valuri`, `grila`, `frunze`, `zigzag`, `carouri`, `terrazzo` |
+| `LAYOUTS` (8) | `clasic`, `centrat`, `minimal`, `poza` (Poză mare), `bilet` (bilet cu perforație), `polaroid` (ramă deschisă, numele jos), `premium` (chenar fin, accente metalice, luciu), `impartit` (panou lateral cu numărul de ștampile) |
+| `STAMP_ICONS` (10) | `cana`, `boaba`, `inima`, `stea`, `frunza`, `croissant`, `ceainic`, `briosa`, `coroana`, `logo` |
+| `STAMP_SHAPES` (6) | `cerc`, `rotunjit`, `patrat`, `picatura`, `hexagon`, `floare` |
+| `RADII` (5) | `fara` (0), `mic` (10px), `mediu` (16px), `mare` (22px), `extra` (32px) |
+
+Fonturile sunt găzduite în `public/shared/fonts/` (woff2, latin + latin-ext, licență OFL) și declarate în `public/shared/fonts.css`. Fonturile cu o singură grosime nu sunt îngroșate artificial (`font-synthesis: style`). Modelele sunt desenate în alb; pe un card deschis (text închis) devin automat gri închis, mai discrete (`Boabe.cardBackground`). Valorile vechi rămân valabile, deci cardurile existente arată la fel.
 
 Cafeneaua scrie `brand` ca înainte (owner/manager).
 
@@ -286,52 +297,66 @@ Pagina publică a cafenelei, construită din secțiuni. O citește oricine. Scri
 
 ```js
 {
-  template: 'clasic',     // 'clasic' | 'minimal' | 'indraznet' | 'poveste': punctul de plecare ales
+  template: 'clasic',     // unul din cele 10 șabloane (lista de mai jos): punctul de plecare ales
   theme: {
     mode: 'light',        // 'light' | 'dark'
     bg: '#faf7f2', surface: '#ffffff', text: '#1b1714', accent: '#0e4a43',   // #rrggbb
     headFont: 'Fraunces', bodyFont: 'Manrope',   // din Boabe.FONTS
-    radius: 'mare'        // 'mic' | 'mediu' | 'mare'
+    radius: 'mare',       // 'fara' | 'mic' | 'mediu' | 'mare' | 'extra' (0, 8, 14, 22, 30 px)
+    buttons: 'plin'       // 'plin' | 'contur' | 'pastila' | 'umbra' (umbră plină, decalată); lipsă = 'plin'
   },
   cover: {
-    image: '',            // poză R2 sau ''
+    image: '',            // poză R2 sau '' (folosită de stilurile 'poza' și 'split')
     title: '',            // 0..80 ('' = numele cafenelei)
     subtitle: '',         // 0..160
-    style: 'poza'         // 'poza' | 'culoare' | 'card' (cardul de fidelitate ca element principal)
+    style: 'poza'         // 'poza' (poză mare; fără poză arată ca 'culoare') | 'culoare' | 'card' (cardul de fidelitate ca element principal)
+                          // | 'split' (bandă cu poză sau gradient, logo rotund peste margine) | 'centrat' (fără poză, logo și titlu centrate, ornament)
   },
   sections: [ Section ],  // maximum 30, în ordinea afișării
   updatedAt: Timestamp, updatedBy: uid
 }
 ```
 
-**Section**: `{ id: '[a-z0-9]{4,20}', type, on: true, ...câmpuri }`. Tipuri și câmpuri (limitele sunt lungimi de text sau numere de elemente):
+**Section**: `{ id: '[a-z0-9]{4,20}', type, on: true, variant?, ...câmpuri }`. `variant` alege aspectul secțiunii (coloana a treia); lipsa lui sau o valoare necunoscută înseamnă prima variantă, adică aspectul original. Tipuri și câmpuri (limitele sunt lungimi de text sau numere de elemente):
 
-| type | câmpuri |
-| --- | --- |
-| `text` | `title` ≤80, `body` ≤2000 (paragrafe separate prin rând gol; `**bold**` permis) |
-| `story` | `kicker` ≤40, `title` ≤80, `chapters` ≤6 × `{ k ≤40, title ≤80, body ≤400 }` |
-| `quote` | `text` ≤300, `author` ≤80 |
-| `image` | `image` (R2), `caption` ≤120 |
-| `gallery` | `title` ≤80, `images` ≤12 × poză R2 |
-| `menu` | `title` ≤80. Conținutul vine din `site/menu` |
-| `hours` | `title` ≤80, `rows` ≤8 × `{ days ≤40, hours ≤40 }`, `note` ≤120 |
-| `location` | `title` ≤80, `address` ≤120, `city` ≤60, `mapsUrl` (URL), `note` ≤200 |
-| `social` | `title` ≤80, `links` ≤10 × `{ kind, url, label ≤40 }`, `kind`: `instagram` `facebook` `tiktok` `youtube` `website` `whatsapp` `email` `phone` `maps` `custom` |
-| `buttons` | `items` ≤6 × `{ label ≤40, url }` |
-| `booking` | `title` ≤80, `body` ≤600, `types` ≤8 × text ≤40, `open` și `close` `'HH:MM'`, `maxHours` 1..12, `maxGuests` 1..500, `note` ≤300 |
-| `reviews` | `title` ≤80 |
-| `faq` | `title` ≤80, `items` ≤12 × `{ q ≤120, a ≤600 }` |
-| `wifi` | `title` ≤80, `network` ≤60, `password` ≤60 |
-| `announcement` | `text` ≤200, `tone`: `'info'` \| `'accent'` |
+| type | câmpuri | `variant` |
+| --- | --- | --- |
+| `text` | `title` ≤80, `body` ≤2000 (paragrafe separate prin rând gol; `**bold**` permis) | `simplu` \| `centrat` \| `evidentiat` |
+| `story` | `kicker` ≤40, `title` ≤80, `chapters` ≤6 × `{ k ≤40, title ≤80, body ≤400 }` | |
+| `quote` | `text` ≤300, `author` ≤80 | `accent` (pe culoarea accent) \| `simplu` \| `card` |
+| `image` | `image` (R2), `caption` ≤120 | |
+| `gallery` | `title` ≤80, `images` ≤12 × poză R2 | `grila` \| `carusel` \| `mozaic` |
+| `menu` | `title` ≤80. Conținutul vine din `site/menu` | `lista` \| `carduri` (carduri cu poze) \| `tabla` (table glisabile, ca pilotul) \| `compact` (listă de prețuri, toate categoriile) |
+| `hours` | `title` ≤80, `rows` ≤8 × `{ days ≤40, hours ≤40 }`, `note` ≤120 | `lista` \| `blocuri` \| `centrat` |
+| `location` | `title` ≤80, `address` ≤120, `city` ≤60, `mapsUrl` (URL), `note` ≤200 | |
+| `social` | `title` ≤80, `links` ≤10 × `{ kind, url, label ≤40 }`, `kind`: `instagram` `facebook` `tiktok` `youtube` `website` `whatsapp` `email` `phone` `maps` `custom` | `pastile` \| `butoane` \| `iconite` |
+| `buttons` | `items` ≤6 × `{ label ≤40, url }` | `lista` \| `grila` \| `pastile` |
+| `booking` | `title` ≤80, `body` ≤600, `types` ≤8 × text ≤40, `open` și `close` `'HH:MM'`, `maxHours` 1..12, `maxGuests` 1..500, `note` ≤300 | |
+| `reviews` | `title` ≤80 | `lista` \| `carusel` |
+| `faq` | `title` ≤80, `items` ≤12 × `{ q ≤120, a ≤600 }` | |
+| `wifi` | `title` ≤80, `network` ≤60, `password` ≤60 | |
+| `announcement` | `text` ≤200, `tone`: `'info'` \| `'accent'` | |
 
-Regulile verifică doar forma de sus (chei permise, `sections` listă ≤30, `theme`/`cover` hărți, `updatedAt == request.time`), nu fiecare secțiune. **Siguranța e în afișare:** `BoabePage` afișează orice text escapat (`Boabe.esc`) și orice URL prin `Boabe.safeUrl(url)`, care acceptă doar `https:`, `http:`, `mailto:`, `tel:` și căile R2 proprii. Editorul validează limitele de mai sus înainte de salvare.
+Variantele sunt câmpuri `select` în `BoabePage.SECTION_TYPES`, cu câte o miniatură (`pic`) pe care editorul o arată în loc de listă.
 
-**Șabloane** (`BoabePage.TEMPLATES`): fiecare dă o temă și o listă de secțiuni de pornire, completate din `info`:
+Regulile verifică doar forma de sus (chei permise, `template` din listă, `sections` listă ≤30, `theme`/`cover` hărți, `updatedAt == request.time`), nu fiecare secțiune și nici câmpurile temei (deci `theme.buttons` și `variant` nu cer schimbări de reguli). **Siguranța e în afișare:** `BoabePage` afișează orice text escapat (`Boabe.esc`) și orice URL prin `Boabe.safeUrl(url)`, care acceptă doar `https:`, `http:`, `mailto:`, `tel:` și căile R2 proprii. Editorul validează limitele de mai sus înainte de salvare.
 
-- `clasic`: copertă cu poză, anunț, program, locație, meniu, recenzii, social.
-- `minimal`: fundal deschis, fără poze, text, program, locație, social.
-- `indraznet`: mod întunecat, accent puternic, copertă tip card, galerie, meniu, recenzii.
-- `poveste`: ca pilotul Jaded: copertă, `story`, `quote`, meniu, `booking`, locație, social.
+**Șabloane** (`BoabePage.TEMPLATES`, 10): fiecare dă o temă completă (culori, fonturi, colțuri, butoane), un stil de copertă și o listă de secțiuni de pornire (unele cu variantă), completate din `info`. Lista e aceeași în `firestore.rules`, `worker/src/lib/defaults.js` (`PAGE_TEMPLATES`) și `public/staff/staff-page.js`.
+
+| Șablon | Temă | Copertă | Secțiuni |
+| --- | --- | --- | --- |
+| `clasic` | deschis, accent = culoarea cardului, Fraunces + Manrope, butoane pline | `poza` | anunț, program, locație, meniu, recenzii, social |
+| `minimal` | alb, Space Grotesk, colțuri mici, butoane contur | `culoare` | text, program, locație, social (`butoane`) |
+| `indraznet` | întunecat, accent = culoarea ștampilelor, Bebas Neue | `card` | galerie (`mozaic`), meniu, recenzii, locație, social |
+| `poveste` | roz-crem, Playfair Display | `poza` | povestea, citat, meniu, rezervări, locație, social |
+| `elegant` | ivoriu și bronz, DM Serif Display + Lora, fără colțuri, butoane contur | `centrat` | text (`centrat`), citat (`simplu`), meniu (`compact`), galerie, program (`centrat`), locație, social (`iconite`) |
+| `retro` | crem și roșu de bistro, Pacifico + Manrope, butoane pastilă | `culoare` | anunț, meniu (`tabla`), program (`blocuri`), recenzii, locație, social |
+| `natura` | verde, Lora + Manrope, colțuri extra | `split` | povestea, galerie (`mozaic`), meniu (`carduri`), program, locație, social |
+| `urban` | beton și galben, Space Grotesk, fără colțuri, butoane cu umbră | `poza` | anunț, galerie (`carusel`), meniu (`compact`), butoane (`grila`), locație, social (`butoane`) |
+| `pastel` | roz pudrat, Quicksand, colțuri extra, butoane pastilă | `centrat` | anunț (`info`), text (`centrat`), meniu (`carduri`), galerie, recenzii (`carusel`), întrebări |
+| `noapte` | întunecat, bleumarin și auriu, Playfair Display + Manrope, butoane contur | `split` | anunț, meniu, galerie (`carusel`), rezervări, recenzii (`carusel`), program (`centrat`), locație |
+
+Pe lângă temă, câteva detalii de aspect țin de șablon (clasa `.bp-tpl-{template}` din `page.css`: titluri centrate la `elegant` și `pastel`, bară accent sub titluri la `urban`, chenare aurii la `noapte` etc.). Stilul butoanelor vine din `theme.buttons` (clasa `.bp-b-{buttons}`).
 
 Alegerea unui șablon înlocuiește tema și secțiunile (cu confirmare). Apoi totul se poate modifica.
 
@@ -364,7 +389,8 @@ O recenzie pe client și cafenea (ID-ul e uid-ul clientului). O citește oricine
   text: '',                  // 0..1000
   createdAt: Timestamp, updatedAt: Timestamp,
   reply: null,               // sau { text ≤600, at: Timestamp, by: uid }: răspunsul cafenelei
-  hidden: false              // îl setează doar Boabe (moderare); recenziile ascunse nu se afișează și nu intră în medie
+  hidden: false,             // îl setează doar Boabe (moderare); recenziile ascunse nu se afișează și nu intră în medie
+  reportCount: 0             // câte persoane au raportat recenzia (vezi /api/reviews/report)
 }
 ```
 
@@ -405,6 +431,8 @@ Poate lăsa recenzie doar un client care are card la cafenea **și** a primit m�
 | `POST /api/reviews` `{cafeId, stars, text}` | client cu card și cel puțin o ștampilă | Creează sau actualizează recenzia, recalculează `rating` |
 | `DELETE /api/reviews` `{cafeId}` | clientul | Își șterge recenzia, recalculează `rating` |
 | `POST /api/reviews/reply` `{uid, text}` | owner, manager | Răspunsul cafenelei (`text: ''` îl șterge) |
+| `POST /api/account/cleanup` | clientul | Chemat de aplicație chiar înainte de ștergerea contului: șterge rezervările, recenziile și rapoartele persoanei de la toate cafenelele și recalculează `rating`. Cardurile, `users/{uid}` și contul Auth le șterge aplicația |
+| `POST /api/reviews/report` `{cafeId, uid, reason}` | orice client logat, nu autorul | Raportează o recenzie (cerința App Store 1.2). Un raport pe persoană, în `reviews/{uid}/reports/{reporterUid}`; recenzia ține `reportCount` |
 | `POST /api/admin/reviews/hide` `{cafeId, uid, hidden}` | platform admin | Ascunde sau reafișează o recenzie, recalculează `rating` |
 | `POST /api/notify` `{type:'booking', bookingId}` | owner, manager | Push clientului cu decizia |
 | `POST /api/push` `{fcmToken}` / `DELETE /api/push` `{fcmToken}` | client | Token FCM din aplicația nativă, în `users/{uid}.fcmTokens` (maximum 5). Push-ul pleacă și prin FCM HTTP v1 când `FCM_ENABLED == 'true'` |
@@ -414,10 +442,12 @@ Coduri noi de eroare: `media-limit`, `too-large`, `bad-type` (400/409/413), `no-
 
 ## Module comune noi din browser
 
-- `public/shared/page.js` (`window.BoabePage`): `TEMPLATES`, `SECTION_TYPES` (cu limitele de mai sus), `defaultPage(cafe)`, `applyTemplate(name, cafe)`, `renderPage(el, { cafe, page, menu, reviews, card, user, mode })` (`mode`: `'app'` sau `'preview'`; în preview butoanele nu trimit nimic), `cardHtml(cafe, card, opts)` (cardul v2, folosit și de portofel și de editor), `themeVars(theme)`, `validatePage(page)` și `validateMenu(menu)` (întorc lista de erori, pentru editor).
+- `public/shared/page.js` (`window.BoabePage`): `TEMPLATES`, `SECTION_TYPES` (cu limitele și variantele de mai sus), `THEME_FIELDS`, `COVER_FIELDS`, `BUTTON_STYLES`, `COVER_STYLES`, `RADIUS_PX`, `STAMP_SVG`, `variantOf(section)`, `defaultPage(cafe)`, `applyTemplate(name, cafe)`, `renderPage(el, { cafe, page, menu, reviews, card, user, mode })` (`mode`: `'app'` sau `'preview'`; în preview butoanele nu trimit nimic), `cardHtml(cafe, card, opts)` (cardul v2, folosit și de portofel și de editor), `themeVars(theme)`, `validatePage(page)` și `validateMenu(menu)` (întorc lista de erori, pentru editor).
 - `Boabe.api(path, opts)`, `Boabe.mediaUrl(path)`, `Boabe.safeUrl(url)`, `Boabe.uploadImage(file, kind)` (redimensionează și încarcă, întoarce calea R2).
 - `public/shared/native.js` (`window.BoabeNative`): `isNative()`, `signInGoogle()`, `signInApple()` (întorc un credential Firebase sau `null`), `pushToken()` (token FCM sau `null`), `scan()` (codul citit sau `null`).
 
 ## Consola cafenelei în Boabe Casă (`/staff/`)
 
-Taburi noi pentru owner/manager: **Pagina** (șablon, temă, copertă, secțiuni: adaugă, mută, ascunde, șterge, editează; previzualizare live pe un telefon), **Card** (designerul de card v2 cu previzualizare), **Meniu**, **Recenzii** (răspunsuri), **Rezervări** (confirmă sau refuză; barista doar vede). Casa rămâne prima pentru toate rolurile.
+Taburi noi pentru owner/manager: **Pagina** (șablon, temă, copertă, secțiuni: adaugă, mută, ascunde, șterge, editează; previzualizare live pe un telefon), **Card** (designerul de card v2 cu previzualizare; 10 palete rapide), **Meniu**, **Recenzii** (răspunsuri), **Rezervări** (confirmă sau refuză; barista doar vede). Casa rămâne prima pentru toate rolurile.
+
+Toate alegerile din editoare se fac vizual, nu din liste derulante: miniaturi de șablon (copertă, font, buton), mostre „Aa” pentru fonturi, mini-carduri reale pentru așezări, modele și colțuri randate cu culorile cafenelei, ștampile în culoarea lor, miniaturi pentru stilurile de copertă, butoane și variantele secțiunilor.

@@ -20,6 +20,7 @@ export function createBackend({ project = 'demo-boabe' } = {}) {
   const users = new Map();  // uid -> { email, password, displayName }
   const calls = [];
   const pushes = [];
+  const fcm = [];
   let clock = 0;
   const stamp = () => new Date(Date.UTC(2026, 0, 1) + (++clock)).toISOString().replace('Z', '000Z');
   const failNext = {};      // e.g. failNext.commit = true
@@ -63,7 +64,9 @@ export function createBackend({ project = 'demo-boabe' } = {}) {
   function runQuery(parentPath, q) {
     const coll = q.from[0].collectionId;
     const prefix = parentPath ? parentPath + '/' + coll + '/' : coll + '/';
-    let list = [...docs.keys()].filter(p => p.startsWith(prefix) && !p.slice(prefix.length).includes('/')).sort();
+    let list = q.from[0].allDescendants
+      ? [...docs.keys()].filter(p => { const s = p.split('/'); return s.length % 2 === 0 && s[s.length - 2] === coll; }).sort()
+      : [...docs.keys()].filter(p => p.startsWith(prefix) && !p.slice(prefix.length).includes('/')).sort();
     list = list.filter(p => matches(docs.get(p), q.where));
     if (q.startAt) {
       const after = q.startAt.values[0].referenceValue.slice(root.length + 1);
@@ -120,7 +123,18 @@ export function createBackend({ project = 'demo-boabe' } = {}) {
         const parentPath = p.slice(base.length + 1).replace(/:run(Aggregation)?Query$/, '').replace(/^\/?/, '');
         const q = agg ? body.structuredAggregationQuery.structuredQuery : body.structuredQuery;
         const list = runQuery(p.startsWith(base + ':') ? '' : parentPath, q);
-        if (agg) return reply(200, [{ result: { aggregateFields: { n: { integerValue: String(list.length) } } }, readTime: stamp() }]);
+        if (agg) {
+          const out = {};
+          for (const a of body.structuredAggregationQuery.aggregations) {
+            if (a.count) { out[a.alias] = { integerValue: String(list.length) }; continue; }
+            const op = a.avg ? 'avg' : 'sum';
+            const f = a[op].field.fieldPath;
+            const nums = list.map(x => decodeFields(docs.get(x).fields)[f]).filter(v => typeof v === 'number');
+            const sum = nums.reduce((t, v) => t + v, 0);
+            out[a.alias] = op === 'avg' ? (nums.length ? { doubleValue: sum / nums.length } : { nullValue: null }) : { doubleValue: sum };
+          }
+          return reply(200, [{ result: { aggregateFields: out }, readTime: stamp() }]);
+        }
         return reply(200, list.length ? list.map(x => ({ document: docJson(x), readTime: stamp() })) : [{ readTime: stamp() }]);
       }
       const path = p.slice(base.length + 1);
@@ -144,6 +158,13 @@ export function createBackend({ project = 'demo-boabe' } = {}) {
       }
     }
 
+    // FCM HTTP v1: tokens starting with "gone" are unregistered
+    if (u.host === 'fcm.googleapis.com') {
+      fcm.push({ url, body });
+      if (String(body.message.token).startsWith('gone')) return reply(404, { error: { code: 404, status: 'NOT_FOUND', details: [{ errorCode: 'UNREGISTERED' }] } });
+      return reply(200, { name: 'projects/' + project + '/messages/1' });
+    }
+
     // anything else is a push service
     pushes.push({ url, headers: init.headers, body: init.body });
     if (url.includes('/gone')) return new Response('', { status: 410 });
@@ -151,9 +172,34 @@ export function createBackend({ project = 'demo-boabe' } = {}) {
   }
 
   return {
-    fetchImpl, calls, pushes, users, docs, failNext,
+    fetchImpl, calls, pushes, fcm, users, docs, failNext,
     put(path, data) { applyUpdate(path, encodeFields(data)); },
     get(path) { const d = docs.get(path); return d ? decodeFields(d.fields) : null; },
     encodeValue
+  };
+}
+
+// In-memory R2 bucket with the parts of the binding the Worker uses: put, get, head, delete, list.
+export function createBucket() {
+  const objects = new Map();   // key -> { bytes, httpMetadata, customMetadata, etag }
+  let n = 0;
+  const meta = (key, o) => ({ key, size: o.bytes.length, httpEtag: '"' + o.etag + '"', etag: o.etag, httpMetadata: o.httpMetadata, customMetadata: o.customMetadata });
+  return {
+    objects,
+    async put(key, value, opts = {}) {
+      const bytes = value instanceof Uint8Array ? value : new Uint8Array(value);
+      objects.set(key, { bytes, httpMetadata: opts.httpMetadata || {}, customMetadata: opts.customMetadata || {}, etag: 'e' + (++n) });
+      return meta(key, objects.get(key));
+    },
+    async get(key) { const o = objects.get(key); return o ? Object.assign(meta(key, o), { body: o.bytes }) : null; },
+    async head(key) { const o = objects.get(key); return o ? meta(key, o) : null; },
+    async delete(key) { for (const k of [].concat(key)) objects.delete(k); },
+    async list({ prefix = '', limit = 1000, cursor } = {}) {
+      const keys = [...objects.keys()].filter(k => k.startsWith(prefix)).sort();
+      const start = cursor ? parseInt(cursor, 10) : 0;
+      const page = keys.slice(start, start + limit);
+      const truncated = start + limit < keys.length;
+      return { objects: page.map(k => meta(k, objects.get(k))), truncated, cursor: truncated ? String(start + limit) : undefined };
+    }
   };
 }

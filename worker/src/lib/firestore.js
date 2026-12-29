@@ -221,6 +221,14 @@ export function firestore(io) {
       return (res || []).filter(r => r.document).map(r => toDoc(r.document));
     },
 
+    // Collection group query: every collection named collectionId, at any depth.
+    async queryGroup(collectionId, opts = {}) {
+      const { q } = structuredQuery(collectionId, opts);
+      q.from = [{ collectionId, allDescendants: true }];
+      const res = await call('POST', base + ':runQuery', { structuredQuery: q });
+      return (res || []).filter(r => r.document).map(r => toDoc(r.document));
+    },
+
     async count(collectionPath, opts = {}) {
       const { parent, q } = structuredQuery(collectionPath, opts);
       const res = await call('POST', parent + ':runAggregationQuery', {
@@ -229,6 +237,21 @@ export function firestore(io) {
       const row = (res || []).find(r => r.result);
       const v = row && row.result.aggregateFields && row.result.aggregateFields.n;
       return v ? Number(decodeValue(v)) : 0;
+    },
+
+    // Aggregations in one request: aggs = { alias: 'count' | ['avg', field] | ['sum', field] }.
+    // Returns { alias: number } (avg is null when nothing matches).
+    async aggregate(collectionPath, opts, aggs) {
+      const { parent, q } = structuredQuery(collectionPath, opts || {});
+      const aggregations = Object.entries(aggs).map(([alias, a]) => a === 'count'
+        ? { alias, count: {} }
+        : { alias, [a[0]]: { field: { fieldPath: fieldPath(a[1]) } } });
+      const res = await call('POST', parent + ':runAggregationQuery', { structuredAggregationQuery: { structuredQuery: q, aggregations } });
+      const row = (res || []).find(r => r.result);
+      const fields = (row && row.result.aggregateFields) || {};
+      const out = {};
+      for (const alias of Object.keys(aggs)) { const v = fields[alias] ? decodeValue(fields[alias]) : null; out[alias] = v === null ? null : Number(v); }
+      return out;
     },
 
     // writes: [{ op: 'set'|'create'|'update'|'delete', path, data?, opts? }]. All or nothing.

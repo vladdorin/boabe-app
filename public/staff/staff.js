@@ -6,7 +6,6 @@
   const B = window.Boabe;
   const { auth, db, FieldValue } = B.initFirebase();
   try { auth.languageCode = 'ro'; } catch (_) {}
-  const API = (window.BOABE_CONFIG && window.BOABE_CONFIG.apiBase) || '';
   const ROLES = ['owner', 'manager', 'barista'];
   const ROLE_LABEL = { owner: 'Proprietar', manager: 'Manager', barista: 'Barista' };
   const MANAGE = ['owner', 'manager'];
@@ -138,29 +137,24 @@
     'offer-inactive': 'Oferta nu e activă.',
     'already-sent': 'Campania a fost deja trimisă.',
     'rate-limited': 'Prea multe cereri. Încearcă din nou peste câteva minute.',
+    'too-large': 'Poza e prea mare. Alege una sub 1,5 MB.',
+    'bad-type': 'Formatul pozei nu e acceptat. Folosește JPG, PNG sau WebP.',
+    'media-limit': 'Ați atins limita de 300 de poze. Șterge din pozele nefolosite.',
+    'no-push': 'Clientul nu are notificările pornite. Decizia apare în aplicație.',
     'network': 'Nu există conexiune la internet.',
     'server': 'Eroare pe server. Încearcă din nou peste un minut.'
   };
-  const FIELD_LABEL = { name: 'numele', email: 'emailul', password: 'parola', role: 'rolul', offerId: 'oferta', uid: 'contul', type: 'tipul' };
+  const FIELD_LABEL = { name: 'numele', email: 'emailul', password: 'parola', role: 'rolul', offerId: 'oferta', uid: 'contul', type: 'tipul', text: 'textul', bookingId: 'rezervarea', url: 'poza', kind: 'tipul pozei' };
   function apiErrorMsg(e) {
     const code = (e && e.code) || 'unknown';
     if (code === 'invalid') return 'Verifică ' + (FIELD_LABEL[e.field] || e.field || 'datele introduse') + ': valoarea nu e acceptată.';
     return API_ERRORS[code] || 'Eroare (' + code + '). Încearcă din nou.';
   }
+  // All API calls go through Boabe.api (it adds apiBase for the native apps and the ID token).
+  // Errors keep { code, field } so apiErrorMsg can explain them.
   async function api(method, path, body) {
-    let res;
-    try {
-      const token = await auth.currentUser.getIdToken();
-      res = await fetch(API + path, {
-        method,
-        headers: Object.assign({ authorization: 'Bearer ' + token }, body ? { 'content-type': 'application/json' } : {}),
-        body: body ? JSON.stringify(body) : undefined
-      });
-    } catch (e) { throw err('network'); }
-    let data = null;
-    try { data = await res.json(); } catch (_) {}
-    if (!res.ok || !data || data.ok !== true) throw err((data && data.error) || 'http-' + res.status, { field: data && data.field });
-    return data;
+    try { return await B.api(path, body === undefined ? { method } : { method, body }); }
+    catch (e) { throw err(String((e && e.code) || 'unknown'), { field: e && e.field, status: e && e.status }); }
   }
 
   // ========== SCREENS AND AUTH ==========
@@ -184,6 +178,7 @@
     cardsCache = null; cardsLoadedAt = 0;
     brandDraft = null; infoDraft = null; offersDraft = null; offersSaved = null;
     teamCache = null;
+    for (const m of Object.values(modules)) { try { m.teardown && m.teardown(); } catch (e) { console.error(e); } }
   }
 
   auth.onAuthStateChanged(async user => {
@@ -229,7 +224,12 @@
   function enterApp() {
     $('top-user-name').textContent = (state.me.name || (state.user.email || '').split('@')[0]) + ' · ' + ROLE_LABEL[state.role];
     for (const b of document.querySelectorAll('#tabs [data-tab]')) b.hidden = !b.dataset.roles.split(' ').includes(state.role);
+    if (nativeScanAvailable()) {
+      $('btn-start-scan').textContent = 'Scanează codul';
+      $('scan-hint').textContent = 'Apasă butonul și îndreaptă camera spre codul QR al clientului.';
+    }
     showScreen('app');
+    for (const m of Object.values(modules)) { try { m.start && m.start(); } catch (e) { console.error(e); } }
     switchTab('casa', true);
   }
 
@@ -237,6 +237,7 @@
     const prevProgram = state.cafe && state.cafe.program;
     // Unsaved changes are judged against the data the editor was opened with, before this update.
     const dirty = { brand: isDirty('brand'), info: isDirty('info'), offers: isDirty('offers') };
+    const prevCafe = state.cafe;
     state.cafe = data;
     $('top-cafe').textContent = data.name || '';
     $('paused-banner').hidden = data.status !== 'paused';
@@ -252,6 +253,7 @@
     if (state.tab === 'join') renderJoin();
     if (state.tab === 'brand' && brandDraft) $('brand-cafe-name').textContent = data.name || '';
     if (prevProgram && !same(prevProgram, data.program) && state.tab === 'stats') loadStats(false);
+    for (const m of Object.values(modules)) { try { m.onCafe && m.onCafe(data, prevCafe); } catch (e) { console.error(e); } }
   }
 
   $('login-form').addEventListener('submit', async e => {
@@ -291,16 +293,23 @@
   }
 
   // ========== TABS ==========
-  const TABS = ['casa', 'clients', 'stats', 'offers', 'brand', 'info', 'team', 'join'];
-  const TAB_ROLES = { casa: ROLES, clients: MANAGE, stats: MANAGE, offers: MANAGE, brand: MANAGE, info: MANAGE, team: MANAGE, join: MANAGE };
+  // Tabs and their roles come from the buttons in index.html (data-tab, data-roles).
+  const TABS = Array.from(document.querySelectorAll('#tabs [data-tab]'), b => b.dataset.tab);
+  const TAB_ROLES = {};
+  for (const b of document.querySelectorAll('#tabs [data-tab]')) TAB_ROLES[b.dataset.tab] = b.dataset.roles.split(' ');
+
+  // Console modules (page.js editor, menu, reviews, bookings) register here; see BoabeStaff below.
+  // A module: { open(), leave(), dirty(), discard(), onCafe(cafe, prev), start(), teardown() }, all optional.
+  const modules = {};
 
   function isDirty(tab) {
     if (tab === 'brand') return !!brandDraft && !same(brandDraft, brandFromCafe());
     if (tab === 'info') return !!infoDraft && !same(infoDraft, infoFromCafe());
     if (tab === 'offers') return !!offersDraft && !same(offersDraft, offersSaved);
+    if (modules[tab] && modules[tab].dirty) return !!modules[tab].dirty();
     return false;
   }
-  function anyDirty() { return ['brand', 'info', 'offers'].some(isDirty); }
+  function anyDirty() { return TABS.some(isDirty); }
 
   function switchTab(tab, force) {
     if (!TABS.includes(tab) || !TAB_ROLES[tab].includes(state.role)) tab = 'casa';
@@ -308,11 +317,15 @@
     if (!force && isDirty(state.tab) && !confirm('Ai modificări nesalvate. Pleci fără să le salvezi?')) return;
     if (!force && isDirty(state.tab)) discard(state.tab);
     if (tab !== 'casa') stopScanner();
+    const prev = state.tab;
+    if (prev !== tab && modules[prev] && modules[prev].leave) { try { modules[prev].leave(); } catch (e) { console.error(e); } }
     state.tab = tab;
     for (const t of TABS) $('panel-' + t).hidden = t !== tab;
     for (const b of document.querySelectorAll('#tabs [data-tab]')) {
       if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     }
+    const cur = document.querySelector('#tabs [data-tab="' + tab + '"]');
+    if (cur && cur.scrollIntoView) { try { cur.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (_) {} }
     if (tab === 'casa') setTimeout(resumeCameraIfWanted, 300);
     if (tab === 'clients') loadClients(false);
     if (tab === 'stats') loadStats(false);
@@ -321,12 +334,14 @@
     if (tab === 'info') openInfo();
     if (tab === 'team') loadTeam();
     if (tab === 'join') renderJoin();
+    if (modules[tab] && modules[tab].open) { try { modules[tab].open(); } catch (e) { console.error(e); fail('Eroare la deschiderea secțiunii.'); } }
     window.scrollTo(0, 0);
   }
   function discard(tab) {
     if (tab === 'brand') brandDraft = null;
     if (tab === 'info') infoDraft = null;
     if (tab === 'offers') offersDraft = null;
+    if (modules[tab] && modules[tab].discard) modules[tab].discard();
   }
   window.addEventListener('beforeunload', e => { if (anyDirty()) { e.preventDefault(); e.returnValue = ''; } });
 
@@ -363,6 +378,7 @@
   function cameraWanted() { try { return localStorage.getItem(CAMERA_KEY) === 'on'; } catch (_) { return false; } }
   function setCameraWanted(on) { try { localStorage.setItem(CAMERA_KEY, on ? 'on' : 'off'); } catch (_) {} }
   function resumeCameraIfWanted() {
+    if (nativeScanAvailable() && !nativeBroken) return;   // the native scanner is opened on demand only
     if (cameraWanted() && state.tab === 'casa' && !html5QrCode && !isPaused() && document.visibilityState === 'visible' && !$('screen-app').hidden) startScanner();
   }
   document.addEventListener('visibilitychange', () => {
@@ -375,8 +391,40 @@
     $('scan-idle').hidden = on;
     $('scan-hint').textContent = on ? 'Îndreaptă camera spre codul QR al clientului…' : 'Apasă Pornește camera și îndreaptă-o spre telefonul clientului.';
   }
+  function isNative() {
+    try { return !!(window.BoabeNative && typeof window.BoabeNative.isNative === 'function' && window.BoabeNative.isNative()); } catch (_) { return false; }
+  }
+  function nativeScanAvailable() {
+    if (!isNative()) return false;
+    try { return typeof window.BoabeNative.has !== 'function' || !!window.BoabeNative.has('scan'); } catch (_) { return false; }
+  }
+  // Native app: the plugin opens its own full-screen camera and returns one code (or null).
+  // BoabeNative.lastError says why it returned null. 'unavailable'/'not-configured' -> web scanner.
+  let nativeScanning = false;
+  let nativeBroken = false;
+  async function nativeScan() {
+    if (nativeScanning) return;
+    nativeScanning = true;
+    let code = null, reason = '';
+    try {
+      code = await window.BoabeNative.scan();
+      reason = code ? '' : String(window.BoabeNative.lastError || '');
+    } catch (e) { console.error(e); reason = 'failed'; }
+    finally { nativeScanning = false; }
+    if (code) return lookup(code, true);
+    switch (reason) {
+      case '': case 'canceled': case 'cancelled': return;
+      case 'denied': return fail('Aplicația nu are acces la cameră. Permite accesul din Setări sau caută clientul după cod sau telefon.');
+      case 'installing': return fail('Scannerul se instalează pe telefon. Încearcă din nou peste câteva secunde.');
+      case 'unavailable': case 'not-configured':
+        nativeBroken = true;
+        return startScanner();
+      default: return fail('Nu am putut citi codul. Încearcă din nou sau caută clientul după cod sau telefon.');
+    }
+  }
   async function startScanner() {
     if (isPaused()) return fail('Cafeneaua e pe pauză: nu se pot da ștampile.');
+    if (nativeScanAvailable() && !nativeBroken) return nativeScan();
     if (typeof Html5Qrcode === 'undefined') return fail('Biblioteca de scanare nu s-a încărcat. Verifică internetul.');
     await stopScanner();
     const scanner = new Html5Qrcode('reader');
@@ -1190,18 +1238,35 @@
     finally { setBusy(btn, false); }
   }
 
-  // ========== BRAND ȘI PROGRAM ==========
+  // ========== CARD (brand v2) ȘI PROGRAM ==========
   const PRESETS = [
     { n: 'Verde', c1: '#0e4a43', c2: '#ffb347' },
     { n: 'Albastru', c1: '#1d3fbf', c2: '#ffd166' },
     { n: 'Negru', c1: '#1b1714', c2: '#ff5a36' },
     { n: 'Roz', c1: '#f6c9d6', c2: '#8a1f45' },
     { n: 'Lapte', c1: '#efe6dc', c2: '#5a3a28' },
-    { n: 'Cafea', c1: '#6b2a1c', c2: '#f4a261' }
+    { n: 'Cafea', c1: '#6b2a1c', c2: '#f4a261' },
+    { n: 'Apus', c1: '#ff7a59', c1b: '#7b2cbf', c2: '#ffe066' },
+    { n: 'Ocean', c1: '#0b3954', c1b: '#087e8b', c2: '#bfd7ea' },
+    { n: 'Lavandă', c1: '#5b4b8a', c1b: '#8e7cc3', c2: '#f7d6e0' },
+    { n: 'Auriu', c1: '#14110f', c1b: '#2e2620', c2: '#d4af37' }
   ];
-  const PATTERN_LABEL = { simplu: 'Simplu', dungi: 'Dungi', boabe: 'Boabe' };
-  const FONT_LABEL = { 'Manrope': 'Modern (Manrope)', 'Fraunces': 'Clasic (Fraunces)', 'Space Grotesk': 'Tehnic (Space Grotesk)' };
+  // Labels and allowed values come from Boabe (public/shared/boabe.js), the same lists as firestore.rules.
+  const PATTERN_LABEL = B.PATTERN_LABELS || {};
+  const FONT_LABEL = B.FONT_LABELS || {};
+  const LAYOUT_LABEL = B.LAYOUT_LABELS || {};
+  const ICON_LABEL = B.STAMP_ICON_LABELS || {};
+  const SHAPE_LABEL = B.STAMP_SHAPE_LABELS || {};
+  const RADIUS_LABEL = B.RADIUS_LABELS || {};
+  const LAYOUTS = B.LAYOUTS;
+  const STAMP_ICONS = B.STAMP_ICONS;
+  const STAMP_SHAPES = B.STAMP_SHAPES;
+  const RADII = Object.keys(B.RADII);
+  // Stamp glyphs for the picker: the same art as the card (BoabePage.STAMP_SVG); 'logo' gets a placeholder.
+  const LOGO_GLYPH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5"/><path d="M9 15V9h3a2 2 0 0 1 0 4H9"/></svg>';
+  function iconGlyph(k) { return k === 'logo' ? LOGO_GLYPH : (window.BoabePage && BoabePage.STAMP_SVG && BoabePage.STAMP_SVG[k]) || CUP; }
   const HEX = /^#[0-9a-fA-F]{6}$/;
+  const MEDIA_RE = B.MEDIA_RE || /^\/m\/cafes\/[A-Za-z0-9_-]{1,128}\/[A-Za-z0-9_-]{10,40}[.](webp|jpg|png)$/;
   let brandDraft = null;
 
   function brandFromCafe() {
@@ -1209,15 +1274,42 @@
     const b = Object.assign({}, d.brand, c.brand || {});
     const p = Object.assign({}, d.program, c.program || {});
     return {
-      brand: { c1: b.c1, c2: b.c2, pattern: b.pattern, font: b.font, ini: b.ini || '', logo: b.logo || '' },
+      brand: {
+        c1: b.c1, c2: b.c2, pattern: b.pattern, font: b.font, ini: b.ini || '', logo: b.logo || '',
+        c1b: HEX.test(b.c1b || '') ? b.c1b : '', text: HEX.test(b.text || '') ? b.text : '',
+        layout: LAYOUTS.includes(b.layout) ? b.layout : 'clasic',
+        stampIcon: STAMP_ICONS.includes(b.stampIcon) ? b.stampIcon : 'cana',
+        stampShape: STAMP_SHAPES.includes(b.stampShape) ? b.stampShape : 'cerc',
+        radius: RADII.includes(b.radius) ? b.radius : 'mare',
+        bgImage: b.bgImage || '', bgDim: Number.isInteger(b.bgDim) ? b.bgDim : 40, showName: b.showName !== false
+      },
       program: { stamps: p.stamps, reward: p.reward, expireMonths: p.expireMonths || 0, welcomeBonus: p.welcomeBonus ? 1 : 0 }
     };
   }
+  function segRadios(id, name, options) {
+    $(id).innerHTML = options.map(([v, label, extra]) => '<label><input type="radio" name="' + name + '" value="' + esc(v) + '">' + (extra || '') + '<span>' + esc(label) + '</span></label>').join('');
+  }
+  function setRadio(name, v) { for (const r of document.querySelectorAll('input[name="' + name + '"]')) r.checked = r.value === v; }
+  function getRadio(name, d) { const r = document.querySelector('input[name="' + name + '"]:checked'); return r ? r.value : d; }
+  // Darker shade of a colour (default second gradient colour).
+  function shade(hex, k) {
+    const n = parseInt(hex.slice(1), 16);
+    const f = c => Math.max(0, Math.min(255, Math.round(c * (1 - k))));
+    return '#' + [n >> 16 & 255, n >> 8 & 255, n & 255].map(f).map(x => x.toString(16).padStart(2, '0')).join('');
+  }
   function buildBrandControls() {
     if ($('b-presets').childElementCount) return;
-    $('b-presets').innerHTML = PRESETS.map((p, i) => '<button type="button" data-action="preset" data-i="' + i + '"><i style="background:linear-gradient(135deg,' + p.c1 + ' 50%,' + p.c2 + ' 50%)"></i>' + esc(p.n) + '</button>').join('');
-    $('b-patterns').innerHTML = Object.keys(B.PATTERNS).map(k => '<label><input type="radio" name="b-pattern" value="' + esc(k) + '"><span class="sw" data-pat="' + esc(k) + '"></span>' + esc(PATTERN_LABEL[k] || k) + '</label>').join('');
-    $('b-font').innerHTML = Object.keys(B.FONTS).map(k => '<option value="' + esc(k) + '">' + esc(FONT_LABEL[k] || k) + '</option>').join('');
+    $('b-presets').innerHTML = PRESETS.map((p, i) => '<button type="button" data-action="preset" data-i="' + i + '"><i style="background:linear-gradient(135deg,' + p.c1 + ' 0,' + (p.c1b || p.c1) + ' 50%,' + p.c2 + ' 50%)"></i>' + esc(p.n) + '</button>').join('');
+    segRadios('b-patterns', 'b-pattern', Object.keys(B.PATTERNS).map(k => [k, PATTERN_LABEL[k] || k, '<span class="sw" data-pat="' + esc(k) + '"></span>']));
+    // Layout tiles hold a live mini card (filled in renderBrandPreview).
+    segRadios('b-layouts', 'b-layout', LAYOUTS.map(k => [k, LAYOUT_LABEL[k] || k, '<span class="lay-mini" data-lay="' + esc(k) + '" aria-hidden="true"></span>']));
+    segRadios('b-radius', 'b-radius', RADII.map(k => [k, RADIUS_LABEL[k] || k, '<span class="rad" style="border-top-left-radius:' + esc(B.RADII[k]) + '" aria-hidden="true"></span>']));
+    segRadios('b-icons', 'b-icon', STAMP_ICONS.map(k => [k, ICON_LABEL[k] || k, '<span class="ico">' + iconGlyph(k) + '</span>']));
+    segRadios('b-shapes', 'b-shape', STAMP_SHAPES.map(k => [k, SHAPE_LABEL[k] || k, '<span class="shp shp-' + esc(k) + '" aria-hidden="true"></span>']));
+    segRadios('b-fonts', 'b-font', Object.keys(B.FONTS).map(k => {
+      const m = /^(.*) \((.*)\)$/.exec(FONT_LABEL[k] || '') || [0, k, k];
+      return [k, m[1], '<span class="fnt" style="font-family:' + esc(B.FONTS[k]) + '">Aa</span><small class="fnt-name">' + esc(m[2]) + '</small>'];
+    }));
   }
   function openBrand() {
     buildBrandControls();
@@ -1225,28 +1317,62 @@
     fillBrand();
     renderBrandPreview();
   }
+  // Images used by the saved brand: never deleted from R2 when removed in the editor.
+  function brandImageInUse(p) { const b = (state.cafe && state.cafe.brand) || {}; return b.logo === p || b.bgImage === p; }
   function fillBrand() {
     const { brand: b, program: p } = brandDraft;
     $('brand-cafe-name').textContent = (state.cafe && state.cafe.name) || '';
     $('b-ini').value = b.ini;
     $('b-ini').placeholder = B.initials(state.cafe && state.cafe.name);
+    $('b-showname').checked = b.showName !== false;
     $('b-c1').value = HEX.test(b.c1) ? b.c1 : '#0e4a43';
     $('b-c2').value = HEX.test(b.c2) ? b.c2 : '#ffb347';
-    for (const r of document.querySelectorAll('input[name="b-pattern"]')) r.checked = r.value === b.pattern;
-    $('b-font').value = b.font;
+    $('b-grad').checked = !!b.c1b;
+    $('b-c1b').value = b.c1b || shade($('b-c1').value, 0.35);
+    $('b-c1b').hidden = !b.c1b;
+    const tm = !b.text ? 'auto' : (b.text === '#ffffff' || b.text === '#1b1714') ? b.text : 'custom';
+    $('b-textmode').value = tm;
+    $('b-text').value = b.text || '#ffffff';
+    $('b-text').hidden = tm !== 'custom';
+    setRadio('b-pattern', b.pattern);
+    setRadio('b-layout', b.layout);
+    setRadio('b-radius', b.radius);
+    setRadio('b-icon', b.stampIcon);
+    setRadio('b-shape', b.stampShape);
+    setRadio('b-font', b.font);
+    $('b-dim').value = b.bgDim;
     $('p-stamps').value = p.stamps;
     $('p-reward').value = p.reward;
     $('p-expire').value = String(p.expireMonths);
     $('p-bonus').checked = !!p.welcomeBonus;
+    // Image fields keep their own state: rebuild them from the draft.
+    $('b-logo-slot').replaceChildren(imageField({
+      label: 'Logo', hint: 'pătrat, PNG, JPG sau WebP', kind: 'logo', shape: 'square', value: b.logo,
+      inUse: brandImageInUse, onChange: v => { brandDraft.brand.logo = v; renderBrandPreview(); }
+    }));
+    $('b-bg-slot').replaceChildren(imageField({
+      label: 'Poză de fundal', hint: 'opțional; acoperă culoarea și gradientul', kind: 'card', shape: 'card', value: b.bgImage,
+      inUse: brandImageInUse, onChange: v => { brandDraft.brand.bgImage = v; renderBrandPreview(); }
+    }));
   }
   function readBrandForm() {
     if (!brandDraft) return;
     const b = brandDraft.brand, p = brandDraft.program;
     b.ini = $('b-ini').value.toUpperCase().slice(0, 3);
+    b.showName = $('b-showname').checked;
     b.c1 = $('b-c1').value; b.c2 = $('b-c2').value;
-    const pat = document.querySelector('input[name="b-pattern"]:checked');
-    if (pat) b.pattern = pat.value;
-    b.font = $('b-font').value;
+    b.c1b = $('b-grad').checked ? $('b-c1b').value : '';
+    $('b-c1b').hidden = !$('b-grad').checked;
+    const tm = $('b-textmode').value;
+    b.text = tm === 'auto' ? '' : tm === 'custom' ? $('b-text').value : tm;
+    $('b-text').hidden = tm !== 'custom';
+    b.pattern = getRadio('b-pattern', b.pattern);
+    b.layout = getRadio('b-layout', b.layout);
+    b.radius = getRadio('b-radius', b.radius);
+    b.stampIcon = getRadio('b-icon', b.stampIcon);
+    b.stampShape = getRadio('b-shape', b.stampShape);
+    b.font = getRadio('b-font', b.font);
+    b.bgDim = parseInt($('b-dim').value, 10) || 0;
     p.stamps = parseInt($('p-stamps').value, 10);
     p.reward = $('p-reward').value;
     p.expireMonths = parseInt($('p-expire').value, 10) || 0;
@@ -1257,34 +1383,68 @@
     const { brand: b, program: p } = brandDraft;
     const name = (state.cafe && state.cafe.name) || 'Cafeneaua ta';
     const look = Object.assign({}, b, { ini: b.ini || B.initials(name) });
-    const cafeLike = { name, brand: look };
+    const cafeLike = Object.assign({}, state.cafe || {}, { name, brand: look, program: p });
     $('p-stamps-val').textContent = p.stamps;
+    $('b-dim-val').textContent = b.bgDim + '%';
+    $('b-dim-wrap').hidden = !b.bgImage;
     const saved = (state.cafe && state.cafe.program && state.cafe.program.stamps) || p.stamps;
     $('p-stamps-warn').hidden = !(p.stamps < saved);
-    for (const sw of document.querySelectorAll('#b-patterns .sw')) sw.style.cssText = 'background-color:' + (HEX.test(b.c1) ? b.c1 : '#0e4a43') + ';background-image:' + B.patternImage(sw.dataset.pat) + ';background-size:28px 28px';
-    $('b-logo-preview').innerHTML = B.logoHtml(cafeLike);
-    $('b-logo-remove').hidden = !b.logo;
+    for (const sw of document.querySelectorAll('#b-patterns .sw')) {
+      sw.style.cssText = B.cardStyle(Object.assign({}, look, { pattern: sw.dataset.pat, bgImage: '' })) + ';';
+    }
+    // Live previews inside the pickers: mini cards per layout, stamp colours, name font.
+    if (window.BoabePage && typeof BoabePage.cardHtml === 'function') {
+      for (const sw of document.querySelectorAll('#b-layouts .lay-mini')) {
+        try { sw.innerHTML = BoabePage.cardHtml(Object.assign({}, cafeLike, { brand: Object.assign({}, look, { layout: sw.dataset.lay }) }), null, { size: 'big', stamps: Math.min(3, p.stamps), rewardText: '' }); } catch (e) { console.error(e); }
+      }
+    }
+    const c2 = HEX.test(b.c2) ? b.c2 : '#ffb347';
+    for (const sw of document.querySelectorAll('#b-icons .ico, #b-shapes .shp')) sw.style.cssText = '--c2:' + c2 + ';--onc2:' + B.onColor(c2);
+    for (const sw of document.querySelectorAll('#b-radius .rad')) sw.style.background = B.cardStyle(Object.assign({}, look, { bgImage: '' })).match(/background-color:([^;]+)/)[1];
     const sample = Math.min(3, p.stamps);
+    const reward = (p.reward || '').trim() || 'recompensa';
+    const note = '<p class="note" style="margin:0">' + esc(p.expireMonths ? 'Ștampilele expiră după ' + p.expireMonths + ' luni fără vizită.' : 'Ștampilele nu expiră.') +
+      (p.welcomeBonus ? ' Clienții noi primesc o ștampilă bonus la prima vizită.' : '') + '</p>';
+    if (window.BoabePage && typeof BoabePage.cardHtml === 'function') {
+      try {
+        $('brand-preview').innerHTML =
+          '<p class="kicker pv-k">În portofel</p><div class="cardv2-wrap">' + BoabePage.cardHtml(cafeLike, null, { size: 'small', stamps: sample }) + '</div>' +
+          '<p class="kicker pv-k">Cardul deschis</p><div class="cardv2-wrap">' + BoabePage.cardHtml(cafeLike, null, { size: 'big', stamps: sample }) + '</div>' +
+          '<p class="kicker pv-k">Card plin</p><div class="cardv2-wrap">' + BoabePage.cardHtml(cafeLike, null, { size: 'big', stamps: p.stamps }) + '</div>' + note;
+        return;
+      } catch (e) { console.error(e); }
+    }
     const dots = Array.from({ length: p.stamps }, (_, i) => '<i class="' + (i < sample ? 'on' : '') + '"></i>').join('');
     const style = B.cardStyle(look);
-    const nameHtml = '<span class="cname">' + esc(name) + '</span>';
-    const reward = (p.reward || '').trim() || 'recompensa';
+    const nameHtml = b.showName !== false ? '<span class="cname">' + esc(name) + '</span>' : '';
     $('brand-preview').innerHTML =
       '<div class="pcard" style="' + style + '"><div class="ctop">' + B.logoHtml(cafeLike) + nameHtml + '</div>' +
       '<div class="cfoot"><span>' + sample + ' / ' + p.stamps + ' ștampile</span><span class="dots">' + dots + '</span></div></div>' +
       '<div class="pcard" style="' + style + '"><div class="ctop">' + B.logoHtml(cafeLike) + nameHtml + '</div>' +
       slotsHtml(p.stamps, sample, -1) +
-      '<div class="rew">Încă ' + (p.stamps - sample) + ' ștampile până la: ' + esc(reward) + '</div></div>' +
-      '<p class="note" style="margin:0">' + esc(p.expireMonths ? 'Ștampilele expiră după ' + p.expireMonths + ' luni fără vizită.' : 'Ștampilele nu expiră.') +
-      (p.welcomeBonus ? ' Clienții noi primesc o ștampilă bonus la prima vizită.' : '') + '</p>';
+      '<div class="rew">Încă ' + (p.stamps - sample) + ' ștampile până la: ' + esc(reward) + '</div></div>' + note;
+  }
+  function validImage(v, allowData) {
+    if (!v) return true;
+    if (MEDIA_RE.test(v)) return v.indexOf('/m/cafes/' + state.cafeId + '/') === 0;
+    return !!allowData && v.length < B.LIMITS.logoMax && /^data:image\/(jpeg|png|webp);base64,/.test(v);
   }
   function validBrand(d) {
     const b = d.brand, p = d.program;
     if (!HEX.test(b.c1) || !HEX.test(b.c2)) return 'Alege culorile cardului.';
+    if (b.c1b && !HEX.test(b.c1b)) return 'Alege a doua culoare a gradientului.';
+    if (b.text && !HEX.test(b.text)) return 'Alege culoarea textului.';
     if (!Object.prototype.hasOwnProperty.call(B.PATTERNS, b.pattern)) return 'Alege un model de card.';
     if (!Object.prototype.hasOwnProperty.call(B.FONTS, b.font)) return 'Alege un font.';
+    if (!LAYOUTS.includes(b.layout)) return 'Alege așezarea cardului.';
+    if (!STAMP_ICONS.includes(b.stampIcon)) return 'Alege simbolul ștampilelor.';
+    if (!STAMP_SHAPES.includes(b.stampShape)) return 'Alege forma ștampilelor.';
+    if (!RADII.includes(b.radius)) return 'Alege colțurile cardului.';
+    if (!Number.isInteger(b.bgDim) || b.bgDim < 0 || b.bgDim > 90) return 'Întunecarea pozei trebuie să fie între 0 și 90%.';
     if (!b.ini || b.ini.length > 3) return 'Scrie 1–3 inițiale pentru logo.';
-    if (b.logo && (b.logo.length >= B.LIMITS.logoMax || !/^data:image\/(jpeg|png|webp);base64,/.test(b.logo))) return 'Logo-ul e prea mare. Alege altă imagine.';
+    if (!validImage(b.logo, true)) return 'Logo-ul nu e valid. Încarcă din nou imaginea.';
+    if (!validImage(b.bgImage, false)) return 'Poza de fundal nu e validă. Încarc-o din nou.';
+    if (b.stampIcon === 'logo' && !b.logo) return 'Pentru ștampile cu logo, încarcă întâi un logo.';
     if (!Number.isInteger(p.stamps) || p.stamps < B.LIMITS.stampsMin || p.stamps > B.LIMITS.stampsMax) return 'Numărul de ștampile trebuie să fie între ' + B.LIMITS.stampsMin + ' și ' + B.LIMITS.stampsMax + '.';
     if (!p.reward || p.reward.length > B.LIMITS.rewardMax) return 'Scrie recompensa (cel mult ' + B.LIMITS.rewardMax + ' de caractere).';
     if (![0, 6, 12].includes(p.expireMonths)) return 'Alege când expiră ștampilele.';
@@ -1292,6 +1452,7 @@
   }
   async function saveBrand() {
     readBrandForm();
+    if (uploading) return fail('Așteaptă să se încarce poza.');
     const d = clone(brandDraft);
     d.brand.ini = (d.brand.ini || '').trim() || B.initials(state.cafe && state.cafe.name).slice(0, 3);
     d.program.reward = (d.program.reward || '').trim();
@@ -1304,38 +1465,12 @@
       brandDraft = d;
       // The snapshot may arrive before or after; make sure the form shows what was saved.
       fillBrand(); renderBrandPreview();
-      ok('Brandul și programul au fost salvate. Clienții le văd imediat.');
+      ok('Cardul și programul au fost salvate. Clienții le văd imediat.');
     } catch (e) { fail(fsErrorMsg(e, 'Nu am putut salva. Încearcă din nou.')); }
     finally { setBusy(btn, false); }
   }
-  // Logo: cropped to a 160x160 square JPEG, quality lowered until it fits the size limit.
-  function loadLogo(file) {
-    if (!file) return;
-    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) return fail('Alege o imagine PNG, JPG sau WebP.');
-    if (file.size > 15 * 1024 * 1024) return fail('Imaginea e prea mare (maximum 15 MB).');
-    const url = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = () => {
-      URL.revokeObjectURL(url);
-      const c = document.createElement('canvas'); c.width = c.height = 160;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 160, 160);
-      const k = Math.max(160 / img.width, 160 / img.height);
-      ctx.drawImage(img, (160 - img.width * k) / 2, (160 - img.height * k) / 2, img.width * k, img.height * k);
-      let data = '';
-      for (let q = 0.9; q >= 0.3; q -= 0.1) { data = c.toDataURL('image/jpeg', q); if (data.length < B.LIMITS.logoMax) break; }
-      if (data.length >= B.LIMITS.logoMax) return fail('Nu am putut micșora logo-ul destul. Încearcă o imagine mai simplă.');
-      brandDraft.brand.logo = data;
-      renderBrandPreview();
-    };
-    img.onerror = () => { URL.revokeObjectURL(url); fail('Nu am putut citi imaginea.'); };
-    img.src = url;
-  }
-  $('brand-form').addEventListener('input', e => { if (e.target.id !== 'b-logo') readBrandForm(); });
-  $('brand-form').addEventListener('change', e => {
-    if (e.target.id === 'b-logo') { loadLogo(e.target.files && e.target.files[0]); e.target.value = ''; }
-    else readBrandForm();
-  });
+  $('brand-form').addEventListener('input', e => { if (e.target.type !== 'file') readBrandForm(); });
+  $('brand-form').addEventListener('change', e => { if (e.target.type !== 'file') readBrandForm(); });
   $('brand-form').addEventListener('submit', e => { e.preventDefault(); saveBrand(); });
 
   // ========== DATE CAFENEA ==========
@@ -1434,7 +1569,7 @@
       await api('POST', '/api/staff', { name, email, password, role });
       const r = $('team-result');
       r.innerHTML = '<p><b>Contul lui ' + esc(name) + ' a fost creat.</b> Trimite-i datele de intrare:</p>' +
-        '<p>Adresa: <code>' + esc(location.origin + '/staff/') + '</code></p><p>Email: <code>' + esc(email) + '</code></p><p>Parola: <code>' + esc(password) + '</code></p>' +
+        '<p>Adresa: <code>' + esc(webOrigin() + '/staff/') + '</code> sau aplicația Boabe Casă</p><p>Email: <code>' + esc(email) + '</code></p><p>Parola: <code>' + esc(password) + '</code></p>' +
         '<p>Poate schimba parola cu „Am uitat parola” de pe ecranul de intrare.</p>';
       r.hidden = false;
       $('t-name').value = ''; $('t-email').value = ''; $('t-password').value = '';
@@ -1455,7 +1590,9 @@
 
   // ========== LINK DE ADERARE ==========
   let joinRendered = '';
-  function joinUrl() { return state.cafe && state.cafe.slug ? location.origin + '/j/' + state.cafe.slug : ''; }
+  // Public web origin: in the native app location.origin is capacitor://localhost, so use apiBase there.
+  function webOrigin() { return (B.apiBase && B.apiBase()) || location.origin; }
+  function joinUrl() { return state.cafe && state.cafe.slug ? webOrigin() + '/j/' + state.cafe.slug : ''; }
   function qrDataUrl(text) {
     if (typeof QRCode === 'undefined') return '';
     const tmp = document.createElement('div');
@@ -1488,6 +1625,155 @@
     try { await navigator.clipboard.writeText(url); ok('Linkul a fost copiat.'); }
     catch (_) { $('join-url').select(); try { document.execCommand('copy'); ok('Linkul a fost copiat.'); } catch (__) { fail('Copiază linkul manual.'); } }
   }
+
+  // ========== IMAGES (R2 upload via Boabe.uploadImage) ==========
+  const sessionUploads = new Set();   // paths uploaded in this session (safe to delete if never saved)
+  let uploading = 0;
+  function mediaUrl(p) {
+    if (!p) return '';
+    if (/^data:image\//.test(p)) return p;
+    return typeof B.mediaUrl === 'function' ? B.mediaUrl(p) : p;
+  }
+  function uploadErrorMsg(e) {
+    const code = (e && (e.code || (e.data && e.data.error) || e.message)) || '';
+    if (/too-large|413/.test(code)) return 'Poza e prea mare. Alege una mai mică (sub 1,5 MB după micșorare).';
+    if (/bad-type|bad-image|unsupported|decode/.test(code)) return 'Formatul pozei nu e acceptat. Folosește JPG, PNG sau WebP.';
+    if (/media-limit/.test(code)) return 'Ați atins limita de 300 de poze. Șterge pozele pe care nu le mai folosiți.';
+    if (/forbidden|permission/.test(code)) return 'Nu ai drepturi să încarci poze.';
+    if (/network|fetch/i.test(code)) return 'Nu există conexiune la internet. Încearcă din nou.';
+    return 'Nu am putut încărca poza. Încearcă din nou.';
+  }
+  async function uploadImage(file, kind) {
+    if (!file) return null;
+    if (!/^image\//.test(file.type || '')) throw err('bad-type');
+    if (file.size > 25 * 1024 * 1024) throw err('too-large');
+    if (typeof B.uploadImage !== 'function') throw err('unavailable');
+    uploading++;
+    try {
+      const path = await B.uploadImage(file, kind);
+      if (!path || typeof path !== 'string') throw err('server');
+      sessionUploads.add(path);
+      return path;
+    } finally { uploading--; }
+  }
+  // Best effort: removes an image uploaded in this session that no saved document uses.
+  function forgetImage(path, inUse) {
+    if (!path || !sessionUploads.has(path) || (inUse && inUse(path))) return;
+    sessionUploads.delete(path);
+    api('DELETE', '/api/media', { url: path }).catch(() => {});
+  }
+  // A small image control: preview, "Alege poza", "Șterge". opts: { value, kind, label, hint, shape: 'wide'|'square'|'tall', onChange(path), inUse(path) }
+  function imageField(opts) {
+    const wrap = el('div', 'img-field');
+    const head = el('span', 'f-label', opts.label || 'Poză');
+    if (opts.hint) { const em = el('em', null, ' ' + opts.hint); head.appendChild(em); }
+    const thumb = el('div', 'img-thumb ' + (opts.shape || 'wide'));
+    const img = document.createElement('img'); img.alt = '';
+    const busyEl = el('span', 'img-busy', 'Se încarcă…');
+    const empty = el('span', 'img-empty', 'Nicio poză');
+    thumb.append(img, empty, busyEl);
+    const actions = el('div', 'img-actions');
+    const pick = el('label', 'btn btn-line file-btn', 'Alege poza');
+    const input = document.createElement('input'); input.type = 'file'; input.accept = 'image/jpeg,image/png,image/webp';
+    pick.appendChild(input);
+    const rm = el('button', 'btn btn-line', 'Șterge'); rm.type = 'button';
+    actions.append(pick, rm);
+    const msg = el('p', 'img-err'); msg.hidden = true; msg.setAttribute('role', 'alert');
+    wrap.append(head, thumb, actions, msg);
+    let value = opts.value || '';
+    function show(src, busy) {
+      img.hidden = !src; if (src) img.src = src; else img.removeAttribute('src');
+      empty.hidden = !!src;
+      busyEl.hidden = !busy;
+      wrap.classList.toggle('busy', !!busy);
+      input.disabled = !!busy; rm.disabled = !!busy;
+      pick.classList.toggle('disabled', !!busy);
+      rm.hidden = !value && !busy;
+      pick.firstChild.nodeValue = value ? 'Schimbă poza' : 'Alege poza';
+    }
+    show(mediaUrl(value), false);
+    input.addEventListener('change', async () => {
+      const file = input.files && input.files[0];
+      input.value = '';
+      if (!file) return;
+      msg.hidden = true;
+      const local = URL.createObjectURL(file);
+      show(local, true);
+      try {
+        const path = await uploadImage(file, opts.kind);
+        const old = value;
+        value = path;
+        opts.onChange(path);
+        if (old && old !== path) forgetImage(old, opts.inUse);
+        show(mediaUrl(path), false);
+      } catch (e) {
+        if (!['bad-type', 'bad-image', 'too-large', 'media-limit', 'network'].includes(e && e.code)) console.error(e);
+        msg.textContent = e && e.code === 'unavailable' ? 'Încărcarea pozelor nu e disponibilă încă.' : uploadErrorMsg(e);
+        msg.hidden = false;
+        show(mediaUrl(value), false);
+      } finally { setTimeout(() => URL.revokeObjectURL(local), 4000); }
+    });
+    rm.addEventListener('click', () => {
+      const old = value;
+      value = '';
+      opts.onChange('');
+      forgetImage(old, opts.inUse);
+      msg.hidden = true;
+      show('', false);
+    });
+    return wrap;
+  }
+
+  // Text input / textarea with a live counter and maxlength. opts: { label, value, max, rows, placeholder, hint, type, onInput(v) }
+  function textField(opts) {
+    const w = el('label', 'f');
+    const top = el('span', 'f-top');
+    const lab = el('span', null, opts.label || '');
+    if (opts.hint) lab.appendChild(el('em', null, ' ' + opts.hint));
+    const count = el('span', 'count');
+    top.append(lab, count);
+    const i = document.createElement(opts.rows ? 'textarea' : 'input');
+    if (!opts.rows) i.type = opts.type || 'text'; else i.rows = opts.rows;
+    i.className = 'input';
+    if (opts.max) i.maxLength = opts.max;
+    if (opts.placeholder) i.placeholder = opts.placeholder;
+    if (opts.inputmode) i.inputMode = opts.inputmode;
+    i.value = opts.value == null ? '' : String(opts.value);
+    const upd = () => {
+      if (!opts.max) { count.hidden = true; return; }
+      const n = i.value.length;
+      count.textContent = n + '/' + opts.max;
+      count.classList.toggle('near', n > opts.max * 0.9);
+    };
+    i.addEventListener('input', () => { upd(); opts.onInput && opts.onInput(i.value); });
+    upd();
+    w.append(top, i);
+    return w;
+  }
+
+  function setBadge(tab, n) {
+    const b = document.querySelector('#tabs [data-tab="' + tab + '"]');
+    if (!b) return;
+    let badge = b.querySelector('.badge');
+    if (!n) { if (badge) badge.remove(); return; }
+    if (!badge) { badge = el('span', 'badge'); b.appendChild(badge); }
+    badge.textContent = n > 99 ? '99+' : String(n);
+    badge.setAttribute('aria-label', n + ' în așteptare');
+  }
+
+  // Shared surface for the console modules (staff-page.js, staff-menu.js, staff-desk.js).
+  window.BoabeStaff = {
+    B, auth, db, FieldValue, state, ROLE_LABEL,
+    register(tab, mod) { modules[tab] = mod; },
+    $, el, esc, clone, same, err, toast, ok, fail, setBusy, api, apiErrorMsg, fsErrorMsg,
+    canManage, cafeRef, isoDay, dayRo, agoText, plural, switchTab, isDirty, setBadge,
+    mediaUrl, uploadImage, uploadErrorMsg, forgetImage, imageField, textField,
+    uploadsPending: () => uploading > 0,
+    newId(prefix) {
+      const a = new Uint32Array(2); crypto.getRandomValues(a);
+      return ((prefix || 's') + Date.now().toString(36) + a[0].toString(36)).replace(/[^a-z0-9]/g, '').slice(0, 16);
+    }
+  };
 
   // ========== EVENTS (delegation) ==========
   document.addEventListener('click', e => {
@@ -1528,9 +1814,8 @@
       case 'save-offers': return saveOffers();
       case 'discard-offers': if (!isDirty('offers') || confirm('Renunți la modificările ofertelor?')) { offersDraft = null; openOffers(); } return;
       case 'send-campaign': return sendCampaign(t.dataset.offer, t);
-      case 'preset': { const p = PRESETS[+t.dataset.i]; if (p && brandDraft) { brandDraft.brand.c1 = p.c1; brandDraft.brand.c2 = p.c2; fillBrand(); renderBrandPreview(); } return; }
-      case 'remove-logo': if (brandDraft) { brandDraft.brand.logo = ''; renderBrandPreview(); } return;
-      case 'discard-brand': if (!isDirty('brand') || confirm('Renunți la modificările de brand și program?')) { brandDraft = null; openBrand(); } return;
+      case 'preset': { const p = PRESETS[+t.dataset.i]; if (p && brandDraft) { Object.assign(brandDraft.brand, { c1: p.c1, c2: p.c2, c1b: p.c1b || '', text: '' }); fillBrand(); renderBrandPreview(); } return; }
+      case 'discard-brand': if (!isDirty('brand') || confirm('Renunți la modificările cardului și ale programului?')) { brandDraft = null; openBrand(); } return;
       case 'discard-info': if (!isDirty('info') || confirm('Renunți la modificări?')) { infoDraft = null; openInfo(); } return;
       case 'remove-staff': return removeStaff(t.dataset.id, t);
       case 'copy-join': return copyJoin();

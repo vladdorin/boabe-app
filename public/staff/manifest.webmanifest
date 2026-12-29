@@ -1,6 +1,6 @@
 {
-  "name": "Boabe Staff",
-  "short_name": "Boabe Staff",
+  "name": "Boabe Casă",
+  "short_name": "Boabe Casă",
   "description": "Aplicația de staff și consola cafenelei pentru cardurile de fidelitate Boabe.",
   "lang": "ro",
   "start_url": "/staff/",

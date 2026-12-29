@@ -1,13 +1,15 @@
 // Sending offers to the customers of one café, shared by POST /api/notify and the daily cron.
-//  - Push goes to the phones in users/{uid}.pushSubs (only when PUSH_ENABLED === 'true').
+//  - Push goes to the browsers in users/{uid}.pushSubs (Web Push, only when PUSH_ENABLED === 'true') and to the
+//    native apps in users/{uid}.fcmTokens (FCM HTTP v1, only when FCM_ENABLED === 'true').
 //  - Email goes only to cards with consentMarketing and users with an email (only when EMAIL_ENABLED === 'true').
 //  - Every delivery is recorded in cafes/{cafeId}/sends/{uid}_{offerId} = { at, lastVisit, kind, offerId, push, email }.
 //    This server-only collection makes sending idempotent: a campaign interrupted by the subrequest budget
 //    resumes without sending twice, and a win-back goes out once per pause (lastVisit changes after a visit).
-//  - Dead push subscriptions (404/410) are removed from users/{uid}.
+//  - Dead push subscriptions (404/410) and dead FCM tokens are removed from users/{uid}.
 import { eligibleOffers, lastVisit, offerRewardText, offerTitle } from './offers.js';
 import { fmtDayRo } from './dates.js';
 import { sendPush } from './webpush.js';
+import { sendFcm, fcmEnabled } from './fcm.js';
 import { buildEmail, sendEmail } from './brevo.js';
 
 const RESERVE = 3;   // subrequests kept back for the final commits
@@ -42,25 +44,64 @@ export function stampPush(cafeId, cafe, card) {
   return { title: cafe.name + ': ștampilă nouă', body, url: '/?cafe=' + encodeURIComponent(cafeId), cafeId, tag: 'stamp-' + cafeId };
 }
 
-// ---------- push to one user, pruning dead subscriptions ----------
+// Decision on a booking: "Rezervare confirmată" / "Rezervare refuzată", the details and the café's reply.
+export function bookingPush(cafeId, cafe, bookingId, b) {
+  const ok = b.status === 'confirmed';
+  const when = [b.date ? fmtDayRo(b.date) : '', b.start ? 'ora ' + b.start : ''].filter(Boolean).join(', ');
+  const guests = b.guests ? b.guests + (b.guests === 1 ? ' persoană' : ' persoane') : '';
+  const what = [b.type, when, guests].filter(Boolean).join(' · ');
+  const reply = String(b.reply || '').trim();
+  const body = (ok ? 'Te așteptăm! ' : 'Din păcate nu putem onora cererea. ') + what + (reply ? '\n„' + reply.slice(0, 300) + '”' : '');
+  return {
+    title: cafe.name + ': ' + (ok ? 'rezervare confirmată' : 'rezervare refuzată'),
+    body: body.trim(),
+    url: '/?cafe=' + encodeURIComponent(cafeId), cafeId, tag: 'booking-' + bookingId
+  };
+}
+
+// ---------- push to one user, pruning dead subscriptions and tokens ----------
+const webSubs = data => Array.isArray(data.pushSubs) ? data.pushSubs.filter(s => s && s.endpoint && s.keys) : [];
+const fcmTokens = data => Array.isArray(data.fcmTokens) ? data.fcmTokens.filter(t => typeof t === 'string' && t) : [];
+
+// How many sends a push to this user costs with the channels that are switched on.
+export function pushCost(env, data) {
+  return (env.PUSH_ENABLED === 'true' ? webSubs(data).length : 0) + (fcmEnabled(env) ? fcmTokens(data).length : 0);
+}
+
 export async function pushToUser(io, db, userDoc, payload, opts) {
-  const subs = Array.isArray(userDoc.data.pushSubs) ? userDoc.data.pushSubs.filter(s => s && s.endpoint && s.keys) : [];
+  const env = io.env;
+  const subs = env.PUSH_ENABLED === 'true' ? webSubs(userDoc.data) : [];
+  const tokens = fcmEnabled(env) ? fcmTokens(userDoc.data) : [];
   const out = { sent: 0, gone: 0 };
-  if (io.env.PUSH_ENABLED !== 'true' || !subs.length) return out;
-  const keep = [];
+  if (!subs.length && !tokens.length) return out;
+  const keepSubs = [], keepTokens = [];
+  let goneSubs = 0, goneTokens = 0;
   for (const sub of subs) {
     const r = await sendPush(io, sub, payload, opts);
     if (r.ok) out.sent++;
-    if (r.gone) out.gone++; else keep.push(sub);
+    if (r.gone) goneSubs++; else keepSubs.push(sub);
   }
-  if (out.gone) await pruneSubs(io, db, userDoc, keep);
+  for (const t of tokens) {
+    const r = await sendFcm(io, t, payload, opts);
+    if (r.ok) out.sent++;
+    if (r.gone) goneTokens++; else keepTokens.push(t);
+  }
+  out.gone = goneSubs + goneTokens;
+  if (out.gone) {
+    const data = {};
+    if (goneSubs) data.pushSubs = keepSubs;
+    if (goneTokens) data.fcmTokens = keepTokens;
+    const restSubs = goneSubs ? keepSubs : webSubs(userDoc.data), restTokens = goneTokens ? keepTokens : fcmTokens(userDoc.data);
+    data.pushOn = restSubs.length + restTokens.length > 0;
+    await prune(io, db, userDoc, data);
+  }
   return out;
 }
 
-async function pruneSubs(io, db, userDoc, keep) {
+async function prune(io, db, userDoc, data) {
   if (io.left() < 1) return;
   try {
-    await db.update(userDoc.path, { pushSubs: keep, pushOn: keep.length > 0 }, { updateTime: userDoc.updateTime });
+    await db.update(userDoc.path, data, { updateTime: userDoc.updateTime });
   } catch (e) {
     if (e && e.name === 'BudgetError') return;
     console.log('[push] prune skipped for ' + userDoc.id + ': ' + e.message);   // retried on the next send
@@ -73,7 +114,7 @@ async function pruneSubs(io, db, userDoc, keep) {
 // done = false means the subrequest budget ran out; calling again later continues where it matters.
 export async function sendToCards(io, db, { cafeId, cafe, jobs, now = new Date(), pageSize = 100 }) {
   const stats = { done: false, checked: 0, candidates: 0, push: 0, email: 0, delivered: 0, already: 0, noChannel: 0 };
-  const pushOn = io.env.PUSH_ENABLED === 'true', emailOn = io.env.EMAIL_ENABLED === 'true';
+  const emailOn = io.env.EMAIL_ENABLED === 'true';
   let cursor = null;
   for (;;) {
     if (io.left() < RESERVE + 1) return stats;
@@ -116,7 +157,7 @@ export async function sendToCards(io, db, { cafeId, cafe, jobs, now = new Date()
     if (!todo.length) { if (cards.length < pageSize) { stats.done = true; return stats; } continue; }
 
     // 3. customer accounts (push subscriptions and email)
-    const users = await db.batchGet(todo.map(c => 'users/' + c.uid), { select: ['email', 'name', 'pushSubs'] });
+    const users = await db.batchGet(todo.map(c => 'users/' + c.uid), { select: ['email', 'name', 'pushSubs', 'fcmTokens'] });
 
     // 4. deliver
     const writes = [];
@@ -124,14 +165,14 @@ export async function sendToCards(io, db, { cafeId, cafe, jobs, now = new Date()
     for (const c of todo) {
       const user = users.get('users/' + c.uid);
       if (!user) { stats.noChannel++; continue; }
-      const subs = Array.isArray(user.data.pushSubs) ? user.data.pushSubs.length : 0;
+      const subs = pushCost(io.env, user.data);
       const wantEmail = emailOn && c.card.consentMarketing === true && typeof user.data.email === 'string' && user.data.email.includes('@');
-      const cost = (pushOn ? subs : 0) + (wantEmail ? 1 : 0);
+      const cost = subs + (wantEmail ? 1 : 0);
       if (!cost) { stats.noChannel++; continue; }
       if (io.left() < cost + RESERVE + 1) { stopped = true; break; }
       const name = c.card.name || user.data.name;
       const payload = c.kind === 'winback' ? winbackPush(cafeId, cafe, c.offer, name) : campaignPush(cafeId, cafe, c.offer);
-      const p = pushOn && subs ? await pushToUser(io, db, user, payload) : { sent: 0 };
+      const p = subs ? await pushToUser(io, db, user, payload) : { sent: 0 };
       let mailed = false;
       if (wantEmail && io.left() >= RESERVE + 1) {
         const mail = buildEmail({ env: io.env, cafeId, cafe, kind: c.kind, offer: c.offer, card: c.card, name });

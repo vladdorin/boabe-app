@@ -12,5 +12,11 @@ window.BOABE_CONFIG = {
   emulatorProjectId: 'demo-boabe',
   // Public half of the VAPID key pair (the private half is a Worker secret).
   vapidPublicKey: 'BP7GRZmAXFJL8AE1TPH1n3rQkFV8DnyCJlji-RpbBjQ8VvSpp1NkMHrWNfrdC8OAF9Gq2ikwsmQCFD5qV9qHMXc',
-  privacyVersion: '2026-01'
+  privacyVersion: '2026-01',
+  // API and media origin: '' on the web (same origin); the Worker URL in the native apps (set by native/**).
+  apiBase: '',
+  // true only inside the Capacitor apps.
+  native: false,
+  // Show "Continuă cu Apple" (needs the Apple provider enabled in Firebase).
+  appleSignIn: false
 };
