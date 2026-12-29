@@ -8,7 +8,7 @@ compatibility_date = "2026-12-01"
 directory = "public"
 binding = "ASSETS"
 not_found_handling = "none"
-run_worker_first = ["/api/*", "/j/*"]
+run_worker_first = ["/api/*", "/j/*", "/__/*"]
 
 [triggers]
 crons = ["0 7 * * *"]

@@ -33,12 +33,24 @@ async function api(io, request, path) {
   return json(404, { ok: false, error: 'not-found' });
 }
 
+// Firebase Auth helper pages (/__/auth/*, /__/firebase/*) served from our own domain, so Google sign-in by
+// redirect keeps working where the browser partitions storage between sites (iOS home-screen app, Safari ITP).
+// The browser apps set authDomain to this host; Google's OAuth client lists https://{host}/__/auth/handler.
+async function authProxy(request, env, url) {
+  const target = 'https://' + env.FIREBASE_PROJECT_ID + '.firebaseapp.com' + url.pathname + url.search;
+  const init = { method: request.method, headers: new Headers(request.headers), redirect: 'manual' };
+  init.headers.delete('host');
+  if (request.method !== 'GET' && request.method !== 'HEAD') init.body = await request.arrayBuffer();
+  return fetch(target, init);
+}
+
 // opts.fetchImpl lets tests replace the network.
 export async function handle(request, env, ctx, opts = {}) {
   const url = new URL(request.url);
   const path = url.pathname;
   const io = createIO(env, { fetchImpl: opts.fetchImpl });
   try {
+    if (path.startsWith('/__/auth/') || path.startsWith('/__/firebase/')) return await authProxy(request, env, url);
     if (path.startsWith('/j/')) return await joinRoute(io, request, path.slice(3));
     if (path === '/api' || path.startsWith('/api/')) return await api(io, request, path.replace(/\/+$/, '') || '/api');
   } catch (e) {

@@ -7,6 +7,8 @@ window.BOABE_CONFIG = {
     projectId: 'boabe-2195c',
     appId: '1:991515399598:web:fc3ce4417bf261bc7ce43f'
   },
+  // Google sign-in goes through https://<this host>/__/auth/ (proxied by the Worker to firebaseapp.com).
+  authOnSameHost: true,
   emulatorProjectId: 'demo-boabe',
   // Public half of the VAPID key pair (the private half is a Worker secret).
   vapidPublicKey: 'BP7GRZmAXFJL8AE1TPH1n3rQkFV8DnyCJlji-RpbBjQ8VvSpp1NkMHrWNfrdC8OAF9Gq2ikwsmQCFD5qV9qHMXc',

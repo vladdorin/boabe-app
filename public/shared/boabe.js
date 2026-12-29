@@ -11,6 +11,8 @@
   function initFirebase() {
     if (fb) return fb;
     const cfg = Object.assign({}, window.BOABE_CONFIG.firebase);
+    // In production the Worker serves Firebase's /__/auth pages from our own host (see worker/src/index.js).
+    if (!IS_LOCAL && window.BOABE_CONFIG.authOnSameHost) cfg.authDomain = location.host;
     if (IS_LOCAL) { cfg.projectId = window.BOABE_CONFIG.emulatorProjectId; cfg.apiKey = cfg.apiKey === 'REPLACE_ME' ? 'demo-key' : cfg.apiKey; }
     firebase.initializeApp(cfg);
     const auth = firebase.auth();
