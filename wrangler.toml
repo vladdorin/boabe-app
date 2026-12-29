@@ -14,11 +14,12 @@ run_worker_first = ["/api/*", "/j/*"]
 crons = ["0 7 * * *"]
 
 [vars]
-FIREBASE_PROJECT_ID = "boabe-app"
+FIREBASE_PROJECT_ID = "boabe-2195c"
 VAPID_SUBJECT = "mailto:contact@boabe.ro"
-PUSH_ENABLED = "false"
+PUSH_ENABLED = "true"
 EMAIL_ENABLED = "false"
 EMULATOR = "0"
+APP_URL = "https://boabe.vladvdorin.workers.dev"
 
 # Secrets (wrangler secret put NAME): FIREBASE_SERVICE_ACCOUNT, FIREBASE_WEB_API_KEY,
 # VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, BREVO_API_KEY, MAIL_FROM.

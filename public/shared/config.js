@@ -1,15 +1,14 @@
 // Boabe: public configuration for the browser apps. Nothing here is secret.
-// Fill in the real Firebase web config once the production project exists.
 // On localhost the apps use the emulators (project demo-boabe) and ignore these values.
 window.BOABE_CONFIG = {
   firebase: {
-    apiKey: 'REPLACE_ME',
-    authDomain: 'boabe-app.firebaseapp.com',
-    projectId: 'boabe-app',
-    appId: 'REPLACE_ME'
+    apiKey: 'AIzaSyBKuyXyZ02ck_zExrgKmlRPaX6HjuBwjjs',
+    authDomain: 'boabe-2195c.firebaseapp.com',
+    projectId: 'boabe-2195c',
+    appId: '1:991515399598:web:fc3ce4417bf261bc7ce43f'
   },
   emulatorProjectId: 'demo-boabe',
   // Public half of the VAPID key pair (the private half is a Worker secret).
-  vapidPublicKey: 'REPLACE_ME',
+  vapidPublicKey: 'BP7GRZmAXFJL8AE1TPH1n3rQkFV8DnyCJlji-RpbBjQ8VvSpp1NkMHrWNfrdC8OAF9Gq2ikwsmQCFD5qV9qHMXc',
   privacyVersion: '2026-01'
 };
