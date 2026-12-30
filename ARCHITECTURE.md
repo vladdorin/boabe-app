@@ -242,7 +242,7 @@ Pe web rămân aceleași adrese (`/`, `/staff/`, `/admin/`). Consola Portafiltru
 
 Aplicațiile native sunt învelișuri Capacitor (`native/boabe/`, `native/casa/`) care împachetează fișierele din `public/` (fără server live). De aceea:
 
-- **`BOABE_CONFIG.apiBase`**: `''` pe web, `'https://boabe.vladvdorin.workers.dev'` (sau domeniul final) în aplicațiile native. Orice apel la API trece prin `Boabe.api(path, opts)`, iar orice poză prin `Boabe.mediaUrl(path)`. Niciun `fetch('/api/...')` direct.
+- **`BOABE_CONFIG.apiBase`**: `''` pe web, `'https://portafiltru.vladvdorin.workers.dev'` (sau domeniul final) în aplicațiile native. Orice apel la API trece prin `Boabe.api(path, opts)`, iar orice poză prin `Boabe.mediaUrl(path)`. Niciun `fetch('/api/...')` direct.
 - **CORS**: Worker-ul răspunde la `/api/*` și `/m/*` pentru originile `capacitor://localhost`, `https://localhost` și `http://localhost` (plus aceeași origine). Preflight `OPTIONS` cu `Authorization, Content-Type`.
 - **`BOABE_CONFIG.native`**: `true` doar în aplicațiile native. `public/shared/native.js` (`window.BoabeNative`) face legătura cu pluginurile: login Google/Apple nativ, token FCM pentru push, scanare cu camera. Pe web toate funcțiile lui întorc `null`/`false`, iar aplicațiile folosesc ce au acum.
 

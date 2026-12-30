@@ -2,7 +2,7 @@
 # Builds the web part of a native app and syncs it into the iOS and Android projects.
 #   bash scripts/build-native.sh boabe   # customer app  (public/ without staff/ and admin/)
 #   bash scripts/build-native.sh casa    # Portafiltru Casă    (public/staff/ + public/shared/)
-# Env: APP_URL (API and public links, default https://boabe.vladvdorin.workers.dev), SKIP_SYNC=1 (only www/).
+# Env: APP_URL (API and public links, default https://portafiltru.vladvdorin.workers.dev), SKIP_SYNC=1 (only www/).
 # See NATIVE.md.
 set -euo pipefail
 
@@ -13,7 +13,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PUB="$ROOT/public"
 DIR="$ROOT/native/$APP"
 WWW="$DIR/www"
-APP_URL="${APP_URL:-https://boabe.vladvdorin.workers.dev}"
+APP_URL="${APP_URL:-https://portafiltru.vladvdorin.workers.dev}"
 APP_URL="${APP_URL%/}"
 export PATH="$HOME/.local/node/bin:$PATH"
 

@@ -1,0 +1,9 @@
+# Old address of the app (worker "boabe"): permanent redirect to portafiltru.vladvdorin.workers.dev.
+# Deploy: npx wrangler deploy --config redirect/wrangler.toml
+name = "boabe"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# No daily job here: the cron runs only on the "portafiltru" Worker (the free plan allows 5 per account).
+[triggers]
+crons = []

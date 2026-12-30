@@ -9,7 +9,7 @@ Ghid pas cu pas pentru construirea și rularea celor două aplicații de iPhone 
 | **Portafiltru** | `ro.portafiltru.app` | aplicația clientului: `public/` fără `staff/` și `admin/` | `/` |
 | **Portafiltru Casă** | `ro.portafiltru.casa` | casa și consola cafenelei: `public/staff/` + `public/shared/` | `/staff/` |
 
-Amândouă sunt „învelișuri” **Capacitor 9**. Paginile web din `public/` sunt copiate în aplicație și rulează local, într-un browser intern (WebView). Datele vin din Firebase, iar API-ul și pozele vin de la Worker (`APP_URL`, implicit `https://boabe.vladvdorin.workers.dev`). Consola Portafiltru (`/admin/`) rămâne doar pe web.
+Amândouă sunt „învelișuri” **Capacitor 9**. Paginile web din `public/` sunt copiate în aplicație și rulează local, într-un browser intern (WebView). Datele vin din Firebase, iar API-ul și pozele vin de la Worker (`APP_URL`, implicit `https://portafiltru.vladvdorin.workers.dev`). Consola Portafiltru (`/admin/`) rămâne doar pe web.
 
 Ce adaugă partea nativă, prin `public/shared/native.js` (`window.BoabeNative`):
 
@@ -171,8 +171,8 @@ Când un client scanează QR-ul de pe tejghea (`https://<domeniu>/j/<slug>`) și
 Le pui în `wrangler.toml` la `[vars]` sau în dashboard-ul Cloudflare, apoi verifici:
 
 ```bash
-curl https://boabe.vladvdorin.workers.dev/.well-known/apple-app-site-association
-curl https://boabe.vladvdorin.workers.dev/.well-known/assetlinks.json
+curl https://portafiltru.vladvdorin.workers.dev/.well-known/apple-app-site-association
+curl https://portafiltru.vladvdorin.workers.dev/.well-known/assetlinks.json
 ```
 
 Dacă domeniul se schimbă, rulează build-ul cu noul `APP_URL`. Domeniul din aplicație se actualizează singur, iar în Apple Developer nu trebuie schimbat nimic.

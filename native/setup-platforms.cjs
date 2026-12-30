@@ -8,7 +8,7 @@ const { execFileSync } = require('child_process');
 const APP = process.argv[2];
 if (!['boabe', 'casa'].includes(APP)) { console.error('Folosire: node native/setup-platforms.cjs <boabe|casa>'); process.exit(1); }
 const DIR = path.join(__dirname, APP);
-const LINK_HOST = process.env.LINK_HOST || new URL(process.env.APP_URL || 'https://boabe.vladvdorin.workers.dev').host;
+const LINK_HOST = process.env.LINK_HOST || new URL(process.env.APP_URL || 'https://portafiltru.vladvdorin.workers.dev').host;
 const CUSTOMER = APP === 'boabe';
 
 const read = f => fs.readFileSync(f, 'utf8');

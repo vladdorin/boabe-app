@@ -1,7 +1,7 @@
 # Portafiltru: one Cloudflare Worker serves the static apps (public/), the API (/api/*), the join links (/j/*),
 # café images from R2 (/m/*), app links (/.well-known/*) and the daily cron (win-back offers and scheduled
 # campaigns). Contract: ARCHITECTURE.md.
-name = "boabe"
+name = "portafiltru"
 main = "worker/src/index.js"
 compatibility_date = "2026-12-01"
 
@@ -26,7 +26,7 @@ VAPID_SUBJECT = "mailto:contact@portafiltru.ro"
 PUSH_ENABLED = "true"
 EMAIL_ENABLED = "false"
 EMULATOR = "0"
-APP_URL = "https://boabe.vladvdorin.workers.dev"
+APP_URL = "https://portafiltru.vladvdorin.workers.dev"
 # Native push through FCM HTTP v1 (users/{uid}.fcmTokens), with the FIREBASE_SERVICE_ACCOUNT credentials.
 FCM_ENABLED = "false"
 # App links: Apple Developer Team ID (10 characters) and the SHA-256 signing certificate fingerprints
