@@ -375,6 +375,10 @@ table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size
   .step h4 { font-size: 10.5pt; }
   .phone { border-radius: 20px; padding: 4px; box-shadow: none; }
   .phone img { border-radius: 16px; }
+  #problema .split { grid-template-columns: 1fr; margin-top: 6mm !important; }
+  #problema .split .phone { display: none; }
+  .diff .card { padding: 3.5mm 4mm; }
+  .diff .card p { font-size: 9.2pt; margin: 0; }
   .browser { box-shadow: 0 0 0 1px var(--line); }
   .offers img, .sheet { box-shadow: none; }
   .offers { gap: 3mm; }
@@ -398,7 +402,7 @@ table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size
   .roles div { font-size: 8.6pt; padding: 2.4mm 3mm; }
   .roles b { font-size: 9.4pt; }
   table.cmp { font-size: 9.2pt; }
-  .cmp th, .cmp td { padding: 2.6mm 3mm; }
+  .cmp th, .cmp td { padding: 2mm 3mm; }
   .cmp thead th { font-size: 8pt; }
   .cmp tbody th { font-size: 9.2pt; }
   .timeline { gap: 3.5mm; }
@@ -534,8 +538,8 @@ table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size
 <!-- 3. PROBLEMA -->
 <section class="sheet" id="problema" data-title="Problema">
   <div class="kicker"><b>2</b> Problema</div>
-  <h2>Între cartonaș și aplicația proprie nu există azi o variantă bună</h2>
-  <p class="lead">În România, programe digitale de fidelitate au de regulă doar lanțurile mari, precum Meron. <mark>Majoritatea cafenelelor independente nu au niciunul.</mark></p>
+  <h2>Cartonașul, aplicația proprie și aplicațiile generice lasă fiecare ceva pe dinafară</h2>
+  <p class="lead">Lanțurile mari au aplicații proprii. Cafenelele independente folosesc de obicei cartonașul, iar aplicațiile de fidelitate existente sunt <mark>făcute pentru orice tip de afacere</mark>.</p>
 
   <div class="grid g3">
     <div class="card prob">
@@ -545,32 +549,32 @@ table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size
         <li>Se pierde sau rămâne acasă.</li>
         <li>Se poate falsifica.</li>
         <li><mark>Nu vă spune nimic</mark>: cine sunt clienții, cât de des vin, când nu mai vin.</li>
-        <li><mark>Tiparul nu se oprește</mark>: cartonașe pentru fiecare client nou, plus înlocuirea celor pline sau pierdute. Cu cât aveți mai mulți clienți, cu atât tipăriți mai mult.</li>
+        <li><mark>Tiparul nu se oprește</mark>: cartonașe pentru clienții noi și înlocuiri. Mai mulți clienți înseamnă mai mult tipar.</li>
       </ul>
     </div>
     <div class="card prob">
       <span class="tag">Aplicația proprie</span>
-      <h3>Completă, dar scumpă</h3>
+      <h3>Completă, dar scumpă și goală</h3>
       <ul>
         <li>Costă mult de făcut și de întreținut.</li>
         <li>Trebuie actualizată și publicată în magazinele de aplicații.</li>
-        <li>Vă ia timp pe care îl puteți petrece în cafenea.</li>
+        <li><mark>Nimeni nu instalează câte o aplicație</mark> pentru fiecare cafenea, așa că rămâne fără utilizatori.</li>
       </ul>
     </div>
     <div class="card prob">
-      <span class="tag">Clientul</span>
-      <h3>Nu instalează zece aplicații</h3>
+      <span class="tag">Aplicațiile generice</span>
+      <h3>Făcute pentru orice afacere</h3>
       <ul>
-        <li><mark>Nimeni nu instalează câte o aplicație</mark> pentru fiecare cafenea.</li>
-        <li>Aplicațiile mici rămân fără utilizatori.</li>
-        <li>Fără utilizatori, nu aduc nimic cafenelei.</li>
+        <li>Aceeași aplicație pentru cafenea, frizerie, sală de sport sau spălătorie.</li>
+        <li><mark>Se concentrează pe card și ștampile</mark>: recenziile și rezervările le țineți în altă parte.</li>
+        <li>Multe țin cardul doar în Wallet, fără o rețea în care să vă descopere clienți noi.</li>
       </ul>
     </div>
   </div>
 
   <div class="band orange" style="margin-top:28px">
     <h3>Ce face Portafiltru diferit</h3>
-    <p>Păstrează simplitatea cartonașului, renunță la tipar și adaugă ce îi lipsește. În locul tiparului fără sfârșit aveți <mark style="color:var(--esp)">un abonament lunar fix</mark>, care nu crește odată cu numărul de clienți. Cardul e digital și vă arată cine revine. <mark style="color:var(--esp)">Cafeneaua nu construiește nimic</mark>, iar clientul instalează o singură aplicație, pe care o folosește în mai multe cafenele.</p>
+    <p>Păstrează simplitatea cartonașului, renunță la tipar și adaugă ce îi lipsește. În locul tiparului fără sfârșit aveți <mark style="color:var(--esp)">un abonament lunar fix</mark>, care nu crește odată cu numărul de clienți. Cardul e digital și vă arată cine revine. <mark style="color:var(--esp)">Cafeneaua nu construiește nimic</mark>, iar clientul instalează o singură aplicație, <mark style="color:var(--esp)">făcută doar pentru cafenele</mark>, pe care o folosește în mai multe cafenele.</p>
   </div>
 
   <div class="split" style="margin-top:28px; align-items:center">
@@ -583,7 +587,7 @@ table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size
   </div>
 
   <div class="agent-note agent-only">
-    <p>Dacă au cartonașe, cere să vezi unul și întreabă: <q>Știți câți dintre cei cu cartonaș au mai venit luna asta?</q> Apoi: <q>Cât ați dat pe tipar anul trecut, cu tot cu retipăriri?</q> Lasă proprietarul să facă singur socoteala. De obicei abia atunci vede că tiparul e un cost lunar ascuns, adesea mai mare decât un abonament. Nu inventa procente sau sume. Nu vorbi urât despre cartonaș: Portafiltru <strong>îl duce mai departe</strong>.</p>
+    <p>Dacă au cartonașe, întreabă: <q>Știți câți clienți cu cartonaș au revenit luna asta?</q> și <q>Cât ați dat pe tipar anul trecut, cu retipăriri?</q> Lasă-l să facă singur socoteala. Nu inventa procente sau sume și nu vorbi urât despre cartonaș: Portafiltru <strong>îl duce mai departe</strong>.</p>
   </div>
 </section>
 
@@ -807,7 +811,7 @@ table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size
   <h2>Pentru client: o aplicație, un cod, toate cafenelele</h2>
   <p class="lead">Portafiltru e <mark>gratuit pentru clienți</mark>. Îl instalează o dată și îl folosește la toate cafenelele din rețea.</p>
   <div class="grid g4">
-    <figure><div class="phone"><img src="assets/img/ph-app-wallet2.jpg" alt="Cardurile clientului și codul QR personal"></div><figcaption class="cap"><b>Cardurile și codul QR.</b> Un singur cod, de forma BOA-123456, la fiecare casă.</figcaption></figure>
+    <figure><div class="phone"><img src="assets/img/ph-app-wallet2.jpg" alt="Cardurile clientului și codul QR personal"></div><figcaption class="cap"><b>Cardurile și codul QR.</b> Un singur cod, de forma PF-123456, la fiecare casă.</figcaption></figure>
     <figure><div class="phone"><img src="assets/img/ph-maria-discover.jpg" alt="Ecranul Descoperă cu alte cafenele"></div><figcaption class="cap"><b>Descoperă.</b> Alte cafenele din Portafiltru, cu nota și recompensa lor.</figcaption></figure>
     <figure><div class="phone"><img src="assets/img/ph-maria-ceasca-top.jpg" alt="Pagina unei cafenele, văzută de client"></div><figcaption class="cap"><b>Pagina cafenelei.</b> Meniu, poveste, program, locație, rețele sociale.</figcaption></figure>
     <figure><div class="phone"><img src="assets/img/ph-in-booking.jpg" alt="Formular de rezervare și o notificare de ofertă"></div><figcaption class="cap"><b>Oferte și rezervări.</b> Notificări cu oferte și cereri de rezervare.</figcaption></figure>
@@ -841,22 +845,27 @@ table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size
   <table class="cmp">
     <thead><tr><th></th><th class="us">Portafiltru</th><th>Cartonaș cu ștampile</th><th>Aplicație proprie</th></tr></thead>
     <tbody>
-      <tr><th>Cost de pornire</th><td class="us"><span class="y"></span>Pilot gratuit</td><td><span class="y"></span>Primul lot de cartonașe și ștampila</td><td><span class="n2"></span>Dezvoltare costisitoare</td></tr>
-      <tr><th>Cost pe durată</th><td class="us"><span class="y"></span>Abonament lunar fix, previzibil, același oricâți clienți aveți</td><td><span class="n2"></span>Tipar mereu: cartonașe pentru fiecare client nou și înlocuiri. Crește odată cu clienții</td><td><span class="n2"></span>Întreținere, servere și actualizări pe costul dvs.</td></tr>
+      <tr><th>Cost de pornire</th><td class="us"><span class="y"></span>Pilot gratuit</td><td><span class="y"></span>Primul lot de cartonașe</td><td><span class="n2"></span>Dezvoltare costisitoare</td></tr>
+      <tr><th>Cost pe durată</th><td class="us"><span class="y"></span>Abonament lunar fix, oricâți clienți aveți</td><td><span class="n2"></span>Tipar continuu, crește odată cu clienții</td><td><span class="n2"></span>Întreținere și actualizări pe costul dvs.</td></tr>
       <tr><th>Timp până la lansare</th><td class="us"><span class="y"></span>Setare în câteva minute</td><td><span class="y"></span>Cât durează tiparul</td><td><span class="n2"></span>Luni de dezvoltare</td></tr>
       <tr><th>Ce instalează clientul</th><td class="us"><span class="y"></span>O singură aplicație pentru toate cafenelele</td><td><span class="y"></span>Nimic</td><td><span class="n2"></span>O aplicație doar pentru cafeneaua dvs.</td></tr>
-      <tr><th>Se pierde sau se falsifică</th><td class="us"><span class="y"></span>Nu: cardul e în telefon, ștampila o dă echipa</td><td><span class="n2"></span>Da</td><td><span class="y"></span>Nu</td></tr>
-      <tr><th>Știți cine sunt clienții</th><td class="us"><span class="y"></span>Da, cu statistici și listă de clienți</td><td><span class="n2"></span>Nu</td><td><span class="y"></span>Da</td></tr>
+      <tr><th>Se pierde sau se falsifică</th><td class="us"><span class="y"></span>Nu, cardul e în telefon</td><td><span class="n2"></span>Da</td><td><span class="y"></span>Nu</td></tr>
+      <tr><th>Știți cine sunt clienții</th><td class="us"><span class="y"></span>Da, cu statistici și listă</td><td><span class="n2"></span>Nu</td><td><span class="y"></span>Da</td></tr>
       <tr><th>Oferte și notificări</th><td class="us"><span class="y"></span>Automate, din prima zi</td><td><span class="n2"></span>Nu</td><td><span class="y"></span>Dacă le construiți</td></tr>
       <tr><th>Pagină, meniu, recenzii, rezervări</th><td class="us"><span class="y"></span>Incluse, cu 10 șabloane</td><td><span class="n2"></span>Nu</td><td><span class="y"></span>Dacă le construiți</td></tr>
       <tr><th>Brandul cafenelei</th><td class="us"><span class="y"></span>Card și pagină în brandul dvs.</td><td><span class="y"></span>Da</td><td><span class="y"></span>Da</td></tr>
       <tr><th>Clienți noi din rețea</th><td class="us"><span class="y"></span>Vă găsesc în „Descoperă”</td><td><span class="n2"></span>Nu</td><td><span class="n2"></span>Nu</td></tr>
-      <tr><th>Actualizări</th><td class="us"><span class="y"></span>Le facem noi, incluse</td><td>Nu e cazul</td><td><span class="n2"></span>Pe costul dvs.</td></tr>
     </tbody>
   </table>
   </div>
+  <h3 style="margin-top:24px">Și față de alte aplicații de fidelitate?</h3>
+  <div class="grid g3 diff">
+    <div class="card"><h4>Făcut doar pentru cafenele</h4><p class="small">Rețeaua și „Descoperă” sunt doar pentru cafenele. Cine vă găsește acolo caută o cafea.</p></div>
+    <div class="card"><h4>Mai mult decât un card</h4><p class="small">Pagina cafenelei, meniu cu pozele voastre, recenzii doar de la clienți reali, rezervări.</p></div>
+    <div class="card"><h4>Oferte care pornesc singure</h4><p class="small">Bun venit pentru clienții noi și o ofertă automată pentru cei care nu mai vin.</p></div>
+  </div>
   <div class="agent-note agent-only">
-    <p>Nu citi tabelul rând cu rând. Alege două rânduri care contează pentru cafeneaua din fața ta: de obicei <strong>„Știți cine sunt clienții”</strong> și <strong>„Ce instalează clientul”</strong>.</p>
+    <p>Nu citi tot tabelul: alege două rânduri, de obicei <strong>„Știți cine sunt clienții”</strong> și <strong>„Cost pe durată”</strong>. Cardurile de dedesubt sunt pentru cine are deja altă aplicație: spune ce face Portafiltru, nu ce nu fac alții.</p>
   </div>
 </section>
 
@@ -932,7 +941,7 @@ table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size
   <p class="lead">Ținta: proprietarul să vadă <mark>o ștampilă apărând live pe telefon</mark> și cardul lui în minutul trei.</p>
   <div class="script">
     <div class="beat"><time>0:00–0:45<small>Deschidere</small></time><div><h4>Întreabă, nu prezenta</h4><p>Află cum țin azi evidența clienților și cine e la casă în orele de vârf.</p><span class="say">„Cum vă dați seama azi care clienți revin și care nu mai vin?”</span></div></div>
-    <div class="beat"><time>0:45–1:30<small>Problema</small></time><div><h4>Cartonaș sau aplicație scumpă</h4><p>Lanțurile mari au fidelitate digitală, cafenelele independente aproape deloc. Cartonașul se tipărește mereu și nu spune nimic. O aplicație proprie costă și nimeni nu o instalează.</p><span class="say">„Lanțurile mari au card digital de mult. Portafiltru vă dă unul cu brandul vostru, fără să vă faceți o aplicație.”</span></div></div>
+    <div class="beat"><time>0:45–1:30<small>Problema</small></time><div><h4>Cartonaș, aplicație scumpă sau aplicație generică</h4><p>Lanțurile mari au aplicații proprii. Cafenelele independente au de obicei cartonașul, care se tipărește mereu și nu spune nimic. O aplicație proprie costă și nimeni nu o instalează. Aplicațiile de fidelitate existente sunt făcute pentru orice afacere.</p><span class="say">„Lanțurile mari au card digital de mult. Portafiltru vă dă unul cu brandul vostru, fără să vă faceți o aplicație.”</span></div></div>
     <div class="beat"><time>1:30–3:30<small>Demo</small></time><div><h4>Vitrina, pe laptop</h4><p>Ștampilă din consolă, arăți telefonul. Schimbi aspectul cardului. Schimbi șablonul paginii. Lasă-i să aleagă ei o culoare.</p><span class="say">„Asta vede clientul vostru, în secunda în care barista apasă.”</span></div></div>
     <div class="beat"><time>3:30–4:15<small>Ce mai primesc</small></time><div><h4>Pe scurt, fără demo</h4><p>Meniu, recenzii doar de la clienți reali, rezervări și închirierea localului, oferte automate, statistici. Alege ce se potrivește cafenelei.</p><span class="say">„Clientul care n-a mai venit de trei săptămâni primește singur o ofertă.”</span></div></div>
     <div class="beat"><time>4:15–5:00<small>Închidere</small></time><div><h4>Condiții și pasul următor</h4><p>Pilot gratuit, apoi abonament lunar fix pe locație, fără comision, renunță oricând. Propune o dată pentru setare.</p><span class="say">„Când ați avea o jumătate de oră să setăm cardul?”</span></div></div>
@@ -979,6 +988,7 @@ table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size
   <table class="obj">
     <tr><td>Avem deja cartonașe și merg bine.</td><td>Perfect, înseamnă că clienții vă sunt fideli. Portafiltru păstrează simplitatea și adaugă ce nu poate cartonașul: știți cine revine și îi chemați înapoi cu oferte automate. În plus, nu mai plătiți tiparul la nesfârșit.</td></tr>
     <tr><td>Cartonașele sunt mai ieftine.</td><td>Doar la prima comandă. Tiparul se repetă: fiecare client nou primește un cartonaș, iar cele pline sau pierdute se înlocuiesc, deci costul crește odată cu clienții. Întreabă cât au dat pe tipar anul trecut și lasă-i să compare cu un abonament fix. <b>Nu da o sumă</b> pentru abonament.</td></tr>
+    <tr><td>Folosim deja o aplicație de fidelitate.</td><td>Întreabă ce le place și ce le lipsește. Nu o vorbi de rău și nu spune ce nu are. Arată ce e specific Portafiltru: făcut doar pentru cafenele, pagina completă cu meniu, recenzii și rezervări, oferte automate pentru cei care nu mai vin. Dacă sunt mulțumiți, lasă-le PDF-ul și revino când le expiră abonamentul.</td></tr>
     <tr><td>Clienții mei nu vor instala o aplicație.</td><td>E o singură aplicație pentru toate cafenelele, descărcată gratuit din App Store sau Google Play după scanarea QR-ului de pe tejghea. Cardul se deschide și cu semnal slab.</td></tr>
     <tr><td>Nu avem timp la casă.</td><td>O scanare și o atingere. Dacă nu merge camera, căutare după cod sau telefon. Arată în vitrină.</td></tr>
     <tr><td>Cât costă?</td><td>Pilotul e gratuit. După, un preț fix lunar pe locație, fără comision. <b>Nu da o sumă</b>: prețul final nu e stabilit.</td></tr>
