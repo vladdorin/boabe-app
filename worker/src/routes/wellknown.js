@@ -1,10 +1,10 @@
-// App links for the native apps (Boabe ro.boabe.app, Boabe Casă ro.boabe.casa):
+// App links for the native apps (Portafiltru ro.portafiltru.app, Portafiltru Casă ro.portafiltru.casa):
 //   GET /.well-known/apple-app-site-association  from APPLE_TEAM_ID (404 when empty)
-//   GET /.well-known/assetlinks.json              from ANDROID_SHA256 (Boabe) and ANDROID_SHA256_CASA (defaults to ANDROID_SHA256)
+//   GET /.well-known/assetlinks.json              from ANDROID_SHA256 (Portafiltru) and ANDROID_SHA256_CASA (defaults to ANDROID_SHA256)
 // The customer app opens /j/* and /?cafe=*, the staff app /staff/*.
 // Android paths live in each app's intent filters; assetlinks only proves the domain trusts the signing keys.
-export const APP_ID = 'ro.boabe.app';
-export const CASA_ID = 'ro.boabe.casa';
+export const APP_ID = 'ro.portafiltru.app';
+export const CASA_ID = 'ro.portafiltru.casa';
 
 const list = v => String(v || '').split(/[\s,]+/).map(s => s.trim()).filter(Boolean);
 const out = body => new Response(JSON.stringify(body), {

@@ -1,4 +1,4 @@
-// Boabe Casă: "Pagina" tab, the café page editor (cafes/{cafeId}/site/page).
+// Portafiltru Casă: "Pagina" tab, the café page editor (cafes/{cafeId}/site/page).
 // Section forms are generated from BoabePage.SECTION_TYPES so editor and renderer stay in sync.
 // Contract: ARCHITECTURE.md, "Pagina cafenelei".
 (function () {
@@ -594,7 +594,7 @@
     try {
       P().renderPage(box, {
         cafe: cafeForPage(), page: pg.draft, menu: pg.menu, reviews: pg.reviews || [],
-        card: { uid: 'preview', name: 'Maria P.', code: 'BOA-123456', stamps: 3, rewardsRedeemed: 0, history: [] }, user: null, mode: 'preview'
+        card: { uid: 'preview', name: 'Maria P.', code: 'PF-123456', stamps: 3, rewardsRedeemed: 0, history: [] }, user: null, mode: 'preview'
       });
     } catch (e) {
       console.error(e);

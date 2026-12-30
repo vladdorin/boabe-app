@@ -1,10 +1,10 @@
 rules_version = '2';
 
-// Boabe: who may read and change what. Contract: ARCHITECTURE.md ("Model de date").
+// Portafiltru: who may read and change what. Contract: ARCHITECTURE.md ("Model de date").
 //  - One customer account (users/{uid}) and one card per café (cafes/{cafeId}/cards/{uid}).
 //  - Café staff (cafes/{cafeId}/staff/{uid}, roles owner | manager | barista) only see
 //    the cards of their own café. Owners and managers edit the café's brand and program.
-//  - The Boabe team (platformAdmins/{uid}) may read everything; their writes go through the Worker.
+//  - The Portafiltru team (platformAdmins/{uid}) may read everything; their writes go through the Worker.
 //  - The Worker uses the Admin SDK, which skips these rules: cafés, staff, staffIndex,
 //    platformAdmins, pushSubs/pushOn/fcmTokens, cafes/{id}.rating and reviews are written only there.
 //  - v2: public café page and menu (site/*), reviews (Worker only, public read), bookings,
@@ -123,7 +123,7 @@ service cloud.firestore {
       // A customer's card at this café. Document id = the customer's uid.
       match /cards/{uid} {
         allow get: if isSelf(uid) || staffOf(cafeId) || isPlatformAdmin();
-        // Staff search by code or phone; the Boabe team sees everything.
+        // Staff search by code or phone; the Portafiltru team sees everything.
         allow list: if staffOf(cafeId) || isPlatformAdmin();
         allow create: if isSelf(uid) && validNewCard(cafeId, uid);
         allow update: if (isSelf(uid) && validCustomerCardUpdate())
@@ -279,7 +279,7 @@ service cloud.firestore {
       return d.keys().hasAll(keys) && d.keys().hasOnly(keys)   // pushSubs / pushOn: Worker only
         && d.uid == uid
         && request.auth.token.email is string && d.email == request.auth.token.email
-        && d.code is string && d.code.matches('^BOA-[0-9]{6}$')
+        && d.code is string && d.code.matches('^(PF|BOA)-[0-9]{6}$')
         && validName(d.name)
         && validPhone(d.phone)
         && d.consentAge == true

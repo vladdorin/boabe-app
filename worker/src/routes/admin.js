@@ -1,4 +1,4 @@
-// Boabe console API (platform admins only):
+// Portafiltru console API (platform admins only):
 //   GET   /api/admin/cafes              list of cafés with their card counts
 //   POST  /api/admin/cafes              { name, slug, ownerName, ownerEmail, ownerPassword, plan }
 //   PATCH /api/admin/cafes/{cafeId}     { status?, plan? }

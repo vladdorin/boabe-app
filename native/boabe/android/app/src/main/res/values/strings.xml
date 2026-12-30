@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Boabe</string>
-    <string name="title_activity_main">Boabe</string>
-    <string name="package_name">ro.boabe.app</string>
-    <string name="custom_url_scheme">ro.boabe.app</string>
+    <string name="app_name">Portafiltru</string>
+    <string name="title_activity_main">Portafiltru</string>
+    <string name="package_name">ro.portafiltru.app</string>
+    <string name="custom_url_scheme">ro.portafiltru.app</string>
 </resources>

@@ -1,4 +1,4 @@
-# Boabe: one Cloudflare Worker serves the static apps (public/), the API (/api/*), the join links (/j/*),
+# Portafiltru: one Cloudflare Worker serves the static apps (public/), the API (/api/*), the join links (/j/*),
 # café images from R2 (/m/*), app links (/.well-known/*) and the daily cron (win-back offers and scheduled
 # campaigns). Contract: ARCHITECTURE.md.
 name = "boabe"
@@ -22,7 +22,7 @@ crons = ["0 7 * * *"]
 
 [vars]
 FIREBASE_PROJECT_ID = "boabe-2195c"
-VAPID_SUBJECT = "mailto:contact@boabe.ro"
+VAPID_SUBJECT = "mailto:contact@portafiltru.ro"
 PUSH_ENABLED = "true"
 EMAIL_ENABLED = "false"
 EMULATOR = "0"
@@ -31,7 +31,7 @@ APP_URL = "https://boabe.vladvdorin.workers.dev"
 FCM_ENABLED = "false"
 # App links: Apple Developer Team ID (10 characters) and the SHA-256 signing certificate fingerprints
 # (AA:BB:..., comma separated) of the Android apps. Empty = /.well-known/* answers 404.
-# ANDROID_SHA256_CASA is only needed when Boabe Casă is signed with a different key (Play App Signing: usually yes).
+# ANDROID_SHA256_CASA is only needed when Portafiltru Casă is signed with a different key (Play App Signing: usually yes).
 APPLE_TEAM_ID = ""
 ANDROID_SHA256 = ""
 ANDROID_SHA256_CASA = ""

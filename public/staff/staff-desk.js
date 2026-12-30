@@ -1,4 +1,4 @@
-// Boabe Casă: "Rezervări" and "Recenzii" tabs. Uses window.BoabeStaff from staff.js.
+// Portafiltru Casă: "Rezervări" and "Recenzii" tabs. Uses window.BoabeStaff from staff.js.
 // Contract: ARCHITECTURE.md, "Rezervări și închirierea localului" and "Recenzii".
 (function () {
   'use strict';
@@ -241,7 +241,7 @@
     box.innerHTML = '';
     if (!rows.length) {
       box.appendChild(el('div', 'empty-box', !(rv.list || []).length
-        ? 'Nicio recenzie încă. Clienții care au primit cel puțin o ștampilă pot lăsa o recenzie din aplicația Boabe.'
+        ? 'Nicio recenzie încă. Clienții care au primit cel puțin o ștampilă pot lăsa o recenzie din aplicația Portafiltru.'
         : 'Nicio recenzie aici.'));
       return;
     }
@@ -257,7 +257,7 @@
     const edited = B.toDate(r.updatedAt) && date && B.toDate(r.updatedAt) - date > 60000;
     head.innerHTML = starsHtml(r.stars);
     head.append(name, el('span', 'rv-date', (date ? date.toLocaleDateString('ro-RO', { day: 'numeric', month: 'long', year: 'numeric' }) : '') + (edited ? ' · modificată' : '')));
-    if (r.hidden) head.append(el('span', 'st-chip st-declined', 'Ascunsă de Boabe'));
+    if (r.hidden) head.append(el('span', 'st-chip st-declined', 'Ascunsă de Portafiltru'));
     card.appendChild(head);
     if (r.text) card.appendChild(el('p', 'rv-text', r.text));
     else card.appendChild(el('p', 'rv-text muted', 'Fără text, doar stele.'));

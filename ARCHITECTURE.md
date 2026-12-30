@@ -1,12 +1,12 @@
-# Boabe: arhitectură și contract de date
+# Portafiltru: arhitectură și contract de date
 
-Acest fișier e contractul dintre părțile proiectului: aplicația clientului, aplicația de staff cu consola cafenelei, consola Boabe, Worker-ul Cloudflare și regulile Firestore. Orice schimbare de date sau de API se face întâi aici.
+Acest fișier e contractul dintre părțile proiectului: aplicația clientului, aplicația de staff cu consola cafenelei, consola Portafiltru, Worker-ul Cloudflare și regulile Firestore. Orice schimbare de date sau de API se face întâi aici.
 
 Pilotul (`../jaded-card`) e sursa din care preluăm cod. Nu se modifică.
 
 ## Pe scurt
 
-- **Un singur client, multe cafenele.** Clientul are un cont Boabe și un cod QR personal (`BOA-123456`). Același cod merge în toate cafenelele la care are card.
+- **Un singur client, multe cafenele.** Clientul are un cont Portafiltru și un cod QR personal (`PF-123456`). Același cod merge în toate cafenelele la care are card.
 - **Datele fiecărei cafenele stau sub `cafes/{cafeId}`.** Staff-ul unei cafenele vede doar clienții care au card la cafeneaua lui.
 - **Fără build.** Paginile sunt HTML, CSS și JavaScript simplu, cu Firebase compat SDK din `public/shared/vendor/`. Worker-ul e un modul ES.
 - **Găzduire:** un singur Cloudflare Worker care servește fișierele statice din `public/` și rutele `/api/*`, plus un cron zilnic. Configurarea e în `wrangler.toml`.
@@ -19,7 +19,7 @@ Pilotul (`../jaded-card`) e sursa din care preluăm cod. Nu se modifică.
 | `/` | Aplicația clientului (portofel de carduri) | `public/` |
 | `/j/{slug}` | Link de aderare, tipărit ca QR pe tejghea. Worker-ul îl redirecționează la `/?join={cafeId}` | Worker |
 | `/staff/` | Aplicația de staff și consola cafenelei | `public/staff/` |
-| `/admin/` | Consola Boabe, doar pentru noi | `public/admin/` |
+| `/admin/` | Consola Portafiltru, doar pentru noi | `public/admin/` |
 | `/api/*` | API, vezi mai jos | `worker/src/` |
 
 Totul e pe aceeași origine, deci API-ul nu are nevoie de CORS.
@@ -87,7 +87,7 @@ Le citesc personalul aceleiași cafenele și persoana însăși. Scrie doar Work
 
 ```js
 { name: 'Ana Popescu', email: 'ana@cafenea.ro', role: 'owner', createdAt: Timestamp }
-// role: 'owner' (un singur owner, creat de Boabe) | 'manager' | 'barista'
+// role: 'owner' (un singur owner, creat de Portafiltru) | 'manager' | 'barista'
 ```
 
 Ce poate face fiecare rol:
@@ -113,7 +113,7 @@ Persoana își poate citi propriul document, pentru că aplicația de staff afl�
 ```js
 {
   uid, email,                       // email == request.auth.token.email
-  code: 'BOA-123456',               // ^BOA-[0-9]{6}$, generat de client la înregistrare; unicitatea nu e garantată,
+  code: 'PF-123456',               // ^(PF|BOA)-[0-9]{6}$ (BOA- = conturi făcute înainte de Portafiltru), generat de client la înregistrare; unicitatea nu e garantată,
                                     // deci aplicația de staff tratează cazul cu mai multe rezultate
   name: 'Maria',                    // 1..80
   phone: '0722123456',              // ^07[0-9]{8}$
@@ -167,9 +167,9 @@ Vizitele (pentru „Revino după pauză” și statistici) sunt intrările `stam
 
 Le scrie doar Worker-ul, și doar când a trimis efectiv ceva. Așa „Revino după pauză” pleacă o singură dată pe pauză (un `lastVisit` nou înseamnă o pauză nouă), iar o campanie întreruptă continuă fără dubluri. Clienții nu au niciun acces.
 
-### `platformAdmins/{uid}`: echipa Boabe
+### `platformAdmins/{uid}`: echipa Portafiltru
 
-`{ email }`. Le creăm de mână în consola Firebase. Persoana își poate citi documentul. Echipa Boabe poate citi orice în Firestore. Scrierile ei trec prin Worker.
+`{ email }`. Le creăm de mână în consola Firebase. Persoana își poate citi documentul. Echipa Portafiltru poate citi orice în Firestore. Scrierile ei trec prin Worker.
 
 ## API (Worker)
 
@@ -189,7 +189,7 @@ Toate rutele primesc și răspund JSON (`{ ok: true, ... }` sau `{ ok: false, er
 | `PATCH /api/admin/cafes/{cafeId}` `{status?, plan?}` | platform admin | Pune pe pauză sau reactivează cafeneaua, schimbă planul |
 | cron, zilnic la 07:00 UTC | Worker | Pentru fiecare cafenea activă: „Revino după pauză” (push și email o singură dată pe pauză) și campaniile cu `(notifyOn sau start) <= azi <= end` și fără `notifiedAt`, după calendarul din București. Dacă bugetul de cereri se termină, continuă a doua zi fără să trimită de două ori |
 
-Emailurile pleacă prin Brevo, cu numele cafenelei ca expeditor (`"Cafeneaua Ta via Boabe" <MAIL_FROM>`).
+Emailurile pleacă prin Brevo, cu numele cafenelei ca expeditor (`"Cafeneaua Ta via Portafiltru" <MAIL_FROM>`).
 
 Răspunsurile de eroare au forma `{ ok: false, error }`; datele invalide dau 400 `{ ok: false, error: 'invalid', field }`. Coduri comune: `unauthenticated` (401), `forbidden` (403), `not-found` (404), `email-exists`, `slug-taken`, `cafe-paused`, `already-sent` (409).
 
@@ -207,7 +207,7 @@ Răspunsurile de eroare au forma `{ ok: false, error }`; datele invalide dau 400
 | `EMULATOR` | `'1'` în dezvoltare: Worker-ul vorbește cu emulatorii și acceptă tokenurile lor |
 | `FIRESTORE_EMULATOR_HOST`, `AUTH_EMULATOR_HOST` | De exemplu `127.0.0.1:8080` și `127.0.0.1:9099` |
 | `PUSH_ENABLED`, `EMAIL_ENABLED` | `'true'` ca să trimită efectiv |
-| `APP_URL` | Adresa aplicației, pentru linkurile din emailuri (implicit `https://boabe.ro`) |
+| `APP_URL` | Adresa aplicației, pentru linkurile din emailuri (implicit `https://portafiltru.ro`) |
 | `SUBREQUEST_BUDGET` | Câte cereri face cron-ul într-o rulare: 45 pe planul gratuit (implicit), circa 900 pe planul plătit |
 
 ## Module comune din browser
@@ -235,10 +235,10 @@ Secțiunile de mai jos completează contractul de mai sus. Unde se contrazic, ar
 
 | Aplicație | Pentru cine | Conținut | Magazine |
 | --- | --- | --- | --- |
-| **Boabe** (`ro.boabe.app`) | clienți | `public/` (portofel, paginile cafenelelor, recenzii, rezervări) | App Store și Google Play, publică, gratuită |
-| **Boabe Casă** (`ro.boabe.casa`) | personalul cafenelelor | `public/staff/` (casa + consola cafenelei) | App Store *unlisted*, Google Play pe track de test închis, gratuită. Fără înregistrare: conturile le creează owner-ul sau Boabe (invitație, ca acum) |
+| **Portafiltru** (`ro.portafiltru.app`) | clienți | `public/` (portofel, paginile cafenelelor, recenzii, rezervări) | App Store și Google Play, publică, gratuită |
+| **Portafiltru Casă** (`ro.portafiltru.casa`) | personalul cafenelelor | `public/staff/` (casa + consola cafenelei) | App Store *unlisted*, Google Play pe track de test închis, gratuită. Fără înregistrare: conturile le creează owner-ul sau Portafiltru (invitație, ca acum) |
 
-Pe web rămân aceleași adrese (`/`, `/staff/`, `/admin/`). Consola Boabe (`/admin/`) rămâne doar pe web.
+Pe web rămân aceleași adrese (`/`, `/staff/`, `/admin/`). Consola Portafiltru (`/admin/`) rămâne doar pe web.
 
 Aplicațiile native sunt învelișuri Capacitor (`native/boabe/`, `native/casa/`) care împachetează fișierele din `public/` (fără server live). De aceea:
 
@@ -389,7 +389,7 @@ O recenzie pe client și cafenea (ID-ul e uid-ul clientului). O citește oricine
   text: '',                  // 0..1000
   createdAt: Timestamp, updatedAt: Timestamp,
   reply: null,               // sau { text ≤600, at: Timestamp, by: uid }: răspunsul cafenelei
-  hidden: false,             // îl setează doar Boabe (moderare); recenziile ascunse nu se afișează și nu intră în medie
+  hidden: false,             // îl setează doar Portafiltru (moderare); recenziile ascunse nu se afișează și nu intră în medie
   reportCount: 0             // câte persoane au raportat recenzia (vezi /api/reviews/report)
 }
 ```
@@ -446,7 +446,7 @@ Coduri noi de eroare: `media-limit`, `too-large`, `bad-type` (400/409/413), `no-
 - `Boabe.api(path, opts)`, `Boabe.mediaUrl(path)`, `Boabe.safeUrl(url)`, `Boabe.uploadImage(file, kind)` (redimensionează și încarcă, întoarce calea R2).
 - `public/shared/native.js` (`window.BoabeNative`): `isNative()`, `signInGoogle()`, `signInApple()` (întorc un credential Firebase sau `null`), `pushToken()` (token FCM sau `null`), `scan()` (codul citit sau `null`).
 
-## Consola cafenelei în Boabe Casă (`/staff/`)
+## Consola cafenelei în Portafiltru Casă (`/staff/`)
 
 Taburi noi pentru owner/manager: **Pagina** (șablon, temă, copertă, secțiuni: adaugă, mută, ascunde, șterge, editează; previzualizare live pe un telefon), **Card** (designerul de card v2 cu previzualizare; 10 palete rapide), **Meniu**, **Recenzii** (răspunsuri), **Rezervări** (confirmă sau refuză; barista doar vede). Casa rămâne prima pentru toate rolurile.
 

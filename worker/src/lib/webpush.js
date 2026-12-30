@@ -35,7 +35,7 @@ async function vapidSigningKey(env) {
 export async function vapidAuthorization(env, endpoint, { now = Math.floor(Date.now() / 1000) } = {}) {
   const aud = new URL(endpoint).origin;
   const key = await vapidSigningKey(env);
-  const jwt = await signJwt({ typ: 'JWT', alg: 'ES256' }, { aud, exp: now + 12 * 3600, sub: env.VAPID_SUBJECT || 'mailto:contact@boabe.ro' }, key);
+  const jwt = await signJwt({ typ: 'JWT', alg: 'ES256' }, { aud, exp: now + 12 * 3600, sub: env.VAPID_SUBJECT || 'mailto:contact@portafiltru.ro' }, key);
   return 'vapid t=' + jwt + ', k=' + env.VAPID_PUBLIC_KEY;
 }
 

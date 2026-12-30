@@ -1,4 +1,4 @@
-// Boabe staff app and café console (/staff/). Classic script, no build.
+// Portafiltru staff app and café console (/staff/). Classic script, no build.
 // Contract: ARCHITECTURE.md. Firestore rules enforce every permission; this file only hides what a role cannot do.
 (function () {
   'use strict';
@@ -456,10 +456,10 @@
   // ----- lookup -----
   async function lookup(raw, fromScan) {
     raw = String(raw || '').trim();
-    if (!raw) return fail('Scrie codul clientului (BOA-123456) sau telefonul.');
-    const code = (raw.toUpperCase().match(/BOA-\d{6}/) || [])[0];
+    if (!raw) return fail('Scrie codul clientului (PF-123456) sau telefonul.');
+    const code = (raw.toUpperCase().match(/\b(?:PF|BOA)-\d{6}\b/) || [])[0];
     const phone = code ? null : normalizePhone(raw);
-    if (!code && !phone) return fail(fromScan ? 'Codul scanat nu e un card Boabe.' : 'Scrie codul (BOA-123456) sau un telefon de forma 07xxxxxxxx.');
+    if (!code && !phone) return fail(fromScan ? 'Codul scanat nu e un card Portafiltru.' : 'Scrie codul (PF-123456) sau un telefon de forma 07xxxxxxxx.');
     try {
       // Codes are generated in the browser and not guaranteed unique: several matches -> staff pick.
       const q = code
@@ -1569,7 +1569,7 @@
       await api('POST', '/api/staff', { name, email, password, role });
       const r = $('team-result');
       r.innerHTML = '<p><b>Contul lui ' + esc(name) + ' a fost creat.</b> Trimite-i datele de intrare:</p>' +
-        '<p>Adresa: <code>' + esc(webOrigin() + '/staff/') + '</code> sau aplicația Boabe Casă</p><p>Email: <code>' + esc(email) + '</code></p><p>Parola: <code>' + esc(password) + '</code></p>' +
+        '<p>Adresa: <code>' + esc(webOrigin() + '/staff/') + '</code> sau aplicația Portafiltru Casă</p><p>Email: <code>' + esc(email) + '</code></p><p>Parola: <code>' + esc(password) + '</code></p>' +
         '<p>Poate schimba parola cu „Am uitat parola” de pe ecranul de intrare.</p>';
       r.hidden = false;
       $('t-name').value = ''; $('t-email').value = ''; $('t-password').value = '';

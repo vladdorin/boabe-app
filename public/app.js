@@ -1,4 +1,4 @@
-// Boabe customer app: one account, a wallet of café loyalty cards, one QR code for all of them.
+// Portafiltru customer app: one account, a wallet of café loyalty cards, one QR code for all of them.
 // Classic script, no build. Contract: /ARCHITECTURE.md. Shared helpers: /shared/boabe.js (window.Boabe).
 // Ported from the single-café pilot (jaded-card/client): auth, live card, offers, notifications, push, install, GDPR tools.
 (function () {
@@ -10,8 +10,8 @@
   // Keep a local copy of the cards so they (and the QR) show even without signal.
   db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
 
-  // Data controller details for the account (Boabe). BOABE_CONFIG.legal overrides these placeholders.
-  const BOABE = Object.assign({ company: 'Boabe', cui: '', address: '', email: 'contact@boabe.ro' }, CFG.legal || {});
+  // Data controller details for the account (Portafiltru). BOABE_CONFIG.legal overrides these placeholders.
+  const BOABE = Object.assign({ company: 'Portafiltru', cui: '', address: '', email: 'contact@portafiltru.ro' }, CFG.legal || {});
   const JOIN_KEY = 'boabe_join';
   const PUSH_LATER_KEY = 'boabe_push_later';
   const INSTALL_KEY = 'boabe_install_dismissed';
@@ -121,7 +121,9 @@
   }
 
   // ---------- icons ----------
-  const BEAN = '<svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16" rx="10" ry="14" transform="rotate(-28 16 16)" fill="#ff5a36"/><path d="M10 6c6 6 6 14 12 20" stroke="#2a1a13" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>';
+  // Portafiltru mark (P with a portafilter): plum on light screens, cream in dark mode; MARK_CREAM for plum backgrounds.
+  const MARK = '<picture class="mark"><source srcset="/shared/brand/mark-cream.svg" media="(prefers-color-scheme: dark)"><img src="/shared/brand/mark.svg" alt=""></picture>';
+  const MARK_CREAM = '<img class="mark" src="/shared/brand/mark-cream.svg" alt="">';
   const CUP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 9h13v4a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6z"/><path d="M17 10.5h1.5a2.5 2.5 0 0 1 0 5H16.5"/><path d="M8.5 3.5c0 1.5 1 1.5 1 3M12.5 3.5c0 1.5 1 1.5 1 3"/></svg>';
   const GIFT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11h15v9h-15zM3.5 7.5h17V11h-17zM12 7.5V20"/><path d="M12 7.5C10 4 6.5 4 6.5 6s3.5 1.5 5.5 1.5zm0 0C14 4 17.5 4 17.5 6S14 7.5 12 7.5z"/></svg>';
   const BELL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.6 2H4.4z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg>';
@@ -131,7 +133,7 @@
   const STORE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 9.5 5.5 4h13L20 9.5M4 9.5h16M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0M5.5 12v8h13v-8M10 20v-4.5h4V20"/></svg>';
   const APPLE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.2 1-4 2.5-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.1-1.2 2.9-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.4-1-2.4-4zM14 5.4c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z"/></svg>';
   const EMPTY_ART =
- '<svg viewBox="0 0 72 72" aria-hidden="true"><rect x="6" y="14" width="60" height="40" rx="10" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="6 6" opacity=".45"/><g transform="translate(22 20) scale(.9)">' + BEAN.replace(/^<svg[^>]*>|<\/svg>$/g, '') + '</g></svg>';
+ '<svg viewBox="0 0 72 72" aria-hidden="true"><rect x="6" y="14" width="60" height="40" rx="10" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="6 6" opacity=".45"/><g transform="translate(22 19) scale(1.2)" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--acc-text)"><path d="M4 9h13v4a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6z"/><path d="M17 10.5h1.5a2.5 2.5 0 0 1 0 5H16.5"/><path d="M8.5 3.5c0 1.5 1 1.5 1 3M12.5 3.5c0 1.5 1 1.5 1 3"/></g></svg>';
 
   // ---------- QR ----------
   const qrCache = new Map();
@@ -169,7 +171,7 @@
     const c = $('confetti'), x = c.getContext('2d');
     const dpr = window.devicePixelRatio || 1;
     c.width = innerWidth * dpr; c.height = innerHeight * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const cols = (colors && colors.length ? colors : []).concat(['#ff5a36', '#ffb347', '#2a1a13', '#ffffff']);
+    const cols = (colors && colors.length ? colors : []).concat(['#f4b6a6', '#e9c46a', '#7a2f45', '#fbe9e2']);
     const parts = Array.from({ length: 140 }, () => ({
       x: innerWidth / 2 + (Math.random() - 0.5) * 80, y: innerHeight * 0.35,
       vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 14 - 4, r: Math.random() * 6 + 4,
@@ -670,7 +672,7 @@
     window.scrollTo(0, changed ? 0 : y);
     refreshNotifications();
   }
-  function splashHtml(text) { return '<div class="splash" role="status">' + BEAN + esc(text) + '</div>'; }
+  function splashHtml(text) { return '<div class="splash" role="status">' + MARK + esc(text) + '</div>'; }
   function topHtml(title, sub, opts) {
     opts = opts || {};
     const initialsTxt = S.me ? initials(S.me.name) : '';
@@ -695,7 +697,7 @@
     const jb = joinBarHtml();
     main.innerHTML =
       (jb ? '<div class="top"><h1>' + (reg ? 'Cont nou' : 'Intră în cont') + '</h1></div>' + jb
-        : '<header class="hero"><div class="brand">' + BEAN + 'Boabe</div><h1>Cardurile tale de fidelitate, într-un singur loc.</h1><p>Strângi ștampile la cafenelele preferate cu un singur cod QR.</p></header>') +
+        : '<header class="hero"><div class="brand">' + MARK_CREAM + 'Portafiltru</div><h1>Cardurile tale de fidelitate, într-un singur loc.</h1><p>Strângi ștampile la cafenelele preferate cu un singur cod QR.</p></header>') +
       '<div class="stack">' +
       '<div class="msg err" id="auth-msg"' + (S.authErr ? '' : ' hidden') + '>' + esc(S.authErr || '') + '</div>' +
       (S.forceAuth && route().name === 'cafe' ? '<button type="button" class="link" data-act="auth-back" style="justify-self:start">← Înapoi la cafenea</button>' : '') +
@@ -716,7 +718,7 @@
           '<label class="field">Parolă<span class="pw"><input name="password" type="password" autocomplete="current-password" placeholder="••••••••" required><button type="button" data-act="pw">Arată</button></span></label>' +
           '<button type="submit" class="btn">Intră în cont</button>' +
           '<button type="button" class="link" data-act="reset">Am uitat parola</button></form>') +
-      '<p class="note center">Un singur cont pentru toate cafenelele din Boabe. ' + privacyLink('Confidențialitate') + '</p>' +
+      '<p class="note center">Un singur cont pentru toate cafenelele din Portafiltru. ' + privacyLink('Confidențialitate') + '</p>' +
       '</div>';
     S.authErr = '';
   }
@@ -765,7 +767,7 @@
           (S.joinError ? '<div class="msg err">' + esc(S.joinError) + '</div>' : '') +
           '<label class="chk"><input type="checkbox" name="consent"' + (j.consent ? ' checked' : '') + '><span>Vreau oferte de la ' + esc(cafe.name) + ' pe email și notificări. Pot renunța oricând. (opțional)</span></label>' +
           '<button type="submit" class="btn">' + (S.user ? 'Adaugă cardul' : 'Continuă') + '</button>' +
-          (S.user ? '' : '<p class="note center">Îți faci cont o singură dată și îl folosești la toate cafenelele din Boabe.</p>') +
+          (S.user ? '' : '<p class="note center">Îți faci cont o singură dată și îl folosești la toate cafenelele din Portafiltru.</p>') +
           cancel + '</form>') +
       '</div>';
     Boabe.applyTheme($('cv'), cafe.brand);
@@ -919,7 +921,7 @@
 
   // ---------- discover ----------
   async function viewDiscover(main, token) {
-    const head = topHtml('Descoperă', 'Cafenele din Boabe', { bell: true, avatar: true });
+    const head = topHtml('Descoperă', 'Cafenele din Portafiltru', { bell: true, avatar: true });
     const fresh = S.discover && Date.now() - S.discoverAt < 5 * 60 * 1000;
     main.innerHTML = head + (S.discover ? discoverList() : splashHtml('Se încarcă cafenelele…'));
     if (fresh) return;
@@ -1056,7 +1058,7 @@
         } catch (e) { throw new Error(apiErrorText(e, 'Nu am putut șterge recenzia.')); }
       }
       case 'review-report': {
-        const reason = await ask({ title: 'Raportezi recenzia?', text: 'Spune-ne pe scurt ce nu e în regulă. Echipa Boabe o verifică.', input: { label: 'Motivul (opțional)', type: 'text' }, ok: 'Raportează' });
+        const reason = await ask({ title: 'Raportezi recenzia?', text: 'Spune-ne pe scurt ce nu e în regulă. Echipa Portafiltru o verifică.', input: { label: 'Motivul (opțional)', type: 'text' }, ok: 'Raportează' });
         if (reason === null) return false;
         try { await Boabe.api('/api/reviews/report', { method: 'POST', body: { cafeId: id, uid: data.uid, reason: String(reason || '').trim().slice(0, 300) } }); } catch (e) { console.warn('report', e && e.code); }
         toast('Mulțumim! Verificăm recenzia.');
@@ -1237,7 +1239,7 @@
     if (!user || !S.me) return;
     const n = (S.me.cafes || []).length;
     const ok = await ask({
-      title: 'Ștergi contul Boabe?',
+      title: 'Ștergi contul Portafiltru?',
       text: 'Se șterg definitiv contul, ' + (n ? 'toate cele ' + n + ' ' + plural(n, 'card', 'carduri') + ', ' : '') + 'ștampilele și istoricul. Nu se poate anula.',
       ok: 'Șterge contul', danger: true
     });
@@ -1295,7 +1297,7 @@
       if (!cafe || !card) continue;
       for (const o of Boabe.eligibleOffers(cafe.offers, card)) {
         list.push({ id: 'offer:' + id + ':' + o.id + ':' + (o.until ? o.until.toISOString().slice(0, 10) : 'open'), cafeId: id, kind: 'offer',
-          kicker: cafe.name, title: Boabe.offerTitle(o) + ': ' + Boabe.offerRewardText(o), text: ['Arată codul la casă.', Boabe.offerUntilText(o)].filter(Boolean).join(' ') });
+          kicker: cafe.name, title: Boabe.offerTitle(o) + (/[!?.…]$/.test(Boabe.offerTitle(o)) ? ' ' : ': ') + Boabe.offerRewardText(o), text: ['Arată codul la casă.', Boabe.offerUntilText(o)].filter(Boolean).join(' ') });
       }
       const p = prog(cafe);
       if (liveOf(cafe, card) >= p.stamps) {
@@ -1466,10 +1468,10 @@
   const PUSH_TEXT = {
     on: 'Primești notificări pe acest telefon: ștampile și oferte.',
     off: 'Află pe loc când primești o ștampilă sau o ofertă.',
-    install: 'Pe iPhone, notificările merg după ce adaugi Boabe pe ecranul principal (Partajează, apoi Adaugă pe ecranul principal).',
+    install: 'Pe iPhone, notificările merg după ce adaugi Portafiltru pe ecranul principal (Partajează, apoi Adaugă pe ecranul principal).',
     unsupported: 'Browserul acesta nu suportă notificări.',
     unavailable: 'Notificările nu sunt disponibile încă.',
-    denied: 'Notificările sunt blocate. Le poți porni din setările telefonului, la Boabe.'
+    denied: 'Notificările sunt blocate. Le poți porni din setările telefonului, la Portafiltru.'
   };
   async function renderPushRow() {
     const box = $('ac-push');
@@ -1485,7 +1487,7 @@
     if (isNative()) {
       if (input.checked) {
         const ok = await syncNativePush(true).catch(e => { console.error(e); return false; });
-        toast(ok ? 'Gata! Îți dăm de veste când ai ceva nou pe carduri.' : 'Pornește notificările din setările telefonului, la Boabe.');
+        toast(ok ? 'Gata! Îți dăm de veste când ai ceva nou pe carduri.' : 'Pornește notificările din setările telefonului, la Portafiltru.');
       } else { await pushUnsubscribe(); toast('Notificările sunt oprite pe acest telefon.'); }
       return renderPushRow();
     }
@@ -1499,8 +1501,8 @@
     if (isInstalled() || lsGet(INSTALL_KEY)) return '';
     const ios = isIOS();
     return '<div class="blk install"><button type="button" class="x" data-act="install-x" aria-label="Închide">×</button>' +
-      '<div class="install-head"><img src="/icons/apple-touch-icon.png" alt=""><span><b>Pune Boabe pe ecranul telefonului</b><span class="note">Se deschide dintr-o atingere, ca o aplicație, chiar și cu semnal slab.</span></span></div>' +
-      (ios ? '<ol><li>Apasă butonul <b>Partajează</b> ' + SHARE + ' din bara browserului.</li><li>Alege <b>Adaugă pe ecranul principal</b> (Add to Home Screen). Dacă nu-l vezi, derulează lista.</li><li>Apasă <b>Adaugă</b>. Gata, Boabe are iconiță proprie.</li></ol>'
+      '<div class="install-head"><img src="/icons/apple-touch-icon.png" alt=""><span><b>Pune Portafiltru pe ecranul telefonului</b><span class="note">Se deschide dintr-o atingere, ca o aplicație, chiar și cu semnal slab.</span></span></div>' +
+      (ios ? '<ol><li>Apasă butonul <b>Partajează</b> ' + SHARE + ' din bara browserului.</li><li>Alege <b>Adaugă pe ecranul principal</b> (Add to Home Screen). Dacă nu-l vezi, derulează lista.</li><li>Apasă <b>Adaugă</b>. Gata, Portafiltru are iconiță proprie.</li></ol>'
         : installPrompt ? '<button type="button" class="btn" data-act="install">Instalează aplicația</button>'
         : '<p class="note">Din meniul browserului (⋮), alege <b>Instalează aplicația</b> sau <b>Adaugă pe ecranul principal</b>.</p>') +
       '</div>';
@@ -1512,7 +1514,7 @@
   });
   window.addEventListener('appinstalled', () => {
     installPrompt = null;
-    toast('Gata! Găsești Boabe pe ecranul principal.');
+    toast('Gata! Găsești Portafiltru pe ecranul principal.');
     if (viewKey === 'wallet' || viewKey === 'account') render(true);
   });
 
@@ -1528,13 +1530,13 @@
     const boabeId = ['<b>' + esc(BOABE.company) + '</b>', BOABE.cui ? 'CUI ' + esc(BOABE.cui) : '', BOABE.address ? esc(BOABE.address) : '', '<a href="mailto:' + esc(BOABE.email) + '">' + esc(BOABE.email) + '</a>'].filter(Boolean).join(' · ');
     return '<p class="note">Versiunea ' + esc(CFG.privacyVersion) + '</p>' +
       '<h2 id="privacy-title">Politica de confidențialitate</h2>' +
-      '<p>Boabe este o aplicație de carduri de fidelitate pentru mai multe cafenele. Ai un singur cont și un singur cod QR, iar fiecare cafenea la care îți faci card vede doar cardul de la ea.</p>' +
+      '<p>Portafiltru este o aplicație de carduri de fidelitate pentru mai multe cafenele. Ai un singur cont și un singur cod QR, iar fiecare cafenea la care îți faci card vede doar cardul de la ea.</p>' +
       '<h3>1. Cine se ocupă de datele tale</h3>' +
-      '<p><b>Pentru cont</b> (email, nume, telefon, codul de client și lista cafenelelor tale), operatorul datelor este Boabe:</p><div class="ctl">' + boabeId + '</div>' +
-      '<p><b>Pentru fiecare card de fidelitate</b>, operatorul este cafeneaua respectivă. Boabe prelucrează datele cardului doar în numele ei, ca persoană împuternicită, pe baza unui contract.</p>' +
+      '<p><b>Pentru cont</b> (email, nume, telefon, codul de client și lista cafenelelor tale), operatorul datelor este Portafiltru:</p><div class="ctl">' + boabeId + '</div>' +
+      '<p><b>Pentru fiecare card de fidelitate</b>, operatorul este cafeneaua respectivă. Portafiltru prelucrează datele cardului doar în numele ei, ca persoană împuternicită, pe baza unui contract.</p>' +
       (S.user ? (ctl ? '<p>Cafenelele la care ai card:</p>' + ctl : '<p>Încă nu ai card la nicio cafenea. Când adaugi unul, aici apar datele cafenelei.</p>') : '<p>După ce intri în cont, aici apar datele cafenelelor la care ai card.</p>') +
       '<h3>2. Ce date prelucrăm</h3><ul>' +
-      '<li><b>Contul:</b> email, nume, telefon, codul de client, confirmarea că ai cel puțin 16 ani și versiunea acestei politici. Parola e gestionată de Firebase Authentication (Google); nimeni din Boabe sau din cafenele nu o vede. Dacă intri cu Google, primim de la Google doar emailul și numele.</li>' +
+      '<li><b>Contul:</b> email, nume, telefon, codul de client, confirmarea că ai cel puțin 16 ani și versiunea acestei politici. Parola e gestionată de Firebase Authentication (Google); nimeni din Portafiltru sau din cafenele nu o vede. Dacă intri cu Google, primim de la Google doar emailul și numele.</li>' +
       '<li><b>Cardul de la fiecare cafenea:</b> codul de client, numele și telefonul (copiate din cont), ștampilele, recompensele primite, istoricul vizitelor (data și ora fiecărei ștampile, recompense și oferte folosite) și acordul tău pentru ofertele acelei cafenele, cu data la care l-ai dat sau retras.</li>' +
       '<li><b>Recenzii:</b> dacă lași o recenzie unei cafenele, stelele, textul și numele scurt (prenumele și inițiala) sunt publice pe pagina cafenelei. Cafeneaua îți poate răspunde public.</li>' +
       '<li><b>Rezervări:</b> când trimiți o cerere de rezervare, cafeneaua primește numele, telefonul, emailul și detaliile cererii (data, ora, durata, numărul de persoane, mesajul tău).</li>' +
@@ -1553,14 +1555,14 @@
       '<li>Un card, până îl elimini din aplicație sau până îți ștergi contul.</li>' +
       '<li>O recenzie, până o ștergi sau până îți ștergi contul. O cerere de rezervare, cât timp e utilă cafenelei pentru eveniment, cel mult 12 luni.</li></ul>' +
       '<h3>Cum îți ștergi contul</h3><ol>' +
-      '<li>Deschide aplicația Boabe și intră în cont.</li><li>Mergi la <b>Cont</b> (jos, în dreapta).</li><li>Apasă <b>Șterge contul</b> și confirmă cu parola sau cu contul Google / Apple.</li></ol>' +
+      '<li>Deschide aplicația Portafiltru și intră în cont.</li><li>Mergi la <b>Cont</b> (jos, în dreapta).</li><li>Apasă <b>Șterge contul</b> și confirmă cu parola sau cu contul Google / Apple.</li></ol>' +
       '<p>Se șterg pe loc contul, toate cardurile, ștampilele, istoricul și recenziile tale. Dacă nu mai ai acces la aplicație, scrie-ne la <a href="mailto:' + esc(BOABE.email) + '">' + esc(BOABE.email) + '</a> de pe adresa contului și îl ștergem noi.</p>' +
-      '<h3>Recenzii nepotrivite</h3><p>Orice recenzie are butonul <b>Raportează</b>. Echipa Boabe verifică raportările și ascunde recenziile jignitoare, false sau ilegale.</p>' +
+      '<h3>Recenzii nepotrivite</h3><p>Orice recenzie are butonul <b>Raportează</b>. Echipa Portafiltru verifică raportările și ascunde recenziile jignitoare, false sau ilegale.</p>' +
       '<h3>6. Drepturile tale</h3>' +
       '<p>Ai dreptul de acces, rectificare, ștergere, restricționare, opoziție, portabilitate și dreptul de a-ți retrage acordul. Direct din aplicație poți:</p><ul>' +
       '<li>descărca toate datele (Cont, <b>Descarcă datele mele</b>);</li><li>schimba numele și telefonul (Cont);</li><li>porni sau opri ofertele fiecărei cafenele (din cardul ei);</li><li>elimina un card sau șterge contul.</li></ul>' +
       '<p>Pentru orice altceva, scrie-ne la ' + '<a href="mailto:' + esc(BOABE.email) + '">' + esc(BOABE.email) + '</a> sau cafenelei respective; răspundem în cel mult o lună. Poți depune plângere la Autoritatea Națională de Supraveghere a Prelucrării Datelor cu Caracter Personal (<a href="https://www.dataprotection.ro" target="_blank" rel="noopener">www.dataprotection.ro</a>).</p>' +
-      '<h3>7. Vârsta minimă</h3><p>Boabe este pentru persoane de cel puțin 16 ani.</p>';
+      '<h3>7. Vârsta minimă</h3><p>Portafiltru este pentru persoane de cel puțin 16 ani.</p>';
   }
   function openPrivacy() {
     $('privacy-body').innerHTML = privacyHtml();

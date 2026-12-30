@@ -79,8 +79,8 @@ function buildCard(events, program, by) {
 }
 
 // ---------- platform admin ----------
-const adminUid = await authUser('admin@boabe.test', 'Echipa Boabe');
-await db.doc(`platformAdmins/${adminUid}`).set({ email: 'admin@boabe.test' });
+const adminUid = await authUser('admin@portafiltru.test', 'Echipa Portafiltru');
+await db.doc(`platformAdmins/${adminUid}`).set({ email: 'admin@portafiltru.test' });
 
 // ---------- cafés ----------
 const DEMO = 'cafeDemo01';
@@ -143,7 +143,7 @@ await db.doc(`cafes/${CEASCA}`).set(ceasca);
 // ---------- customers ----------
 const customers = [
   {
-    email: 'maria@test.ro', name: 'Maria Popescu', phone: '0722123456', code: 'BOA-104512', joined: 60, consent: true,
+    email: 'maria@test.ro', name: 'Maria Popescu', phone: '0722123456', code: 'PF-104512', joined: 60, consent: true,
     note: 'Cafeneaua Demo: 4 ștampile, o recompensă și o ofertă folosite; card și la Ceașca Albastră',
     cards: {
       [DEMO]: [['stamp', 58], ['stamp', 55], ['stamp', 51], ['stamp', 47], ['stamp', 44], ['stamp', 40], ['stamp', 37], ['stamp', 33], ['stamp', 30],
@@ -152,17 +152,17 @@ const customers = [
     }
   },
   {
-    email: 'andrei@test.ro', name: 'Andrei Ionescu', phone: '0733456789', code: 'BOA-238871', joined: 55, consent: false,
+    email: 'andrei@test.ro', name: 'Andrei Ionescu', phone: '0733456789', code: 'PF-238871', joined: 55, consent: false,
     note: 'inactiv de 20 de zile: primește oferta „Revino după pauză”',
     cards: { [DEMO]: [['stamp', 52], ['stamp', 45], ['stamp', 38], ['stamp', 31], ['stamp', 25], ['stamp', 20]] }
   },
   {
-    email: 'elena@test.ro', name: 'Elena Dumitru', phone: '0744987654', code: 'BOA-561230', joined: 59, consent: true,
+    email: 'elena@test.ro', name: 'Elena Dumitru', phone: '0744987654', code: 'PF-561230', joined: 59, consent: true,
     note: 'card plin (9/9): recompensa e gata',
     cards: { [DEMO]: [['stamp', 57], ['stamp', 50], ['stamp', 44], ['stamp', 39], ['stamp', 33], ['stamp', 26], ['stamp', 19], ['stamp', 11], ['stamp', 4]] }
   },
   {
-    email: 'radu@test.ro', name: 'Radu Stan', phone: '0755222333', code: 'BOA-907415', joined: 3, consent: true,
+    email: 'radu@test.ro', name: 'Radu Stan', phone: '0755222333', code: 'PF-907415', joined: 3, consent: true,
     note: 'card nou, fără vizite: primește oferta de bun venit',
     cards: { [DEMO]: [] }
   }
@@ -382,8 +382,8 @@ for (const [id, b] of Object.entries(bookings)) await db.doc(`cafes/${DEMO}/book
 // ---------- summary ----------
 const pad = s => s.padEnd(22);
 console.log('\nSeeded the emulators (project demo-boabe). Password for every account: ' + PASSWORD + '\n');
-console.log('Boabe console (/admin/)');
-console.log('  ' + pad('admin@boabe.test') + 'platform admin');
+console.log('Portafiltru console (/admin/)');
+console.log('  ' + pad('admin@portafiltru.test') + 'platform admin');
 console.log('Staff (/staff/)');
 for (const s of staffSpecs) console.log('  ' + pad(s.email) + s.role + ' @ ' + (s.cafeId === DEMO ? 'Cafeneaua Demo' : 'Ceașca Albastră'));
 console.log('Customers (/)');

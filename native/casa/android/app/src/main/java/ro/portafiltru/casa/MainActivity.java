@@ -1,4 +1,4 @@
-package ro.boabe.casa;
+package ro.portafiltru.casa;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

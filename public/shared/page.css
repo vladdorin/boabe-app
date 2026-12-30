@@ -1,4 +1,4 @@
-/* Boabe: café page (.bp) and loyalty card v2 (.bpc). Shared by the customer app and the staff console preview.
+/* Portafiltru: café page (.bp) and loyalty card v2 (.bpc). Shared by the customer app and the staff console preview.
    Every rule is scoped under .bp or .bpc and every class starts with bp- / bpc-, so nothing collides with app or staff CSS.
    Theme values come from BoabePage.themeVars() (--bp-*) and Boabe.cardStyle() (--c1, --c2, --onc2, --font, --r). */
 

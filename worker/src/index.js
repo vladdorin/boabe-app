@@ -1,4 +1,4 @@
-// Boabe Worker: static apps from public/ (env.ASSETS), the API under /api/*, join links /j/{slug},
+// Portafiltru Worker: static apps from public/ (env.ASSETS), the API under /api/*, join links /j/{slug},
 // café images from R2 under /m/*, app links under /.well-known/*, and the daily cron. Contract: ARCHITECTURE.md.
 import { createIO } from './lib/io.js';
 import { json, errorResponse } from './lib/http.js';

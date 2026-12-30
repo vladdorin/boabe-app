@@ -1,4 +1,4 @@
-// Boabe console (/admin/): list, create, pause and re-plan cafés. Only for platformAdmins.
+// Portafiltru console (/admin/): list, create, pause and re-plan cafés. Only for platformAdmins.
 // Every write goes through the Worker (/api/admin/*); this page only reads platformAdmins/{uid} directly.
 (function () {
   'use strict';
@@ -68,7 +68,7 @@
     'weak-password': 'Parola temporară e prea slabă (minimum 8 caractere).',
     'invalid-password': 'Parola temporară e prea slabă (minimum 8 caractere).',
     'invalid-body': 'Date incomplete.',
-    'forbidden': 'Contul tău nu e în echipa Boabe.',
+    'forbidden': 'Contul tău nu e în echipa Portafiltru.',
     'unauthorized': 'Sesiunea a expirat. Ieși și intră din nou.',
     'unauthenticated': 'Sesiunea a expirat. Ieși și intră din nou.',
     'not-found': 'Cafeneaua nu există.',
@@ -96,7 +96,7 @@
     catch (e) { if (e.code !== 'permission-denied') { console.error(e); } }
     if (!allowed) {
       await auth.signOut();
-      loginError('Acces doar pentru echipa Boabe.');
+      loginError('Acces doar pentru echipa Portafiltru.');
       return;
     }
     $('top-email').textContent = user.email || '';
@@ -215,7 +215,7 @@
     const lines = [
       'Bună' + (c.ownerName ? ', ' + c.ownerName.split(' ')[0] : '') + '!',
       '',
-      '„' + c.name + '” e gata în Boabe.',
+      '„' + c.name + '” e gata în Portafiltru.',
       '',
       'Aplicația de staff și consola cafenelei: ' + staffUrl
     ];

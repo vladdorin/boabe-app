@@ -2,7 +2,7 @@
   "name": "boabe",
   "private": true,
   "type": "module",
-  "description": "Boabe: loyalty platform for independent cafés. Static apps in public/, Cloudflare Worker in worker/, Firestore rules.",
+  "description": "Portafiltru: loyalty platform for independent cafés. Static apps in public/, Cloudflare Worker in worker/, Firestore rules.",
   "scripts": {
     "dev": "bash scripts/dev.sh",
     "emulators": "firebase emulators:start --only auth,firestore --project demo-boabe",

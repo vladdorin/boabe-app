@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Boabe · demo: consola cafenelei și aplicația clientului</title>
-<meta name="description" content="Demo Boabe: în stânga Boabe Casă (consola cafenelei), în dreapta aplicația clientului pe telefon. Orice schimbare se vede pe loc.">
+<title>Portafiltru · demo: consola cafenelei și aplicația clientului</title>
+<meta name="description" content="Demo Portafiltru: în stânga Portafiltru Casă (consola cafenelei), în dreapta aplicația clientului pe telefon. Orice schimbare se vede pe loc.">
 <script>
   // The two-frame layout needs a wide screen: phones go straight to the customer app.
   // Framed by accident (e.g. an iframe reload of "/"): show the app instead of nesting the showcase.
@@ -20,9 +20,9 @@
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="/" aria-label="Boabe, demo">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16" rx="10" ry="14" transform="rotate(-28 16 16)" fill="#ff5a36"/><path d="M10 6c6 6 6 14 12 20" stroke="#2a1a13" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
-    <span>Boabe</span>
+  <a class="brand" href="/" aria-label="Portafiltru, demo">
+    <img src="/shared/brand/mark-cream.svg" alt="">
+    <span>Portafiltru</span>
   </a>
   <span class="tag">Demo · date de exemplu</span>
   <nav class="actions" aria-label="Acțiuni demo">
@@ -31,9 +31,9 @@
     <div class="menu-wrap">
       <button type="button" class="hbtn" id="apps-btn" aria-expanded="false" aria-controls="apps-menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>Deschide aplicațiile separat</button>
       <div class="menu" id="apps-menu" hidden>
-        <a href="/?app=1" target="_blank" rel="noopener"><b>Boabe</b><small>Aplicația clientului (ca pe telefon)</small></a>
-        <a href="/staff/" target="_blank" rel="noopener"><b>Boabe Casă</b><small>Casa și consola cafenelei</small></a>
-        <a href="/admin/" target="_blank" rel="noopener"><b>Consola Boabe</b><small>Pentru echipa Boabe</small></a>
+        <a href="/?app=1" target="_blank" rel="noopener"><b>Portafiltru</b><small>Aplicația clientului (ca pe telefon)</small></a>
+        <a href="/staff/" target="_blank" rel="noopener"><b>Portafiltru Casă</b><small>Casa și consola cafenelei</small></a>
+        <a href="/admin/" target="_blank" rel="noopener"><b>Consola Portafiltru</b><small>Pentru echipa Portafiltru</small></a>
         <p>În fiecare aplicație, butonul „Demo · conturi” schimbă contul (client, proprietar, barista, admin).</p>
       </div>
     </div>
@@ -42,16 +42,16 @@
 </header>
 
 <main class="stage">
-  <section class="pane console" id="pane-console" aria-label="Boabe Casă, consola cafenelei">
-    <div class="pane-label"><span class="dot" aria-hidden="true"></span><b>Boabe Casă</b><span>Consola cafenelei · Ioana, proprietar la Cafeneaua Demo</span></div>
+  <section class="pane console" id="pane-console" aria-label="Portafiltru Casă, consola cafenelei">
+    <div class="pane-label"><span class="dot" aria-hidden="true"></span><b>Portafiltru Casă</b><span>Consola cafenelei · Ioana, proprietar la Cafeneaua Demo</span></div>
     <div class="window">
-      <div class="chrome" aria-hidden="true"><i></i><i></i><i></i><span>casa.boabe.ro</span></div>
+      <div class="chrome" aria-hidden="true"><i></i><i></i><i></i><span>casa.portafiltru.ro</span></div>
       <div class="frame-host" id="host-console"></div>
     </div>
   </section>
 
   <section class="pane phone-pane" id="pane-phone" aria-label="Aplicația clientului pe telefon">
-    <div class="pane-label"><span class="dot" aria-hidden="true"></span><b>Boabe</b><span>Telefonul Mariei</span></div>
+    <div class="pane-label"><span class="dot" aria-hidden="true"></span><b>Portafiltru</b><span>Telefonul Mariei</span></div>
     <div class="phone" id="phone">
       <div class="notch" aria-hidden="true"></div>
       <div class="screen" id="host-phone"></div>

@@ -1,9 +1,9 @@
-// Boabe DEMO Worker: serves the demo build (.demo-dist).
+// Portafiltru DEMO Worker: serves the demo build (.demo-dist).
 // - GET / as a top-level page (no query) -> the showcase (/vitrina/): console + phone side by side.
 //   Iframes and app links use a query ('/?embed=1', '/?app=1'), so they get the real customer app.
 // - /j/{slug} join links are resolved in the browser, because the demo's data lives in localStorage
 //   (see demo/firebase-demo.js).
-const joinPage = slug => `<!DOCTYPE html><html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Boabe</title></head><body><script>
+const joinPage = slug => `<!DOCTYPE html><html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Portafiltru</title></head><body><script>
 (function () {
   var slug = ${JSON.stringify(slug)}, seeded = { 'demo': 'cafeDemo01', 'ceasca-albastra': 'cafeCeasca01' }, id = seeded[slug];
   try {

@@ -10,7 +10,7 @@ export function isValidFcmToken(t) {
   return typeof t === 'string' && t.length >= 20 && t.length <= 4096 && /^[A-Za-z0-9_:.-]+$/.test(t);
 }
 
-// The FCM v1 message for a Boabe notification { title, body, url, cafeId, tag }.
+// The FCM v1 message for a Portafiltru notification { title, body, url, cafeId, tag }.
 export function fcmMessage(token, data, { ttl = 12 * 3600 } = {}) {
   const strData = {};
   for (const [k, v] of Object.entries(data || {})) if (v !== undefined && v !== null) strData[k] = String(v);

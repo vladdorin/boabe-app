@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds the web part of a native app and syncs it into the iOS and Android projects.
 #   bash scripts/build-native.sh boabe   # customer app  (public/ without staff/ and admin/)
-#   bash scripts/build-native.sh casa    # Boabe Casă    (public/staff/ + public/shared/)
+#   bash scripts/build-native.sh casa    # Portafiltru Casă    (public/staff/ + public/shared/)
 # Env: APP_URL (API and public links, default https://boabe.vladvdorin.workers.dev), SKIP_SYNC=1 (only www/).
 # See NATIVE.md.
 set -euo pipefail
@@ -36,7 +36,7 @@ else
 <!DOCTYPE html>
 <html lang="ro"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/staff/index.html">
 <script>location.replace('/staff/index.html' + location.search + location.hash);</script>
-<title>Boabe Casă</title></head><body style="background:#2a1a13"></body></html>
+<title>Portafiltru Casă</title></head><body style="background:#3b1f2b"></body></html>
 HTML
   PAGES=("$WWW/staff/index.html")
 fi

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Local development: Firebase emulators + the Worker (static apps and API) on http://localhost:8787
 #   Customer app: http://localhost:8787/        Staff app: http://localhost:8787/staff/
-#   Boabe console: http://localhost:8787/admin/  Emulator UI: http://127.0.0.1:4000
+#   Portafiltru console: http://localhost:8787/admin/  Emulator UI: http://127.0.0.1:4000
 # Test data is kept in ./emulator-data between runs. First time: npm run seed (in another terminal).
 set -euo pipefail
 cd "$(dirname "$0")/.."

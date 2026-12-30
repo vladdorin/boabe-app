@@ -1,30 +1,30 @@
-// One-off migration: Jaded pilot customers -> one Boabe café.
+// One-off migration: Jaded pilot customers -> one Portafiltru café.
 //
 //   node scripts/migrate-jaded.mjs --from pilot-sa.json --to boabe-sa.json --cafe <cafeId>          (dry run)
 //   node scripts/migrate-jaded.mjs --from pilot-sa.json --to boabe-sa.json --cafe <cafeId> --apply  (writes)
 //
 // IMPORTANT: AUTH USERS FIRST.
-// Firebase Auth accounts live in their own project and this script does not copy them. Boabe documents
-// are keyed by the customer's uid, so before --apply, import the pilot's Auth users into the Boabe
+// Firebase Auth accounts live in their own project and this script does not copy them. Portafiltru documents
+// are keyed by the customer's uid, so before --apply, import the pilot's Auth users into the Portafiltru
 // project. auth:export / auth:import keep the uids and the password hashes (customers keep their
 // passwords). The hash parameters are in the PILOT's Firebase console: Authentication > Users >
 // (three dots menu) > Password hash parameters. The exact commands are printed when the script runs.
-// The dry run warns about every customer whose uid is not yet an Auth user in the Boabe project.
+// The dry run warns about every customer whose uid is not yet an Auth user in the Portafiltru project.
 //
 // What it does (pilot format: jaded-card firestore.rules validNewCard(), client/app.js registerUser()):
 //   pilot users/{uid} { uid, code JAD-xxxxxx, name, phone, email, stamps, rewardsRedeemed, history,
 //                       consentMarketing, consentMarketingAt, privacyVersion, createdAt, ... }
-//   -> Boabe users/{uid}                { uid, email, code BOA-xxxxxx (new), name, phone, consentAge,
+//   -> Portafiltru users/{uid}                { uid, email, code PF-xxxxxx (new), name, phone, consentAge,
 //                                         privacyVersion 'jaded:<old>', cafes [cafeId], createdAt,
 //                                         pushSubs [], pushOn false }
-//   -> Boabe cafes/{cafeId}/cards/{uid} { uid, code, name, phone, stamps (capped to program.stamps),
+//   -> Portafiltru cafes/{cafeId}/cards/{uid} { uid, code, name, phone, stamps (capped to program.stamps),
 //                                         rewardsRedeemed, history (stamp/redeem/offer; redeem-auto ->
 //                                         redeem; others dropped; last 200), consentMarketing(+At),
 //                                         createdAt, lastStampAt }
 //   - Legacy pilot cards without uid (document id = code, from before accounts) are skipped and listed.
-//   - A Boabe user doc that already exists keeps its code and gets cafeId added to cafes.
+//   - A Portafiltru user doc that already exists keeps its code and gets cafeId added to cafes.
 //   - A card that already exists at the café is never overwritten (safe to run again).
-//   - Push subscriptions are dropped: Boabe uses a new VAPID key pair, customers re-enable push.
+//   - Push subscriptions are dropped: Portafiltru uses a new VAPID key pair, customers re-enable push.
 import { readFileSync } from 'node:fs';
 import { randomInt } from 'node:crypto';
 import { initializeApp, cert } from 'firebase-admin/app';
@@ -60,7 +60,7 @@ const boabeAuth = getAuth(boabeApp);
 
 // ---------- Auth note ----------
 console.log(`
-Before --apply: copy the Auth users from the pilot to Boabe (keeps uids and passwords).
+Before --apply: copy the Auth users from the pilot to Portafiltru (keeps uids and passwords).
   npx firebase auth:export pilot-auth.json --format=json --project ${fromSa.project_id}
   npx firebase auth:import pilot-auth.json --project ${toSa.project_id} \\
       --hash-algo=SCRYPT --hash-key=<base64_signer_key> --salt-separator=<base64_salt_separator> \\
@@ -109,16 +109,16 @@ function mapHistory(history) {
 
 // ---------- target café ----------
 const cafeSnap = await boabe.doc(`cafes/${CAFE}`).get();
-if (!cafeSnap.exists) { console.error(`Café ${CAFE} does not exist in ${toSa.project_id}. Create it from the Boabe console first.`); process.exit(1); }
+if (!cafeSnap.exists) { console.error(`Café ${CAFE} does not exist in ${toSa.project_id}. Create it from the Portafiltru console first.`); process.exit(1); }
 const cafe = cafeSnap.data();
 const maxStamps = cafe.program && Number.isInteger(cafe.program.stamps) ? cafe.program.stamps : 9;
 console.log(`Target café: ${cafe.name} (${CAFE}), ${maxStamps} stamps per reward, status ${cafe.status}`);
 
-// Codes already used in Boabe, so the new BOA- codes are unique.
+// Codes already used in Portafiltru, so the new PF- codes are unique.
 const usedCodes = new Set((await boabe.collection('users').select('code').get()).docs.map(d => d.get('code')));
 function newCode() {
   for (;;) {
-    const c = 'BOA-' + String(randomInt(100000, 1000000));
+    const c = 'PF-' + String(randomInt(100000, 1000000));
     if (!usedCodes.has(c)) { usedCodes.add(c); return c; }
   }
 }
@@ -162,7 +162,7 @@ for (const snap of pilotUsers) {
   });
 }
 
-// ---------- check the Boabe side ----------
+// ---------- check the Portafiltru side ----------
 const missingAuth = [];
 for (let i = 0; i < plan.length; i += 100) {
   const res = await boabeAuth.getUsers(plan.slice(i, i + 100).map(p => ({ uid: p.uid })));
@@ -206,7 +206,7 @@ if (!APPLY) {
   process.exit(0);
 }
 if (missingAuth.length) {
-  console.error('\nRefusing to --apply while some customers have no Auth account in the Boabe project.');
+  console.error('\nRefusing to --apply while some customers have no Auth account in the Portafiltru project.');
   process.exit(1);
 }
 

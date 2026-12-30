@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Boabe · prezentare pentru cafenele</title>
-<meta name="description" content="Boabe: card de fidelitate digital, cu brandul cafenelei, pentru cafenelele independente.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='16' cy='16' rx='10' ry='14' transform='rotate(-28 16 16)' fill='%23ff5a36'/%3E%3Cpath d='M10 6c6 6 6 14 12 20' stroke='%232a1a13' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>Portafiltru · prezentare pentru cafenele</title>
+<meta name="description" content="Portafiltru: card de fidelitate digital, cu brandul cafenelei, pentru cafenelele independente.">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <script>
   // Mod client (implicit) sau mod agent: ?mod=agent / ?mod=client, apoi ținut minte în localStorage.
   (function () {
@@ -17,24 +17,20 @@
   })();
 </script>
 <style>
-@font-face { font-family: 'Fraunces'; font-weight: 700; font-display: swap; src: url(assets/fonts/Fraunces-700-latin-ext.woff2) format('woff2');
+@font-face { font-family: 'Space Grotesk'; font-weight: 300 700; font-display: swap; src: url(assets/fonts/SpaceGrotesk-300-700-latin-ext.woff2) format('woff2');
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: 'Fraunces'; font-weight: 700; font-display: swap; src: url(assets/fonts/Fraunces-700-latin.woff2) format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: 'Manrope'; font-weight: 500 800; font-display: swap; src: url(assets/fonts/Manrope-500-800-latin-ext.woff2) format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: 'Manrope'; font-weight: 500 800; font-display: swap; src: url(assets/fonts/Manrope-500-800-latin.woff2) format('woff2');
+@font-face { font-family: 'Space Grotesk'; font-weight: 300 700; font-display: swap; src: url(assets/fonts/SpaceGrotesk-300-700-latin.woff2) format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 
 :root {
-  --esp: #1b1714; --esp2: #2a1f1a; --esp3: #3a2c24;
-  --orange: #ff5a36; --orange-d: #e0431f;
-  --cream: #f6efe6; --paper: #fffaf4; --sand: #efe4d6; --line: #e4d6c4;
-  --ink: #241c17; --muted: #6f6258;
-  --hl: #ffe45c;
+  --esp: #3b1f2b; --esp2: #4a2a38; --esp3: #5a3344;
+  --orange: #7a2f45; --orange-d: #5e2234; --pink: #f4b6a6; --gold: #e9c46a;
+  --cream: #fbe9e2; --paper: #fff8f5; --sand: #f6dbd1; --line: #efd3c9;
+  --ink: #2e1621; --muted: #7a5d67;
+  --hl: #e9c46a;
   --side: 268px;
-  --serif: 'Fraunces', Georgia, serif;
-  --sans: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --serif: 'Space Grotesk', system-ui, sans-serif;
+  --sans: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 24px; }
@@ -48,7 +44,7 @@ strong, b { font-weight: 800; }
 /* Marker galben, ca un highlighter: doar pe expresiile cheie */
 mark {
   color: inherit; padding: 0 .14em; margin: 0 -.14em;
-  background: linear-gradient(100deg, rgba(255,228,92,0) 0%, rgba(255,228,92,.95) 3%, var(--hl) 50%, rgba(255,228,92,.85) 96%, rgba(255,228,92,0) 100%);
+  background: linear-gradient(100deg, rgba(233,196,106,0) 0%, rgba(233,196,106,.95) 3%, var(--hl) 50%, rgba(233,196,106,.85) 96%, rgba(233,196,106,0) 100%);
   background-size: 100% 78%; background-position: 0 70%; background-repeat: no-repeat;
   border-radius: .2em .5em .3em .45em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
@@ -56,11 +52,11 @@ mark {
 
 /* ---------- Navigare (doar pe ecran) ---------- */
 .side {
-  position: fixed; inset: 0 auto 0 0; width: var(--side); background: var(--esp); color: #f3e9dd;
+  position: fixed; inset: 0 auto 0 0; width: var(--side); background: var(--esp); color: #fbe9e2;
   display: flex; flex-direction: column; padding: 26px 18px 18px; z-index: 20; overflow-y: auto;
 }
 .brand { display: flex; align-items: center; gap: 10px; font: 700 22px/1 var(--serif); color: #fff; text-decoration: none; }
-.brand svg { width: 30px; height: 30px; }
+.brand .mk { width: auto; height: 30px; display: block; }
 .brand small { font: 700 11px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: #c9b8a6; margin-left: 2px; }
 .mode { margin: 22px 0 8px; background: var(--esp2); border-radius: 14px; padding: 12px 14px; }
 .switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; font-weight: 700; font-size: 14px; }
@@ -78,9 +74,9 @@ mark {
 .toc a span { font-size: 11px; color: #9c8a79; font-weight: 800; min-width: 18px; }
 .toc a:hover { background: var(--esp2); }
 .toc a.on { background: var(--orange); color: #fff; }
-.toc a.on span { color: #ffe2d8; }
+.toc a.on span { color: #fbe9e2; }
 .side-foot { margin-top: auto; padding-top: 18px; display: grid; gap: 8px; }
-.btn-side { display: block; text-align: center; padding: 10px 12px; border-radius: 12px; border: 1px solid #4a3a30; background: transparent; color: #f3e9dd; font: 700 13px var(--sans); text-decoration: none; cursor: pointer; }
+.btn-side { display: block; text-align: center; padding: 10px 12px; border-radius: 12px; border: 1px solid #4a3a30; background: transparent; color: #fbe9e2; font: 700 13px var(--sans); text-decoration: none; cursor: pointer; }
 .btn-side:hover { background: var(--esp2); }
 .btn-side.primary { background: var(--orange); border-color: var(--orange); color: #fff; }
 
@@ -118,14 +114,14 @@ h4 { font: 800 15px/1.3 var(--sans); margin-bottom: 4px; color: var(--esp); lett
 .browser { background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 18px 44px -26px rgba(30,15,5,.55), 0 0 0 1px var(--line); }
 .browser .bar { height: 26px; background: #efe7dd; display: flex; align-items: center; gap: 6px; padding: 0 12px; }
 .browser .bar i { width: 9px; height: 9px; border-radius: 50%; background: #d6c7b6; }
-.browser .bar i:first-child { background: #ff8a70; }
+.browser .bar i:first-child { background: #f4b6a6; }
 .browser img { width: 100%; }
 
 /* ---------- Copertă ---------- */
-.cover { background: radial-gradient(120% 80% at 85% 0%, #3b2a20 0%, var(--esp) 55%) ; color: #f6ece1; padding: 0; min-height: 760px; display: flex; flex-direction: column; }
+.cover { background: radial-gradient(120% 80% at 85% 0%, #5a3344 0%, var(--esp) 55%) ; color: #fbe9e2; padding: 0; min-height: 760px; display: flex; flex-direction: column; }
 .cover-in { padding: 56px 64px 0; flex: 1; display: grid; grid-template-columns: 1.05fr .95fr; gap: 28px; align-items: center; }
 .cover .brand { font-size: 52px; margin-bottom: 30px; gap: 14px; letter-spacing: -0.02em; }
-.cover .brand svg { width: 56px; height: 56px; }
+.cover .brand .mk { width: auto; height: 56px; display: block; }
 .cover .doc-type { font: 800 13px/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--orange); margin-bottom: 16px; }
 .cover .promise { font: 700 40px/1.14 var(--serif); color: #fff; margin-bottom: 22px; max-width: 13em; letter-spacing: -0.015em; }
 .cover .promise mark { color: var(--esp); }
@@ -146,7 +142,7 @@ h4 { font: 800 15px/1.3 var(--sans); margin-bottom: 4px; color: var(--esp); lett
 .cover .agent-badge { display: inline-block; margin-left: 10px; vertical-align: middle; background: var(--orange); color: #fff; font: 800 11px/1 var(--sans); letter-spacing: .1em; padding: 6px 9px; border-radius: 99px; }
 
 /* ---------- Note pentru agent ---------- */
-.agent-note { background: var(--esp); color: #f3e9dd; border-radius: 16px; padding: 16px 20px 14px 20px; margin: 22px 0 0; position: relative; border-left: 6px solid var(--orange); font-size: 14.5px; line-height: 1.5; break-inside: avoid; }
+.agent-note { background: var(--esp); color: #fbe9e2; border-radius: 16px; padding: 16px 20px 14px 20px; margin: 22px 0 0; position: relative; border-left: 6px solid var(--orange); font-size: 14.5px; line-height: 1.5; break-inside: avoid; }
 .agent-note::before { content: 'Pentru agent'; display: block; font: 800 11px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--orange); margin-bottom: 8px; }
 .agent-note p:last-child, .agent-note ul:last-child { margin-bottom: 0; }
 .agent-note ul { margin: 0; padding-left: 18px; }
@@ -169,7 +165,7 @@ h4 { font: 800 15px/1.3 var(--sans); margin-bottom: 4px; color: var(--esp); lett
 .mini h4 { margin-top: 2px; }
 .mini p { font-size: 14px; color: var(--muted); margin: 0; line-height: 1.45; }
 
-.band { background: var(--esp); color: #f3e9dd; border-radius: 20px; padding: 24px 28px; }
+.band { background: var(--esp); color: #fbe9e2; border-radius: 20px; padding: 24px 28px; }
 .band h3 { color: #fff; }
 .band p { color: #e2d4c5; margin: 0; }
 .band.orange { background: var(--orange); color: #fff; }
@@ -189,6 +185,8 @@ h4 { font: 800 15px/1.3 var(--sans); margin-bottom: 4px; color: var(--esp); lett
 .counts { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin: 8px 0 18px; }
 .count { background: var(--esp); color: #fff; border-radius: 14px; padding: 14px 12px 12px; text-align: left; }
 .count b { display: block; font: 700 34px/1 var(--serif); color: var(--orange); margin-bottom: 6px; }
+/* On plum backgrounds the wine accent turns pale pink. */
+.side .toc .group, .drawer .toc .group, .cover .doc-type, .agent-note::before, .count b, .band .num, .dark .num, .band .kicker, .term .kicker { color: var(--pink); }
 .count span { font-size: 12.5px; line-height: 1.3; display: block; color: #eadccd; font-weight: 700; }
 .cards8 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; align-items: start; }
 .cards8 img { border-radius: 14px; width: 100%; background: #ece4da; }
@@ -201,7 +199,7 @@ figure { margin: 0; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 7px; margin: 0; padding: 0; list-style: none; }
 .chips li { background: #fff; border: 1px solid var(--line); border-radius: 99px; padding: 5px 12px; font-size: 13.5px; font-weight: 700; color: var(--esp3); }
-.chips.dark li { background: var(--esp2); color: #f3e9dd; border-color: transparent; }
+.chips.dark li { background: var(--esp2); color: #fbe9e2; border-color: transparent; }
 .tags li { font-size: 12.5px; padding: 3px 10px; }
 
 .split { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: start; }
@@ -227,7 +225,7 @@ table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size
 .cmp th, .cmp td { padding: 12px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); line-height: 1.4; }
 .cmp thead th { font: 800 13px/1.2 var(--sans); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); border-bottom: 2px solid var(--esp); }
 .cmp thead th.us { color: #fff; background: var(--esp); border-radius: 12px 12px 0 0; }
-.cmp td.us { background: #fff3ee; font-weight: 700; color: var(--esp); }
+.cmp td.us { background: #fbe9e2; font-weight: 700; color: var(--esp); }
 .cmp tbody th { font: 800 14px/1.35 var(--sans); color: var(--esp); width: 22%; }
 .cmp tr:last-child td.us { border-radius: 0 0 12px 12px; }
 .y, .n2, .m { display: inline-block; width: 18px; height: 18px; border-radius: 50%; vertical-align: -3px; margin-right: 6px; position: relative; }
@@ -268,7 +266,7 @@ table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size
 .demo-steps h4 { margin-bottom: 2px; }
 .demo-steps p { margin: 0; }
 .kbd { display: inline-block; font: 800 12.5px/1 var(--sans); background: var(--esp); color: #fff; padding: 4px 8px; border-radius: 7px; white-space: nowrap; }
-.acc { font: 800 13.5px var(--sans); background: #fff3ee; color: var(--orange-d); padding: 1px 6px; border-radius: 6px; white-space: nowrap; }
+.acc { font: 800 13.5px var(--sans); background: #fbe9e2; color: var(--orange-d); padding: 1px 6px; border-radius: 6px; white-space: nowrap; }
 .obj { width: 100%; border-collapse: collapse; font-size: 14px; }
 .obj td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.45; }
 .obj td:first-child { width: 31%; font-weight: 800; color: var(--esp); }
@@ -287,7 +285,7 @@ table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size
   .side { display: none; }
   .topbar { display: flex; position: sticky; top: 0; z-index: 30; background: var(--esp); color: #fff; padding: 10px 14px; align-items: center; gap: 10px; }
   .topbar .brand { font-size: 19px; margin-right: auto; }
-  .topbar .brand svg { width: 26px; height: 26px; }
+  .topbar .brand .mk { width: auto; height: 26px; display: block; }
   .topbar .switch { font-size: 13px; gap: 8px; }
   .tb-btn { background: var(--esp2); color: #fff; border: 0; border-radius: 10px; padding: 8px 12px; font: 700 13px var(--sans); cursor: pointer; }
   .drawer { position: fixed; z-index: 29; top: 52px; left: 0; right: 0; max-height: calc(100vh - 52px); overflow-y: auto; background: var(--esp); padding: 6px 14px 18px; transform: translateY(-110%); transition: transform .22s; box-shadow: 0 20px 40px rgba(0,0,0,.35); }
@@ -303,7 +301,7 @@ table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size
   .cover-in { grid-template-columns: 1fr; padding: 32px 22px 0; }
   .cover .promise { font-size: 30px; }
   .cover .brand { font-size: 40px; margin-bottom: 22px; }
-  .cover .brand svg { width: 44px; height: 44px; }
+  .cover .brand .mk { width: auto; height: 44px; display: block; }
   .mock { height: 300px; }
   .laptop { right: 0; width: 100%; top: 0; }
   .mock .phone { width: 112px; }
@@ -338,10 +336,10 @@ table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size
   .sheet { max-width: none; margin: 0; padding: 0; border-radius: 0; box-shadow: none; background: #fff; overflow: visible; break-before: page; }
   .sheet:first-child { break-before: auto; }
   .sheet.agent-sheet { border-top: 0; }
-  .sheet.cover { page: cover; height: 297mm; min-height: 0; break-after: page; background: radial-gradient(120% 80% at 85% 0%, #3b2a20 0%, var(--esp) 55%); }
+  .sheet.cover { page: cover; height: 297mm; min-height: 0; break-after: page; background: radial-gradient(120% 80% at 85% 0%, #5a3344 0%, var(--esp) 55%); }
   .cover-in { padding: 20mm 18mm 0; gap: 6mm; }
   .cover .brand { font-size: 34pt; margin-bottom: 9mm; }
-  .cover .brand svg { width: 36pt; height: 36pt; }
+  .cover .brand .mk { width: auto; height: 36pt; display: block; }
   .cover .promise { font-size: 27pt; }
   .cover .sub { font-size: 11pt; }
   .cover-in { grid-template-columns: 1fr; align-content: start; }
@@ -442,7 +440,7 @@ table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size
 
 <!-- Bara laterală (ecran mare) -->
 <nav class="side" aria-label="Cuprins">
-  <a class="brand" href="#coperta"><svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16" rx="10" ry="14" transform="rotate(-28 16 16)" fill="#ff5a36"/><path d="M10 6c6 6 6 14 12 20" stroke="#f3e9dd" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>Boabe <small>prezentare</small></a>
+  <a class="brand" href="#coperta"><img class="mk" src="assets/img/mark-cream.svg" alt="">Portafiltru <small>prezentare</small></a>
   <div class="mode">
     <label class="switch"><span>Mod agent</span><input type="checkbox" class="mode-toggle" aria-describedby="mode-help"><span class="track" aria-hidden="true"></span></label>
     <p id="mode-help" class="client-only">Arată notele de prezentare, scriptul și răspunsurile la obiecții.</p>
@@ -450,14 +448,14 @@ table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size
   </div>
   <ol class="toc" data-toc></ol>
   <div class="side-foot">
-    <a class="btn-side primary" href="https://boabe-poc.vladvdorin.workers.dev" target="_blank" rel="noopener">Deschide demo-ul</a>
+    <a class="btn-side primary" href="https://portafiltru-demo.vladvdorin.workers.dev" target="_blank" rel="noopener">Deschide demo-ul</a>
     <button type="button" class="btn-side" data-print>Tipărește / salvează PDF</button>
   </div>
 </nav>
 
 <!-- Bara de sus (telefon, tabletă) -->
 <header class="topbar">
-  <a class="brand" href="#coperta"><svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16" rx="10" ry="14" transform="rotate(-28 16 16)" fill="#ff5a36"/><path d="M10 6c6 6 6 14 12 20" stroke="#f3e9dd" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>Boabe</a>
+  <a class="brand" href="#coperta"><img class="mk" src="assets/img/mark-cream.svg" alt="">Portafiltru</a>
   <label class="switch"><span class="lbl">Mod agent</span><input type="checkbox" class="mode-toggle" aria-label="Mod agent"><span class="track" aria-hidden="true"></span></label>
   <button type="button" class="tb-btn" data-drawer aria-expanded="false" aria-controls="drawer">Cuprins</button>
 </header>
@@ -469,7 +467,7 @@ table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size
 <section class="sheet cover dark" id="coperta" data-title="Început">
   <div class="cover-in">
     <div>
-      <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16" rx="10" ry="14" transform="rotate(-28 16 16)" fill="#ff5a36"/><path d="M10 6c6 6 6 14 12 20" stroke="#f3e9dd" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>Boabe</div>
+      <div class="brand"><img class="mk" src="assets/img/mark-cream.svg" alt="">Portafiltru</div>
       <div class="doc-type"><span class="client-only">Prezentare pentru cafenele</span><span class="agent-only">Ghid pentru agenți · include notele de prezentare</span></div>
       <h1 class="promise">Cardul de fidelitate al cafenelei dumneavoastră, <mark>în telefonul fiecărui client</mark>.</h1>
       <p class="sub">O singură aplicație pentru clienți, cu brandul fiecărei cafenele. Fără aparatură nouă și fără să vă faceți o aplicație proprie.</p>
@@ -480,10 +478,10 @@ table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size
     </div>
   </div>
   <div class="cover-foot">
-    <div class="qr" data-qr="https://boabe-poc.vladvdorin.workers.dev" role="img" aria-label="Cod QR către demo"></div>
+    <div class="qr" data-qr="https://portafiltru-demo.vladvdorin.workers.dev" role="img" aria-label="Cod QR către demo"></div>
     <div>
       <h3>Încercați demo-ul</h3>
-      <a class="url" href="https://boabe-poc.vladvdorin.workers.dev" target="_blank" rel="noopener">boabe-poc.vladvdorin.workers.dev</a>
+      <a class="url" href="https://portafiltru-demo.vladvdorin.workers.dev" target="_blank" rel="noopener">portafiltru-demo.vladvdorin.workers.dev</a>
       <p><mark>Deschideți demo-ul pe laptop</mark>: vedeți consola cafenelei și telefonul clientului unul lângă altul. Pe telefon, același link deschide direct aplicația clientului.</p>
     </div>
   </div>
@@ -492,8 +490,8 @@ table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size
 <!-- 2. PE SCURT -->
 <section class="sheet" id="pe-scurt" data-title="Pe scurt">
   <div class="kicker"><b>1</b> Pe scurt</div>
-  <h2>Boabe, în trei idei</h2>
-  <p class="lead">Boabe le dă cafenelelor independente <mark>un program de fidelitate digital, cu brandul lor</mark>, fără costurile unei aplicații proprii.</p>
+  <h2>Portafiltru, în trei idei</h2>
+  <p class="lead">Portafiltru le dă cafenelelor independente <mark>un program de fidelitate digital, cu brandul lor</mark>, fără costurile unei aplicații proprii.</p>
   <div class="grid g3">
     <div class="card idea">
       <div class="num">1</div>
@@ -503,7 +501,7 @@ table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size
     <div class="card idea">
       <div class="num">2</div>
       <h3>O singură aplicație pentru toate cafenelele</h3>
-      <p>Clientul instalează Boabe o dată și ține acolo cardurile tuturor cafenelelor în care merge. <mark>Un singur cod QR</mark>, la orice casă.</p>
+      <p>Clientul instalează Portafiltru o dată și ține acolo cardurile tuturor cafenelelor în care merge. <mark>Un singur cod QR</mark>, la orice casă.</p>
     </div>
     <div class="card idea">
       <div class="num">3</div>
@@ -518,13 +516,13 @@ table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size
     <div class="mini"><div class="icon o"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M9 7h6M9 10.5h6M9 14h3.5"/></svg></div><div><h4>Pagina cafenelei în aplicație</h4><p>Meniu, poveste, program, locație și rețele sociale, pornind de la 10 șabloane.</p></div></div>
     <div class="mini"><div class="icon o"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></div><div><h4>Recenzii și rezervări</h4><p>Stele de la clienți reali și cereri de rezervare sau închiriere a localului.</p></div></div>
     <div class="mini"><div class="icon o"><svg viewBox="0 0 24 24"><path d="M3.5 12.5 11.5 4.5H19.5V12.5L11.5 20.5Z"/><circle cx="15.5" cy="8.5" r="1.4"/></svg></div><div><h4>Oferte automate</h4><p>Bun venit, „Revino după pauză” și campanii, cu notificare pe telefon.</p></div></div>
-    <div class="mini"><div class="icon o"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg></div><div><h4>Aplicația echipei, Boabe Casă</h4><p>Scanare, ștampilă dintr-o atingere, recompense. Pe telefon sau tabletă.</p></div></div>
+    <div class="mini"><div class="icon o"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg></div><div><h4>Aplicația echipei, Portafiltru Casă</h4><p>Scanare, ștampilă dintr-o atingere, recompense. Pe telefon sau tabletă.</p></div></div>
     <div class="mini"><div class="icon o"><svg viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></svg></div><div><h4>Statistici și lista de clienți</h4><p>Clienți activi, vizite, recompense. Datele rămân ale cafenelei dumneavoastră.</p></div></div>
   </div>
 
   <div class="band" style="margin-top:30px">
     <h3>De unde pornim</h3>
-    <p>Boabe a pornit dintr-o aplicație de fidelitate care <mark>funcționează deja la o cafenea reală</mark>. Am luat ce a mers acolo și am făcut din ea o platformă pentru mai multe cafenele.</p>
+    <p>Portafiltru a pornit dintr-o aplicație de fidelitate care <mark>funcționează deja la o cafenea reală</mark>. Am luat ce a mers acolo și am făcut din ea o platformă pentru mai multe cafenele.</p>
   </div>
 
   <div class="agent-note agent-only">
@@ -570,21 +568,21 @@ table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size
   </div>
 
   <div class="band orange" style="margin-top:28px">
-    <h3>Ce face Boabe diferit</h3>
+    <h3>Ce face Portafiltru diferit</h3>
     <p>Păstrează simplitatea cartonașului și adaugă ce îi lipsește. Cardul e digital și vă arată cine revine. <mark style="color:var(--esp)">Cafeneaua nu construiește nimic</mark>, iar clientul instalează o singură aplicație, pe care o folosește în mai multe cafenele.</p>
   </div>
 
   <div class="split" style="margin-top:28px; align-items:center">
     <div>
       <h3>Brandul rămâne al dumneavoastră</h3>
-      <p>În Boabe, clientul vede cardul și pagina <em>cafenelei dumneavoastră</em>, cu numele, culorile și logo-ul ei. Boabe e doar locul în care stau toate cardurile.</p>
+      <p>În Portafiltru, clientul vede cardul și pagina <em>cafenelei dumneavoastră</em>, cu numele, culorile și logo-ul ei. Portafiltru e doar locul în care stau toate cardurile.</p>
       <p class="muted small">Exemplu: portofelul unui client cu două cafenele. Fiecare card arată ca brandul cafenelei.</p>
     </div>
-    <div class="phone limit" style="max-width:230px; justify-self:center"><img src="assets/img/ph-app-wallet2.jpg" alt="Portofelul clientului în Boabe, cu cardurile a două cafenele și codul QR personal"></div>
+    <div class="phone limit" style="max-width:230px; justify-self:center"><img src="assets/img/ph-app-wallet2.jpg" alt="Portofelul clientului în Portafiltru, cu cardurile a două cafenele și codul QR personal"></div>
   </div>
 
   <div class="agent-note agent-only">
-    <p>Dacă au cartonașe, cere să vezi unul și întreabă: <q>Știți câți dintre cei cu cartonaș au mai venit luna asta?</q> Nu inventa procente. Nu vorbi urât despre cartonaș: Boabe <strong>îl duce mai departe</strong>.</p>
+    <p>Dacă au cartonașe, cere să vezi unul și întreabă: <q>Știți câți dintre cei cu cartonaș au mai venit luna asta?</q> Nu inventa procente. Nu vorbi urât despre cartonaș: Portafiltru <strong>îl duce mai departe</strong>.</p>
   </div>
 </section>
 
@@ -604,13 +602,13 @@ table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size
       <div class="phone"><img src="assets/img/ph-out-cafeDemo01-top.jpg" alt="Pagina cafenelei cu butonul Adaugă cardul"></div>
       <span class="n">2</span>
       <h4>Clientul scanează QR-ul de pe tejghea</h4>
-      <p>Cardul cafenelei apare în aplicația Boabe, cu brandul dumneavoastră.</p>
+      <p>Cardul cafenelei apare în aplicația Portafiltru, cu brandul dumneavoastră.</p>
     </div>
     <div class="step">
-      <div class="phone"><img src="assets/img/ph-m-casa.jpg" alt="Aplicația Boabe Casă, ecranul de scanare"></div>
+      <div class="phone"><img src="assets/img/ph-m-casa.jpg" alt="Aplicația Portafiltru Casă, ecranul de scanare"></div>
       <span class="n">3</span>
       <h4>Barista scanează codul clientului</h4>
-      <p>Din Boabe Casă, pe telefon sau tabletă. <mark>O atingere</mark> și ștampila e dată.</p>
+      <p>Din Portafiltru Casă, pe telefon sau tabletă. <mark>O atingere</mark> și ștampila e dată.</p>
     </div>
     <div class="step">
       <div class="phone"><img src="assets/img/ph-app-opencard.jpg" alt="Cardul clientului cu ștampilele primite și ofertele"></div>
@@ -667,7 +665,7 @@ table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size
       </ul>
     </div>
     <div>
-      <div class="browser"><div class="bar"><i></i><i></i><i></i></div><img src="assets/img/dt-d-brand.jpg" alt="Editorul de card din Boabe Casă, cu previzualizare"></div>
+      <div class="browser"><div class="bar"><i></i><i></i><i></i></div><img src="assets/img/dt-d-brand.jpg" alt="Editorul de card din Portafiltru Casă, cu previzualizare"></div>
       <p class="cap">Editorul de card: schimbați o opțiune și vedeți cardul pe loc.</p>
     </div>
   </div>
@@ -771,7 +769,7 @@ table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size
 
   <div class="split" style="margin-top:26px">
     <div>
-      <h3>Boabe Casă, aplicația echipei</h3>
+      <h3>Portafiltru Casă, aplicația echipei</h3>
       <p>Merge pe telefon sau pe tabletă, la casă.</p>
       <ul class="list">
         <li>Scanează codul QR al clientului sau îl caută după cod ori telefon.</li>
@@ -806,10 +804,10 @@ table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size
 <section class="sheet" id="clientul" data-title="Ce primește clientul">
   <div class="kicker"><b>8</b> Ce primește clientul</div>
   <h2>Pentru client: o aplicație, un cod, toate cafenelele</h2>
-  <p class="lead">Boabe e <mark>gratuit pentru clienți</mark>. Îl instalează o dată și îl folosește la toate cafenelele din rețea.</p>
+  <p class="lead">Portafiltru e <mark>gratuit pentru clienți</mark>. Îl instalează o dată și îl folosește la toate cafenelele din rețea.</p>
   <div class="grid g4">
     <figure><div class="phone"><img src="assets/img/ph-app-wallet2.jpg" alt="Cardurile clientului și codul QR personal"></div><figcaption class="cap"><b>Cardurile și codul QR.</b> Un singur cod, de forma BOA-123456, la fiecare casă.</figcaption></figure>
-    <figure><div class="phone"><img src="assets/img/ph-maria-discover.jpg" alt="Ecranul Descoperă cu alte cafenele"></div><figcaption class="cap"><b>Descoperă.</b> Alte cafenele din Boabe, cu nota și recompensa lor.</figcaption></figure>
+    <figure><div class="phone"><img src="assets/img/ph-maria-discover.jpg" alt="Ecranul Descoperă cu alte cafenele"></div><figcaption class="cap"><b>Descoperă.</b> Alte cafenele din Portafiltru, cu nota și recompensa lor.</figcaption></figure>
     <figure><div class="phone"><img src="assets/img/ph-maria-ceasca-top.jpg" alt="Pagina unei cafenele, văzută de client"></div><figcaption class="cap"><b>Pagina cafenelei.</b> Meniu, poveste, program, locație, rețele sociale.</figcaption></figure>
     <figure><div class="phone"><img src="assets/img/ph-in-booking.jpg" alt="Formular de rezervare și o notificare de ofertă"></div><figcaption class="cap"><b>Oferte și rezervări.</b> Notificări cu oferte și cereri de rezervare.</figcaption></figure>
   </div>
@@ -826,7 +824,7 @@ table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size
     </ul>
   </div>
   <div class="band" style="margin-top:22px">
-    <p><b style="color:#fff">De ce contează pentru dumneavoastră:</b> un client care intră în Boabe pentru altă cafenea <mark>vă poate descoperi și pe dumneavoastră</mark>. Clienții dumneavoastră rămân însă ai dumneavoastră: celelalte cafenele nu îi văd.</p>
+    <p><b style="color:#fff">De ce contează pentru dumneavoastră:</b> un client care intră în Portafiltru pentru altă cafenea <mark>vă poate descoperi și pe dumneavoastră</mark>. Clienții dumneavoastră rămân însă ai dumneavoastră: celelalte cafenele nu îi văd.</p>
   </div>
   <div class="agent-note agent-only">
     <p>Arată pe telefonul tău aplicația instalată din browser: o deschizi de pe ecranul principal, ca pe orice aplicație. Spune <q>în curând</q> pentru magazinele de aplicații și nu promite o dată.</p>
@@ -834,13 +832,13 @@ table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size
 </section>
 
 <!-- 10. COMPARAȚIE -->
-<section class="sheet" id="comparatie" data-title="De ce Boabe">
-  <div class="kicker"><b>9</b> De ce Boabe</div>
-  <h2>Boabe, cartonașul sau o aplicație proprie</h2>
-  <p class="lead">Boabe vă dă <mark>ce oferă o aplicație proprie, la efortul unui cartonaș</mark>.</p>
+<section class="sheet" id="comparatie" data-title="De ce Portafiltru">
+  <div class="kicker"><b>9</b> De ce Portafiltru</div>
+  <h2>Portafiltru, cartonașul sau o aplicație proprie</h2>
+  <p class="lead">Portafiltru vă dă <mark>ce oferă o aplicație proprie, la efortul unui cartonaș</mark>.</p>
   <div class="cmp-wrap">
   <table class="cmp">
-    <thead><tr><th></th><th class="us">Boabe</th><th>Cartonaș cu ștampile</th><th>Aplicație proprie</th></tr></thead>
+    <thead><tr><th></th><th class="us">Portafiltru</th><th>Cartonaș cu ștampile</th><th>Aplicație proprie</th></tr></thead>
     <tbody>
       <tr><th>Cost de pornire</th><td class="us"><span class="y"></span>Pilot gratuit, apoi abonament lunar fix</td><td><span class="y"></span>Doar tiparul</td><td><span class="n2"></span>Dezvoltare costisitoare, plus întreținere</td></tr>
       <tr><th>Timp până la lansare</th><td class="us"><span class="y"></span>Setare în câteva minute</td><td><span class="y"></span>Cât durează tiparul</td><td><span class="n2"></span>Luni de dezvoltare</td></tr>
@@ -869,7 +867,7 @@ table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size
     <li><h4>Prima întâlnire</h4><p>Vă arătăm demo-ul și vedem împreună cum ar arăta cardul cafenelei dumneavoastră.</p></li>
     <li><h4>Materialele</h4><p>Logo, culori, recompensa, meniul, câteva poze și emailurile echipei.</p></li>
     <li><h4>Cardul și pagina</h4><p>Le setăm împreună în câteva minute. Pagina și meniul le puteți completa oricând.</p></li>
-    <li><h4>Echipa</h4><p>Proprietarul invită echipa. Boabe Casă se deschide pe telefonul sau tableta de la casă.</p></li>
+    <li><h4>Echipa</h4><p>Proprietarul invită echipa. Portafiltru Casă se deschide pe telefonul sau tableta de la casă.</p></li>
     <li><h4>Afișul de pe tejghea</h4><p>Tipăriți afișul cu QR, în culorile cafenelei. De aici se înscriu clienții.</p></li>
     <li><h4>Primele ștampile</h4><p>Echipa scanează la fiecare comandă. După primele săptămâni ne uităm împreună la cifre.</p></li>
   </ol>
@@ -902,9 +900,9 @@ table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size
   <h2>Ce ne întreabă cafenelele</h2>
   <p class="lead">Răspunsuri scurte la întrebările care apar la aproape fiecare întâlnire.</p>
   <div class="faq">
-    <div class="qa"><h4>Clienții trebuie să instaleze ceva?</h4><p>O singură aplicație, Boabe, pe care o folosesc la toate cafenelele. Azi se instalează <mark>direct din browser</mark>, după ce scanează QR-ul de pe tejghea. Aplicațiile din App Store și Google Play vin în curând.</p></div>
+    <div class="qa"><h4>Clienții trebuie să instaleze ceva?</h4><p>O singură aplicație, Portafiltru, pe care o folosesc la toate cafenelele. Azi se instalează <mark>direct din browser</mark>, după ce scanează QR-ul de pe tejghea. Aplicațiile din App Store și Google Play vin în curând.</p></div>
     <div class="qa"><h4>Are echipa timp să scaneze când e aglomerat?</h4><p>Da. E <mark>o scanare și o atingere</mark>. Dacă nu merge camera, barista caută clientul după cod sau după telefon.</p></div>
-    <div class="qa"><h4>Cine vede datele clienților mei?</h4><p>Dumneavoastră și echipa, în funcție de rol. Echipa Boabe are acces doar pentru suport și pentru funcționarea platformei. Clientul își dă acordul separat pentru fiecare cafenea.</p></div>
+    <div class="qa"><h4>Cine vede datele clienților mei?</h4><p>Dumneavoastră și echipa, în funcție de rol. Echipa Portafiltru are acces doar pentru suport și pentru funcționarea platformei. Clientul își dă acordul separat pentru fiecare cafenea.</p></div>
     <div class="qa"><h4>Alte cafenele îmi văd clienții?</h4><p>Nu. <mark>Fiecare cafenea își vede doar clienții ei.</mark> Clientul poate descoperi alte cafenele, dar listele de clienți nu se amestecă.</p></div>
     <div class="qa"><h4>Ce se întâmplă dacă renunț?</h4><p>Renunțați oricând, fără comision și fără angajament pe termen lung. Înainte, puteți exporta lista clienților care au acceptat marketing.</p></div>
     <div class="qa"><h4>Cât durează setarea?</h4><p>Setarea de bază durează <mark>câteva minute</mark>. Pagina și meniul le completați când aveți timp. Afișul cu QR îl tipăriți imediat.</p></div>
@@ -916,7 +914,7 @@ table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size
       <h3>Pasul următor</h3>
       <p>Încercați demo-ul și alegeți data pentru setare. Cardul cafenelei dumneavoastră poate fi pe tejghea <mark style="color:var(--esp)">chiar în ziua în care îl setăm</mark>.</p>
     </div>
-    <div class="qr" data-qr="https://boabe-poc.vladvdorin.workers.dev" role="img" aria-label="Cod QR către demo" style="width:120px;height:120px"></div>
+    <div class="qr" data-qr="https://portafiltru-demo.vladvdorin.workers.dev" role="img" aria-label="Cod QR către demo" style="width:120px;height:120px"></div>
   </div>
   <div class="agent-note agent-only">
     <p>Încheie cu o propunere concretă: <q>Când ați avea o jumătate de oră să setăm cardul?</q> Nu pleca fără o dată sau fără emailul proprietarului.</p>
@@ -932,7 +930,7 @@ table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size
   <p class="lead">Ținta: proprietarul să vadă <mark>o ștampilă apărând live pe telefon</mark> și cardul lui în minutul trei.</p>
   <div class="script">
     <div class="beat"><time>0:00–0:45<small>Deschidere</small></time><div><h4>Întreabă, nu prezenta</h4><p>Află cum țin azi evidența clienților și cine e la casă în orele de vârf.</p><span class="say">„Cum vă dați seama azi care clienți revin și care nu mai vin?”</span></div></div>
-    <div class="beat"><time>0:45–1:30<small>Problema</small></time><div><h4>Cartonaș sau aplicație scumpă</h4><p>Lanțurile mari au fidelitate digitală, cafenelele independente aproape deloc. Cartonașul nu spune nimic, o aplicație proprie costă și nimeni nu o instalează.</p><span class="say">„Lanțurile mari au card digital de mult. Boabe vă dă unul cu brandul vostru, fără să vă faceți o aplicație.”</span></div></div>
+    <div class="beat"><time>0:45–1:30<small>Problema</small></time><div><h4>Cartonaș sau aplicație scumpă</h4><p>Lanțurile mari au fidelitate digitală, cafenelele independente aproape deloc. Cartonașul nu spune nimic, o aplicație proprie costă și nimeni nu o instalează.</p><span class="say">„Lanțurile mari au card digital de mult. Portafiltru vă dă unul cu brandul vostru, fără să vă faceți o aplicație.”</span></div></div>
     <div class="beat"><time>1:30–3:30<small>Demo</small></time><div><h4>Vitrina, pe laptop</h4><p>Ștampilă din consolă, arăți telefonul. Schimbi aspectul cardului. Schimbi șablonul paginii. Lasă-i să aleagă ei o culoare.</p><span class="say">„Asta vede clientul vostru, în secunda în care barista apasă.”</span></div></div>
     <div class="beat"><time>3:30–4:15<small>Ce mai primesc</small></time><div><h4>Pe scurt, fără demo</h4><p>Meniu, recenzii doar de la clienți reali, rezervări și închirierea localului, oferte automate, statistici. Alege ce se potrivește cafenelei.</p><span class="say">„Clientul care n-a mai venit de trei săptămâni primește singur o ofertă.”</span></div></div>
     <div class="beat"><time>4:15–5:00<small>Închidere</small></time><div><h4>Condiții și pasul următor</h4><p>Pilot gratuit, apoi abonament lunar fix pe locație, fără comision, renunță oricând. Propune o dată pentru setare.</p><span class="say">„Când ați avea o jumătate de oră să setăm cardul?”</span></div></div>
@@ -947,9 +945,9 @@ table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size
   <p class="lead">Pe laptop, linkul deschide vitrina: <mark>consola cafenelei în stânga, telefonul clientului în dreapta</mark>. Tot ce schimbi în consolă apare live pe telefon.</p>
   <div class="split wide-l" style="align-items:start">
     <ol class="demo-steps">
-      <li><div><h4>Deschide linkul pe laptop</h4><p><span class="acc">boabe-poc.vladvdorin.workers.dev</span>. Stânga: consola Boabe Casă, deja autentificată ca proprietar. Dreapta: telefonul cu aplicația clientului, Maria. Explică ecranul în două propoziții.</p></div></li>
+      <li><div><h4>Deschide linkul pe laptop</h4><p><span class="acc">portafiltru-demo.vladvdorin.workers.dev</span>. Stânga: consola Portafiltru Casă, deja autentificată ca proprietar. Dreapta: telefonul cu aplicația clientului, Maria. Explică ecranul în două propoziții.</p></div></li>
       <li><div><h4>Urmează „Ghid pas cu pas”</h4><p>Ghidul de sus te duce prin pașii principali. Folosește-l ca fir roșu; nu trebuie să ții minte unde e fiecare buton.</p></div></li>
-      <li><div><h4>Dă o ștampilă și arată telefonul</h4><p>În consolă, tabul <span class="kbd">Casă</span>: caută codul Mariei (BOA-…, se vede pe telefon) și dă ștampila. <mark>Arată cu degetul spre telefon</mark>: ștampila apare live.</p></div></li>
+      <li><div><h4>Dă o ștampilă și arată telefonul</h4><p>În consolă, tabul <span class="kbd">Casă</span>: caută codul Mariei (PF-…, se vede pe telefon) și dă ștampila. <mark>Arată cu degetul spre telefon</mark>: ștampila apare live.</p></div></li>
       <li><div><h4>Schimbă aspectul cardului</h4><p>Tabul <span class="kbd">Card</span>: alt aspect, altă paletă, alt simbol de ștampilă. Salvează și arată cardul pe telefon. Lasă proprietarul să aleagă.</p></div></li>
       <li><div><h4>Schimbă șablonul paginii</h4><p>Tabul <span class="kbd">Pagina</span> → Șablon: de exemplu Noapte, apoi Retro. Salvează și deschide pagina cafenelei pe telefon.</p></div></li>
       <li><div><h4>Opțional: pe telefonul lor</h4><p>Proprietarul scanează QR-ul de pe copertă sau deschide linkul pe telefonul lui. Acolo se deschide direct aplicația clientului; butonul <span class="kbd">Demo · conturi</span> intră cu un cont de test.</p></div></li>
@@ -962,13 +960,13 @@ table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size
         <p class="small" style="margin:0 0 6px">Doar dacă vrei să arăți fiecare aplicație pe tot ecranul. Folosește două taburi:</p>
         <ul class="list small" style="margin:0">
           <li>aplicația clientului (<span class="acc">/</span>), cu <b>maria@test.ro</b>;</li>
-          <li>Boabe Casă (<span class="acc">/staff/</span>), cu <b>owner@demo.test</b> (proprietar) sau <b>barista@demo.test</b> (ce vede barista).</li>
+          <li>Portafiltru Casă (<span class="acc">/staff/</span>), cu <b>owner@demo.test</b> (proprietar) sau <b>barista@demo.test</b> (ce vede barista).</li>
         </ul>
         <p class="small muted" style="margin:6px 0 0">Conturile se aleg din butonul „Demo · conturi”. Lista poate varia puțin.</p>
       </div>
     </div>
   </div>
-  <div class="warn" style="margin-top:16px"><b>Înainte de întâlnire:</b> deschide vitrina o dată pe laptop, verifică internetul și încarcă telefonul. <b>Dacă ceva nu merge:</b> reîncarcă pagina; în ultimă instanță, prezintă din capturile din acest document. Nu deschide consola internă Boabe (<span class="acc">/admin/</span>) în fața clientului.</div>
+  <div class="warn" style="margin-top:16px"><b>Înainte de întâlnire:</b> deschide vitrina o dată pe laptop, verifică internetul și încarcă telefonul. <b>Dacă ceva nu merge:</b> reîncarcă pagina; în ultimă instanță, prezintă din capturile din acest document. Nu deschide consola internă Portafiltru (<span class="acc">/admin/</span>) în fața clientului.</div>
 </section>
 
 <!-- A3. OBIECȚII -->
@@ -977,16 +975,16 @@ table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size
   <h2>Răspunsuri la obiecții</h2>
   <p class="lead">Ascultă până la capăt, <mark>confirmă îngrijorarea</mark>, apoi răspunde scurt. Dacă nu știi, notează și revino.</p>
   <table class="obj">
-    <tr><td>Avem deja cartonașe și merg bine.</td><td>Perfect, înseamnă că clienții vă sunt fideli. Boabe păstrează simplitatea și adaugă ce nu poate cartonașul: știți cine revine și îi chemați înapoi cu oferte automate.</td></tr>
+    <tr><td>Avem deja cartonașe și merg bine.</td><td>Perfect, înseamnă că clienții vă sunt fideli. Portafiltru păstrează simplitatea și adaugă ce nu poate cartonașul: știți cine revine și îi chemați înapoi cu oferte automate.</td></tr>
     <tr><td>Clienții mei nu vor instala o aplicație.</td><td>E o singură aplicație pentru toate cafenelele, instalată din browser după scanarea QR-ului de pe tejghea. Cardul se deschide și cu semnal slab.</td></tr>
     <tr><td>Nu avem timp la casă.</td><td>O scanare și o atingere. Dacă nu merge camera, căutare după cod sau telefon. Arată în vitrină.</td></tr>
     <tr><td>Cât costă?</td><td>Pilotul e gratuit. După, un preț fix lunar pe locație, fără comision. <b>Nu da o sumă</b>: prețul final nu e stabilit.</td></tr>
     <tr><td>Nu vreau ca alte cafenele să-mi vadă clienții.</td><td>Nu îi văd. Fiecare cafenea își vede doar clienții ei. Rețeaua lucrează în favoarea lor: clienții altor cafenele îi pot descoperi.</td></tr>
     <tr><td>Cum stăm cu GDPR?</td><td>Acord separat pe fiecare cafenea, politică de confidențialitate, clientul își poate șterge contul și datele. Export doar pentru cei care au acceptat marketing. Întrebările juridice detaliate le notezi și revii cu răspuns.</td></tr>
     <tr><td>Și dacă renunț?</td><td>Oricând, fără comision și fără angajament lung. Înainte de plecare pot exporta clienții care au acceptat marketing.</td></tr>
-    <tr><td>Aveți integrare cu casa de marcat?</td><td>Încă nu, e „în curând”. Nu e nevoie de ea: ștampila se dă din Boabe Casă, pe telefon sau tabletă.</td></tr>
+    <tr><td>Aveți integrare cu casa de marcat?</td><td>Încă nu, e „în curând”. Nu e nevoie de ea: ștampila se dă din Portafiltru Casă, pe telefon sau tabletă.</td></tr>
     <tr><td>Avem mai multe locații.</td><td>Abonamentul e pe locație. Gestionarea lanțurilor dintr-un singur cont vine în curând. Pilotul poate porni cu o locație.</td></tr>
-    <tr><td>Vrem aplicația noastră în App Store.</td><td>Clienții nu instalează o aplicație pentru fiecare cafenea. În Boabe aveți cardul și pagina în brandul vostru, fără cost de dezvoltare și fără întreținere.</td></tr>
+    <tr><td>Vrem aplicația noastră în App Store.</td><td>Clienții nu instalează o aplicație pentru fiecare cafenea. În Portafiltru aveți cardul și pagina în brandul vostru, fără cost de dezvoltare și fără întreținere.</td></tr>
     <tr><td>Dacă primim recenzii proaste?</td><td>Pot lăsa recenzii doar clienții cu cel puțin o ștampilă, adică oameni care au fost în cafenea. Cafeneaua răspunde public.</td></tr>
   </table>
 </section>
@@ -1001,7 +999,7 @@ table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size
       <h3>Înainte</h3>
       <ul class="check">
         <li>Laptop încărcat, vitrina deschisă și verificată.</li>
-        <li>Telefonul tău, cu aplicația Boabe instalată din browser.</li>
+        <li>Telefonul tău, cu aplicația Portafiltru instalată din browser.</li>
         <li>PDF-ul „prezentare pentru cafenele”, gata de trimis.</li>
         <li>Te-ai uitat pe paginile cafenelei: rețele sociale, meniu, evenimente.</li>
       </ul>
@@ -1048,7 +1046,7 @@ table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size
 (function () {
   var KEY = 'boabe-prezentare-mod';
   var root = document.documentElement;
-  var titles = { client: 'Boabe · prezentare pentru cafenele', agent: 'Boabe · ghid pentru agenți' };
+  var titles = { client: 'Portafiltru · prezentare pentru cafenele', agent: 'Portafiltru · ghid pentru agenți' };
 
   // Cuprins generat din secțiuni: 1..12 pentru client, A..D pentru agent
   var sections = Array.prototype.slice.call(document.querySelectorAll('main > section[id]'));
@@ -1082,7 +1080,7 @@ table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size
   var foot = document.createElement('style'); document.head.appendChild(foot);
   function setFoot(mode) {
     var f = 'font: 700 7.5pt Manrope, sans-serif; color: #8a7b6e;';
-    var label = mode === 'agent' ? 'Boabe · ghid pentru agenți (uz intern)' : 'Boabe · prezentare pentru cafenele';
+    var label = mode === 'agent' ? 'Portafiltru · ghid pentru agenți (uz intern)' : 'Portafiltru · prezentare pentru cafenele';
     foot.textContent = '@page { @bottom-left { content: "' + label + '"; ' + f + ' } @bottom-right { content: counter(page) " / " counter(pages); ' + f + ' } }' +
       ' @page cover { @bottom-left { content: none; } @bottom-right { content: none; } }';
   }

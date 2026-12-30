@@ -1,7 +1,7 @@
 {
   "name": "boabe-native-casa",
   "private": true,
-  "description": "Boabe Casă staff app (ro.boabe.casa): Capacitor shell around public/staff/. Build with scripts/build-native.sh casa.",
+  "description": "Portafiltru Casă staff app (ro.portafiltru.casa): Capacitor shell around public/staff/. Build with scripts/build-native.sh casa.",
   "scripts": {
     "build": "bash ../../scripts/build-native.sh casa",
     "ios": "cap open ios",

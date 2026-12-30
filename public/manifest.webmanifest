@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Boabe",
-  "short_name": "Boabe",
+  "name": "Portafiltru",
+  "short_name": "Portafiltru",
   "description": "Cardurile de fidelitate de la cafenelele tale, într-un singur loc. Un singur cod QR, ștampile pe loc.",
   "lang": "ro",
   "dir": "ltr",
@@ -9,8 +9,8 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#2a1a13",
-  "theme_color": "#2a1a13",
+  "background_color": "#3b1f2b",
+  "theme_color": "#3b1f2b",
   "categories": ["food", "lifestyle", "shopping"],
   "icons": [
     { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

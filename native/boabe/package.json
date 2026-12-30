@@ -1,7 +1,7 @@
 {
   "name": "boabe-native-app",
   "private": true,
-  "description": "Boabe customer app (ro.boabe.app): Capacitor shell around public/. Build with scripts/build-native.sh boabe.",
+  "description": "Portafiltru customer app (ro.portafiltru.app): Capacitor shell around public/. Build with scripts/build-native.sh boabe.",
   "scripts": {
     "build": "bash ../../scripts/build-native.sh boabe",
     "ios": "cap open ios",

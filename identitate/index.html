@@ -2,334 +2,284 @@
 <html lang="ro">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Nume și identitate vizuală · propuneri</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portafiltru · identitate vizuală</title>
 <meta name="robots" content="noindex">
+<link rel="icon" href="/shared/brand/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../shared/fonts.css">
 <style>
-  :root { --ink: #1d1714; --mut: #6f655d; --line: #e8e0d7; --bg: #fbf8f4; --card: #fff; --r: 22px; }
-  * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 'Manrope', system-ui, -apple-system, sans-serif; }
-  a { color: inherit; }
-  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
-  header.top { padding: 56px 0 18px; }
-  .kicker { font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--mut); margin: 0 0 10px; }
-  h1 { font: 700 clamp(34px, 5vw, 56px)/1.05 'Fraunces', Georgia, serif; margin: 0 0 18px; letter-spacing: -.01em; max-width: 18ch; }
-  .lead { font-size: 19px; max-width: 64ch; margin: 0 0 8px; }
-  mark { background: linear-gradient(transparent 55%, #ffd76a 55%); color: inherit; padding: 0 2px; }
-  .why { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin: 28px 0 0; }
-  .why div { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; }
-  .why > div > b { display: block; margin-bottom: 4px; }
-  .why p { margin: 0; color: var(--mut); font-size: 15px; }
-  .why .warn { border-color: #f1b8a8; background: #fff4f0; }
+:root {
+  --plum: #3b1f2b; --wine: #7a2f45; --pink: #f4b6a6; --mustard: #e9c46a; --cream: #fbe9e2;
+  --ink: #2e1621; --mut: #7a5d67; --glass: rgba(255, 249, 246, .7); --brd: rgba(255, 255, 255, .8);
+  --shadow: 0 18px 40px -20px rgba(59, 31, 43, .4);
+}
+* { box-sizing: border-box; }
+html { background: var(--cream); }
+body { margin: 0; color: var(--ink); font: 500 16px/1.55 'Space Grotesk', system-ui, sans-serif; }
+body::before { content: ""; position: fixed; inset: 0; z-index: -1;
+  background: radial-gradient(50% 35% at 5% 0%, rgba(244, 182, 166, .8), transparent 70%),
+              radial-gradient(40% 30% at 100% 25%, rgba(233, 196, 106, .3), transparent 70%),
+              radial-gradient(60% 40% at 80% 100%, rgba(122, 47, 69, .15), transparent 70%), var(--cream); }
+img { display: block; max-width: 100%; }
+h1, h2, h3 { margin: 0; line-height: 1.1; letter-spacing: -.02em; }
+p { margin: 0 0 .7em; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 22px 80px; }
+.glass { background: var(--glass); -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%);
+  border: 1px solid var(--brd); border-radius: 32px; box-shadow: inset 0 1px 0 #fff, var(--shadow); }
+section { margin-top: 26px; padding: 30px; }
+.kick { font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--wine); margin-bottom: 10px; }
+h2 { font-size: 30px; margin-bottom: 8px; }
+.lead { color: var(--mut); max-width: 62ch; }
 
-  .pick { margin: 30px 0 10px; display: grid; grid-template-columns: auto 1fr; gap: 22px; align-items: center; background: #1e1a17; color: #f2e8da; border-radius: var(--r); padding: 22px 26px; }
-  .pick svg { width: 84px; height: 84px; display: block; filter: drop-shadow(0 10px 18px rgba(0,0,0,.35)); }
-  .pick h2 { margin: 0 0 4px; font: 800 26px/1.2 'Manrope', sans-serif; letter-spacing: -.01em; }
-  .pick p { margin: 0; color: #e2d6c6; max-width: 72ch; }
-  .pick a { color: #f0a27f; font-weight: 700; }
+/* hero */
+.hero { margin-top: 22px; border-radius: 40px; color: var(--cream); padding: 46px 40px; position: relative; overflow: hidden;
+  background: radial-gradient(70% 80% at 100% 0%, var(--wine), transparent 60%), radial-gradient(50% 60% at 0% 100%, rgba(244, 182, 166, .25), transparent 70%), var(--plum);
+  box-shadow: 0 30px 60px -30px rgba(59, 31, 43, .9); display: grid; grid-template-columns: 1.2fr .8fr; gap: 30px; align-items: center; }
+.lockup { display: flex; align-items: center; gap: 22px; }
+.lockup img { height: 112px; }
+.lockup b { font-size: clamp(52px, 8vw, 92px); font-weight: 700; letter-spacing: -.035em; line-height: 1; }
+.tagline { margin-top: 18px; font-size: 22px; color: var(--pink); font-weight: 600; }
+.hero .meta { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 7px 14px; font-size: 13.5px; font-weight: 600;
+  background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .16); }
+.hero .icons { display: flex; gap: 18px; justify-content: center; }
+.hero .icons figure { margin: 0; text-align: center; font-size: 13px; color: #f1d9d0; }
+.hero .icons img { width: 132px; height: 132px; border-radius: 30px; box-shadow: 0 20px 40px -18px rgba(0, 0, 0, .7); margin-bottom: 10px; }
 
-  nav.jump { display: flex; gap: 8px; flex-wrap: wrap; margin: 22px 0 0; }
-  nav.jump a { text-decoration: none; padding: 9px 16px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-weight: 700; font-size: 15px; }
+/* logo grid */
+.logos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 18px; }
+.tile { border-radius: 26px; aspect-ratio: 1; display: grid; place-items: center; position: relative; overflow: hidden; }
+.tile img { height: 46%; }
+.tile span { position: absolute; left: 14px; bottom: 12px; font-size: 12px; font-weight: 600; opacity: .75; }
+.t-plum { background: var(--plum); color: var(--cream); }
+.t-cream { background: var(--cream); color: var(--plum); border: 1px solid #efd3c9; }
+.t-pink { background: var(--pink); color: var(--plum); }
+.t-wine { background: var(--wine); color: var(--cream); }
+.sizes { display: flex; align-items: flex-end; gap: 22px; margin-top: 20px; flex-wrap: wrap; }
+.sizes figure { margin: 0; text-align: center; font-size: 12px; color: var(--mut); }
+.sizes img { margin: 0 auto 8px; }
+.downloads { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.downloads a { text-decoration: none; color: var(--plum); font-weight: 600; font-size: 14px; border-radius: 999px; padding: 9px 16px; background: #fff; border: 1px solid #efd3c9; }
 
-  /* ---------- concept boards ---------- */
-  section.concept { margin: 56px 0 0; border-radius: 30px; overflow: hidden; background: var(--c-bg); color: var(--c-ink); scroll-margin-top: 16px; }
-  .c-head { display: grid; grid-template-columns: 1.3fr 1fr; gap: 28px; padding: 40px 40px 24px; align-items: end; }
-  .c-num { font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; opacity: .7; margin: 0 0 14px; display: flex; gap: 10px; align-items: center; }
-  .c-num .rec { background: var(--c-acc); color: var(--c-onacc); padding: 3px 10px; border-radius: 999px; letter-spacing: .08em; opacity: 1; }
-  .word { font-family: var(--c-wfont); font-weight: var(--c-wweight, 700); font-size: var(--c-wsize, clamp(56px, 8.4vw, 108px)); line-height: .92; letter-spacing: var(--c-wspace, -.03em); margin: 0; color: var(--c-word); text-transform: var(--c-case, none); }
-  .tagline { font-family: var(--c-tfont); font-size: clamp(21px, 2.4vw, 28px); line-height: 1.2; margin: 18px 0 0; color: var(--c-ink); font-weight: 600; }
-  .meaning { font-size: 16px; opacity: .88; margin: 0; }
-  .c-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; padding: 8px 40px 40px; }
-  .tile { background: var(--c-surface); color: var(--c-sink); border-radius: 20px; padding: 20px; min-width: 0; }
-  .tile h3 { margin: 0 0 14px; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; opacity: .6; }
-  .t-icons { grid-column: span 4; }
-  .t-card { grid-column: span 5; }
-  .t-notif { grid-column: span 3; }
-  .t-palette { grid-column: span 5; }
-  .t-type { grid-column: span 3; }
-  .t-facts { grid-column: span 4; }
-  .icons { display: flex; gap: 22px; align-items: flex-start; flex-wrap: wrap; }
-  .icons figure { margin: 0; text-align: center; }
-  .icons svg { width: 96px; height: 96px; display: block; filter: drop-shadow(0 10px 16px rgba(0,0,0,.22)); }
-  .icons figcaption { font-size: 13px; margin-top: 8px; font-weight: 700; max-width: 110px; }
-  .icons figcaption span { display: block; font-weight: 500; opacity: .65; font-size: 12px; }
-  .homescreen { margin-top: 18px; display: grid; grid-template-columns: repeat(4, 44px); gap: 12px 14px; padding: 14px; border-radius: 18px; background: var(--c-home); width: max-content; }
-  .homescreen i { width: 44px; height: 44px; border-radius: 11px; background: rgba(255,255,255,.22); display: block; }
-  .homescreen svg { width: 44px; height: 44px; filter: none; }
+/* colours */
+.swatches { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-top: 18px; }
+.sw { border-radius: 26px; overflow: hidden; background: #fff; border: 1px solid #efd3c9; }
+.sw i { display: block; height: 120px; }
+.sw div { padding: 12px 14px 14px; }
+.sw b { display: block; font-size: 16px; }
+.sw code { font: 600 13px 'Space Grotesk', monospace; color: var(--mut); }
+.sw small { display: block; color: var(--mut); font-size: 12.5px; margin-top: 4px; line-height: 1.4; }
 
-  .lcard { position: relative; border-radius: 18px; padding: 18px 18px 16px; background: var(--c-cardbg); color: var(--c-cardink); min-height: 230px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; overflow: hidden; box-shadow: 0 22px 40px -22px rgba(0,0,0,.5); max-width: 420px; }
-  .lcard .row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-  .lcard .cafe { font-weight: 800; font-size: 17px; line-height: 1.15; }
-  .lcard .cafe small { display: block; font-weight: 600; font-size: 12px; opacity: .7; }
-  .lcard .count { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 26px; line-height: 1; white-space: nowrap; }
-  .lcard .stamps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; max-width: 300px; }
-  .lcard .stamps span { aspect-ratio: 1; border-radius: 50%; border: 2px dashed currentColor; opacity: .45; display: grid; place-items: center; }
-  .lcard .stamps span.on { border: 0; opacity: 1; background: var(--c-stamp); color: var(--c-onstamp); }
-  .lcard .stamps span svg { width: 54%; height: 54%; }
-  .lcard .foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 12px; font-weight: 700; opacity: .9; }
-  .lcard .brandmark { font-family: var(--c-wfont); font-weight: var(--c-wweight, 700); font-size: 16px; letter-spacing: var(--c-wspace2, -.01em); text-transform: var(--c-case, none); white-space: nowrap; }
-  .card-note { font-size: 13px; opacity: .7; margin: 12px 0 0; }
+/* type */
+.type { display: grid; grid-template-columns: 1.1fr .9fr; gap: 26px; margin-top: 14px; align-items: end; }
+.type .big { font-size: clamp(56px, 9vw, 108px); font-weight: 700; letter-spacing: -.04em; line-height: .95; color: var(--plum); }
+.weights { display: grid; gap: 8px; }
+.weights div { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid #efd3c9; padding-bottom: 8px; font-size: 22px; }
+.weights small { font-size: 13px; color: var(--mut); }
 
-  .notif { border-radius: 18px; background: rgba(250,250,250,.94); color: #111; padding: 12px; box-shadow: 0 14px 30px -16px rgba(0,0,0,.45); font-size: 14px; line-height: 1.35; }
-  .notif .nh { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #555; margin-bottom: 6px; }
-  .notif .nh svg { width: 20px; height: 20px; border-radius: 5px; flex: none; }
-  .notif .nh b { color: #111; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; font-size: 11px; }
-  .notif .nh time { margin-left: auto; }
-  .notif strong { display: block; }
-  .lock { background: var(--c-home); border-radius: 22px; padding: 16px 12px; display: grid; gap: 10px; }
-  .lock .clock { text-align: center; color: #fff; font: 700 40px/1 'Space Grotesk', sans-serif; opacity: .92; margin: 4px 0 6px; }
+/* app preview */
+.apps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 20px; }
+.phone { border-radius: 46px; padding: 10px; background: #1e0f16; box-shadow: 0 30px 60px -30px rgba(59, 31, 43, .9); }
+.scr { border-radius: 37px; overflow: hidden; aspect-ratio: 9 / 19.5; position: relative; padding: 46px 16px 0; font-size: 13px; }
+.scr.light { background: radial-gradient(70% 40% at 0% 0%, rgba(244, 182, 166, .9), transparent 70%), radial-gradient(60% 30% at 100% 30%, rgba(233, 196, 106, .35), transparent 70%), var(--cream); color: var(--plum); }
+.scr.dark { background: radial-gradient(70% 40% at 0% 0%, rgba(122, 47, 69, .85), transparent 70%), #2e1621; color: var(--cream); }
+.scr h4 { font-size: 24px; margin: 0 0 12px; letter-spacing: -.02em; }
+.scr .sub { opacity: .75; margin: -8px 0 12px; }
+.card { border-radius: 22px; padding: 14px; background: var(--pink); color: var(--plum); box-shadow: 0 14px 30px -16px rgba(59, 31, 43, .6); }
+.card .row { display: flex; justify-content: space-between; font-weight: 700; }
+.card .beans { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 12px 0 4px; }
+.card .beans i { aspect-ratio: 1; border-radius: 50%; border: 2px dashed rgba(59, 31, 43, .45); }
+.card .beans i.on { background: var(--plum); border: 0; }
+.gl { border-radius: 22px; padding: 12px 14px; margin-top: 10px; background: rgba(255, 249, 246, .7); border: 1px solid rgba(255, 255, 255, .8);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: inset 0 1px 0 #fff; }
+.dark .gl { background: rgba(84, 48, 64, .5); border-color: rgba(255, 255, 255, .14); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12); }
+.pill-btn { display: block; text-align: center; border-radius: 999px; padding: 11px; font-weight: 700; margin-top: 12px; background: var(--plum); color: var(--cream); }
+.tabbar { position: absolute; left: 12px; right: 12px; bottom: 14px; display: flex; gap: 8px; align-items: center; }
+.tabbar .tabs { flex: 1; display: flex; justify-content: space-around; border-radius: 999px; padding: 6px; background: rgba(255, 249, 246, .6);
+  border: 1px solid rgba(255, 255, 255, .8); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); font-size: 10.5px; font-weight: 600; }
+.dark .tabbar .tabs { background: rgba(84, 48, 64, .5); border-color: rgba(255, 255, 255, .14); }
+.tabbar .tabs span { padding: 8px 10px; border-radius: 999px; }
+.tabbar .tabs span.on { background: rgba(59, 31, 43, .08); color: var(--wine); }
+.dark .tabbar .tabs span.on { background: rgba(255, 255, 255, .12); color: var(--pink); }
+.tabbar .qr { width: 50px; height: 50px; border-radius: 50%; background: var(--plum); display: grid; place-items: center; color: var(--cream); font-weight: 700; font-size: 11px; }
+.dark .tabbar .qr { background: var(--pink); color: var(--plum); }
+.reward { text-align: center; padding-top: 40px; }
+.reward .sun { width: 120px; height: 120px; border-radius: 50%; background: var(--mustard); margin: 0 auto 18px; display: grid; place-items: center; box-shadow: 0 0 0 14px rgba(233, 196, 106, .25); }
+.reward .sun img { height: 62px; }
+.reward h4 { font-size: 26px; }
+.cap { text-align: center; font-size: 13px; color: var(--mut); margin-top: 10px; }
 
-  .swatches { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
-  .sw { border-radius: 14px; overflow: hidden; border: 1px solid rgba(0,0,0,.08); }
-  .sw div { height: 74px; }
-  .sw p { margin: 0; padding: 8px 9px; font-size: 12px; line-height: 1.3; background: #fff; color: #222; }
-  .sw p b { display: block; font-size: 12px; }
-  .sw p code { font: 600 11px/1 ui-monospace, Menlo, monospace; color: #666; }
-  .type-big { font-family: var(--c-wfont); font-weight: var(--c-wweight, 700); font-size: 40px; line-height: 1; margin: 0 0 6px; letter-spacing: var(--c-wspace2, -.01em); text-transform: var(--c-case, none); }
-  .type-body { font-family: 'Manrope', sans-serif; font-size: 15px; margin: 10px 0 0; }
-  .type-meta { font-size: 12px; opacity: .65; margin: 4px 0 0; }
-  .facts { list-style: none; margin: 0; padding: 0; font-size: 14px; display: grid; gap: 9px; }
-  .facts li { display: grid; grid-template-columns: 22px 1fr; gap: 6px; align-items: start; }
-  .facts li::before { content: attr(data-i); font-weight: 800; }
-  .dom { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
-  .dom span { font: 600 12px/1 ui-monospace, Menlo, monospace; padding: 6px 8px; border-radius: 8px; background: rgba(0,0,0,.06); }
-  .dom span.free { background: #dff3e6; color: #135c33; }
-  .dom span.check { background: #fff1cf; color: #7a5600; }
+/* names, voice */
+.cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 18px; }
+.box { border-radius: 24px; padding: 18px 20px; background: #fff; border: 1px solid #efd3c9; }
+.box h3 { font-size: 18px; margin-bottom: 6px; }
+.box p, .box li { font-size: 14.5px; color: #4d3640; }
+.box ul { margin: 0; padding-left: 18px; }
+.box code { font: 600 13px 'Space Grotesk', monospace; background: var(--cream); padding: 1px 6px; border-radius: 6px; }
+.concept { display: grid; grid-template-columns: .8fr 1.2fr; gap: 26px; align-items: center; margin-top: 14px; }
+.concept img { border-radius: 24px; box-shadow: var(--shadow); }
+.todo li { margin-bottom: 8px; }
+footer { text-align: center; color: var(--mut); font-size: 13px; margin-top: 40px; }
 
-  /* ---------- comparison ---------- */
-  .cmp { margin: 64px 0 0; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); overflow: auto; scroll-margin-top: 16px; }
-  .cmp table { border-collapse: collapse; width: 100%; min-width: 820px; font-size: 15px; }
-  .cmp th, .cmp td { padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
-  .cmp thead th { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--mut); }
-  .cmp tbody th { font-weight: 700; width: 20%; }
-  .cmp td.best { background: #f3faf5; font-weight: 700; }
-  .dots { letter-spacing: 2px; color: #c4532d; font-size: 14px; }
-  h2.sec { font: 700 32px/1.15 'Fraunces', serif; margin: 64px 0 14px; }
-  .next { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; margin: 0 0 80px; }
-  .next div { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
-  .next b { display: block; font-size: 17px; margin-bottom: 6px; }
-  .next p { margin: 0; color: var(--mut); font-size: 15px; }
-  .next .n { font: 700 13px/1 'Space Grotesk', sans-serif; color: #c4532d; margin-bottom: 10px; display: block; }
-  footer { color: var(--mut); font-size: 13px; padding: 0 0 50px; }
-
-  @media (max-width: 980px) {
-    .c-head { grid-template-columns: 1fr; padding: 28px 22px 16px; }
-    .c-grid { padding: 6px 16px 22px; grid-template-columns: 1fr 1fr; }
-    .t-icons, .t-card, .t-palette, .t-facts { grid-column: span 2; }
-    .t-notif, .t-type { grid-column: span 1; }
-  }
-  @media (max-width: 620px) {
-    .t-notif, .t-type { grid-column: span 2; }
-    .swatches { grid-template-columns: repeat(3, 1fr); }
-    .pick { grid-template-columns: 1fr; }
-    section.concept { border-radius: 22px; margin-top: 36px; }
-  }
+@media (max-width: 860px) {
+  .hero { grid-template-columns: 1fr; padding: 34px 24px; }
+  .lockup img { height: 78px; }
+  .hero .icons img { width: 96px; height: 96px; border-radius: 22px; }
+  .logos, .swatches { grid-template-columns: repeat(2, 1fr); }
+  .type, .apps, .cols, .concept { grid-template-columns: 1fr; }
+  .apps { max-width: 340px; margin-left: auto; margin-right: auto; }
+  section { padding: 22px; }
+}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header class="top">
-    <p class="kicker">Propuneri · nume și identitate vizuală</p>
-    <h1>Un nume pentru aplicația de fidelitate a cafenelelor</h1>
-    <p class="lead">Nume luate din ce se spune deja la o cafea, cu o mică întorsătură. „Din Partea Casei” rămâne. Două variante noi merg pe ideea de pașaport (ștampile strânse din cafenele diferite), plus încă două expresii. Toate au domeniile libere, inclusiv <b>.com</b>.</p>
-    <div class="why">
-      <div class="warn"><b>De ce nu „Boabe”</b><p><a href="https://boabe.ro" target="_blank" rel="noopener">boabe.ro</a> e deja un magazin de cafea de specialitate. Aceeași industrie, deci <mark>risc de confuzie și de conflict de marcă</mark>.</p></div>
-      <div><b>Ce am căutat</b><p>O expresie pe care o știe orice român, cu emoție și cu legătură directă cu recompensa. Să sune bine și în discuția cu o cafenea, și pe ecranul telefonului.</p></div>
-      <div><b>Ce am verificat</b><p>Domeniile .ro, .com, .app și .cafe (29 decembrie 2026) și aplicațiile existente. Concurent direct, bun de știut: <b>Rebond</b>, o platformă românească de fidelitate pentru cafenele. <mark>Marca nu e verificată încă</mark> la OSIM/EUIPO.</p></div>
+
+<header class="hero">
+  <div>
+    <div class="lockup"><img src="/shared/brand/mark-cream.svg" alt=""><b>Portafiltru</b></div>
+    <p class="tagline">Cafea. Fidelitate. Din partea casei.</p>
+    <div class="meta">
+      <span class="chip">Aplicația clienților: Portafiltru</span>
+      <span class="chip">Aplicația cafenelelor: Portafiltru Casă</span>
+      <span class="chip">portafiltru.ro</span>
     </div>
-    <div class="pick">
-      <svg viewBox="0 0 100 100" aria-hidden="true" id="pick-icon"></svg>
-      <div>
-        <h2>Varianta mea: Drumul Cafelei</h2>
-        <p>Ideea de pașaport, dar cu un nume care sună românesc și elegant, ca „Drumul Vinului” sau „Drumul Mătăsii”. Fiecare cafenea e o oprire pe drumul tău și îți pune o ștampilă. Aplicația îți arată cafenelele bune din oraș ca pe un traseu. Fără diacritice, combinație unică, toate domeniile libere. Iar <b>„din partea casei”</b> rămâne mesajul de la a zecea ștampilă. <a href="#drumulcafelei">Vezi direcția</a></p>
-      </div>
+  </div>
+  <div class="icons">
+    <figure><img src="/shared/brand/icon-square.svg" alt="Iconița Portafiltru">Portafiltru</figure>
+    <figure><img src="/shared/brand/icon-casa.svg" alt="Iconița Portafiltru Casă">Portafiltru Casă</figure>
+  </div>
+</header>
+
+<section class="glass">
+  <div class="kick">Logo</div>
+  <h2>Un P făcut dintr-un portafiltru</h2>
+  <p class="lead">Portafiltrul e piesa espressorului în care stă cafeaua. În logo, coșul lui stă în bucla literei P, iar mânerul devine piciorul literei. Logo-ul are o singură culoare, așa că se poate imprima pe pahare, ștampile sau autocolante.</p>
+  <div class="logos">
+    <div class="tile t-plum"><img src="/shared/brand/mark-cream.svg" alt=""><span>Principal · cremă pe prună</span></div>
+    <div class="tile t-cream"><img src="/shared/brand/mark.svg" alt=""><span>Pe fundal deschis</span></div>
+    <div class="tile t-pink"><img src="/shared/brand/mark.svg" alt=""><span>Portafiltru Casă</span></div>
+    <div class="tile t-wine"><img src="/shared/brand/mark-cream.svg" alt=""><span>Pe vin</span></div>
+  </div>
+  <div class="sizes">
+    <figure><img src="/shared/brand/icon.svg" width="120" alt="">App Store</figure>
+    <figure><img src="/shared/brand/icon.svg" width="64" alt="">Ecranul telefonului</figure>
+    <figure><img src="/shared/brand/favicon.svg" width="32" alt="">Tab browser</figure>
+    <figure><img src="/shared/brand/favicon.svg" width="16" alt="">16 px</figure>
+  </div>
+  <div class="downloads">
+    <a href="/shared/brand/mark.svg" download>mark.svg (prună)</a>
+    <a href="/shared/brand/mark-cream.svg" download>mark-cream.svg</a>
+    <a href="/shared/brand/mark-white.svg" download>mark-white.svg</a>
+    <a href="/shared/brand/icon.svg" download>icon.svg</a>
+    <a href="/shared/brand/icon-casa.svg" download>icon-casa.svg</a>
+    <a href="/icons/icon-512.png" download>icon-512.png</a>
+  </div>
+</section>
+
+<section class="glass">
+  <div class="kick">Culori</div>
+  <h2>Cinci culori, de la espresso la frișcă</h2>
+  <p class="lead">Fundalul aplicației e prună sau cremă roz. Vinul e pentru linkuri și accente pe fundal deschis, rozul pal pentru accente pe fundal închis, iar muștarul doar pentru recompense.</p>
+  <div class="swatches">
+    <div class="sw"><i style="background:#3b1f2b"></i><div><b>Prună</b><code>#3B1F2B</code><small>Fundal închis, text, butoane principale</small></div></div>
+    <div class="sw"><i style="background:#7a2f45"></i><div><b>Vin</b><code>#7A2F45</code><small>Linkuri și accente pe fundal deschis</small></div></div>
+    <div class="sw"><i style="background:#f4b6a6"></i><div><b>Roz pal</b><code>#F4B6A6</code><small>Accente pe prună, cardul, iconița Casă</small></div></div>
+    <div class="sw"><i style="background:#e9c46a"></i><div><b>Muștar</b><code>#E9C46A</code><small>Recompense și momente „din partea casei”</small></div></div>
+    <div class="sw"><i style="background:#fbe9e2"></i><div><b>Cremă roz</b><code>#FBE9E2</code><small>Fundal deschis, text pe prună</small></div></div>
+  </div>
+</section>
+
+<section class="glass">
+  <div class="kick">Font</div>
+  <h2>Space Grotesk, peste tot</h2>
+  <div class="type">
+    <div class="big">Aa Ăă Șș Țț<br>0123</div>
+    <div class="weights">
+      <div style="font-weight:400">Text obișnuit <small>400</small></div>
+      <div style="font-weight:500">Text în aplicație <small>500</small></div>
+      <div style="font-weight:600">Etichete, butoane <small>600</small></div>
+      <div style="font-weight:700">Titluri și logo <small>700</small></div>
     </div>
-    <nav class="jump" aria-label="Direcții">
-      <a href="#drumulcafelei">1 · Drumul Cafelei</a><a href="#dinparteacasei">2 · Din Partea Casei</a><a href="#carnetdecafea">3 · Carnet de Cafea</a><a href="#faccinste">4 · Fac Cinste</a><a href="#laocafea">5 · La o Cafea</a><a href="#comparatie">Comparație</a>
-    </nav>
-  </header>
-
-  <main id="concepts"></main>
-
-  <div class="cmp" id="comparatie">
-    <table>
-      <thead><tr><th>Criteriu</th><th>Drumul Cafelei</th><th>Din Partea Casei</th><th>Carnet de Cafea</th><th>Fac Cinste</th><th>La o Cafea</th></tr></thead>
-      <tbody>
-        <tr><th>Se reține din prima</th><td class="best"><span class="dots">●●●●●</span></td><td class="best"><span class="dots">●●●●●</span></td><td><span class="dots">●●●●○</span></td><td><span class="dots">●●●●○</span></td><td><span class="dots">●●●●○</span></td></tr>
-        <tr><th>Ideea de pașaport</th><td class="best">Da: drum cu opriri și ștampile</td><td>Nu</td><td class="best">Da: carnetul cu ștampile</td><td>Nu</td><td>Parțial: ieșitul la cafea</td></tr>
-        <tr><th>Arată că sunt multe cafenele</th><td class="best">Da</td><td>Nu</td><td class="best">Da</td><td>Nu</td><td>Parțial</td></tr>
-        <tr><th>Legătura cu recompensa</th><td>Prin mesaj: „din partea casei”</td><td class="best">Chiar recompensa</td><td>Ștampilele</td><td class="best">Cafeneaua îți plătește cafeaua</td><td>Nu</td></tr>
-        <tr><th>Cât de profesionist sună</th><td class="best">Foarte</td><td>Bine</td><td class="best">Foarte</td><td>Bine</td><td>Bine</td></tr>
-        <tr><th>Marca</th><td class="best">Combinație unică</td><td>Expresie comună: nume + logo</td><td class="best">Combinație unică</td><td>Expresie comună: nume + logo</td><td>Expresie comună: nume + logo</td></tr>
-        <tr><th>Domenii libere</th><td class="best">.ro .com .app .cafe</td><td class="best">.ro .com .app .cafe</td><td class="best">.ro .com .app .cafe</td><td class="best">.ro .com .app .cafe</td><td class="best">.ro .com .app .cafe</td></tr>
-      </tbody>
-    </table>
   </div>
+  <p class="lead" style="margin-top:16px">Fontul e găzduit de noi, fără Google Fonts la rulare (GDPR), și are toate diacriticele românești. Cafenelele își aleg în continuare fontul cardului și al paginii lor, dintre cele 10 variante.</p>
+</section>
 
-  <h2 class="sec">Pașii următori</h2>
-  <div class="next">
-    <div><span class="n">01</span><b>Alegi numele</b><p>Poate fi și o combinație, de exemplu numele de la una și culorile de la alta.</p></div>
-    <div><span class="n">02</span><b>Verificăm marca</b><p>Căutare la OSIM (România) și EUIPO (UE) pe clasele 9 (aplicații) și 35 (programe de fidelitate). Marca românească e varianta ieftină; cea europeană pornește de la 850 € pentru o clasă.</p></div>
-    <div><span class="n">03</span><b>Iei domeniile</b><p>.ro și .com imediat după ce alegi, plus conturile de Instagram și TikTok cu același nume.</p></div>
-    <div><span class="n">04</span><b>Schimb eu numele peste tot</b><p>Logo, iconițe, culori, ecranul de pornire, cardul, prezentarea și demo-ul.</p></div>
+<section class="glass">
+  <div class="kick">Aplicația</div>
+  <h2>Stilul din iOS 26: sticlă, bule, meniu care plutește</h2>
+  <p class="lead">Suprafețele sunt de sticlă translucidă peste un fundal cald, cu colțuri mari și butoane în formă de pastilă. Meniul de jos plutește, iar codul QR are un buton rotund separat, mereu la îndemână. Aplicația are temă deschisă și temă închisă.</p>
+  <div class="apps">
+    <div>
+      <div class="phone"><div class="scr dark">
+        <h4>Salut, Maria</h4><p class="sub">Încă 3 până la o cafea din partea casei.</p>
+        <div class="card"><div class="row"><span>Cafeneaua Demo</span><span>7/10</span></div>
+          <div class="beans"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div></div>
+        <div class="gl"><b>Arată codul la casă</b><br><span style="opacity:.75">PF-104512</span></div>
+        <div class="tabbar"><div class="tabs"><span class="on">Carduri</span><span>Descoperă</span><span>Cont</span></div><div class="qr">QR</div></div>
+      </div></div>
+      <p class="cap">Portofelul, temă închisă</p>
+    </div>
+    <div>
+      <div class="phone"><div class="scr light">
+        <h4>Descoperă</h4><p class="sub">Cafenele din Portafiltru</p>
+        <div class="gl"><b>Ceașca Albastră</b><br><span style="opacity:.75">București · ★ 4,8</span></div>
+        <div class="gl"><b>Cafeneaua Demo</b><br><span style="opacity:.75">Brașov · ★ 4,7</span></div>
+        <div class="gl"><b>Oferte pentru tine</b><br><span style="opacity:.75">5 lei reducere la ciocolata caldă</span></div>
+        <div class="tabbar"><div class="tabs"><span>Carduri</span><span class="on">Descoperă</span><span>Cont</span></div><div class="qr">QR</div></div>
+      </div></div>
+      <p class="cap">Descoperă, temă deschisă</p>
+    </div>
+    <div>
+      <div class="phone"><div class="scr light reward">
+        <div class="sun"><img src="/shared/brand/mark.svg" alt=""></div>
+        <h4>Cafeaua e din partea casei!</h4>
+        <p style="opacity:.75">Ai strâns 10 ștampile la Cafeneaua Demo.</p>
+        <span class="pill-btn" style="margin:22px 10px 0">Arată la casă</span>
+      </div></div>
+      <p class="cap">Recompensa, cu muștar</p>
+    </div>
   </div>
-  <footer>Schițe de lucru: culorile, fonturile și iconițele se finisează după ce alegi direcția. Domeniile .ro marcate „pare liber” nu au DNS; le confirm înainte de cumpărare.</footer>
+</section>
+
+<section class="glass">
+  <div class="kick">Nume și ton</div>
+  <h2>Cum vorbim</h2>
+  <div class="cols">
+    <div class="box"><h3>Numele</h3><ul>
+      <li><b>Portafiltru</b>: aplicația clienților (App Store, Google Play)</li>
+      <li><b>Portafiltru Casă</b>: aplicația personalului și consola cafenelei</li>
+      <li>ID-uri: <code>ro.portafiltru.app</code>, <code>ro.portafiltru.casa</code></li>
+      <li>Codul clientului: <code>PF-123456</code></li></ul></div>
+    <div class="box"><h3>Tonul</h3><ul>
+      <li>Cald și scurt, ca un barista care te știe.</li>
+      <li>„Din partea casei” e momentul recompensei, nu un slogan pus peste tot.</li>
+      <li>Fără jargon tehnic față de clienți și cafenele.</li></ul></div>
+    <div class="box"><h3>Fraze-cheie</h3><ul>
+      <li>Cafea. Fidelitate. Din partea casei.</li>
+      <li>Un singur cod pentru toate cafenelele tale.</li>
+      <li>Cafeaua e din partea casei!</li></ul></div>
+  </div>
+</section>
+
+<section class="glass">
+  <div class="kick">De unde am pornit</div>
+  <div class="concept">
+    <img src="concept.jpg" alt="Planșa inițială Portafiltru: logo, culori, font, iconițe și trei ecrane">
+    <div>
+      <h2>Planșa ta, devenită sistem</h2>
+      <p class="lead">Logo-ul a fost redesenat vectorial, ca să rămână clar și la 16 px. Paleta și fontul au intrat în aplicații, iconițe, ecranele de pornire, emailuri, demo și prezentare.</p>
+      <h3 style="margin:18px 0 8px">Ce mai e de făcut</h3>
+      <ul class="todo">
+        <li>Verificarea mărcii „Portafiltru” la OSIM și EUIPO (clasele 9 și 35), apoi depunerea.</li>
+        <li>Cumpărarea domeniilor: portafiltru.ro (pare liber), .com, .app și .cafe (libere la verificare).</li>
+        <li>Mutarea aplicației pe portafiltru.ro, după cumpărarea domeniului.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>Portafiltru · ghid de identitate vizuală</footer>
 </div>
-
-<script>
-const BEAN = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><ellipse cx="12" cy="12" rx="7" ry="9.5" transform="rotate(-30 12 12)"/><path d="M8.2 5.8c3.6 2.2 4.2 7.6 7.6 12.4" stroke="var(--c-stamp)" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>';
-
-function ring(cx, cy, r, n, dot, col, big) {
-  let s = '';
-  for (let i = 0; i < n; i++) {
-    const a = -Math.PI / 2 + (i / n) * Math.PI * 2;
-    const last = i === n - 1 && big;
-    s += '<circle cx="' + (cx + r * Math.cos(a)).toFixed(2) + '" cy="' + (cy + r * Math.sin(a)).toFixed(2) + '" r="' + (last ? dot * 1.5 : dot) + '" fill="' + col + '"/>';
-  }
-  return s;
-}
-const bg = c => '<rect width="100" height="100" rx="23" fill="' + c + '"/>';
-const ICONS = {
-  // A route with stops, the last one is the café.
-  drumulcafelei: (b, path, stop, end) => bg(b) +
-    '<path d="M24 74C42 74 34 50 52 50S64 28 76 28" stroke="' + path + '" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="1 9"/>' +
-    '<circle cx="24" cy="74" r="6" fill="' + stop + '"/><circle cx="52" cy="50" r="6" fill="' + stop + '"/>' +
-    '<circle cx="76" cy="28" r="11" fill="' + end + '"/><ellipse cx="76" cy="28" rx="4" ry="5.5" transform="rotate(-30 76 28)" fill="' + b + '"/>',
-  // A small booklet with a round stamp.
-  carnetdecafea: (b, page, stamp, line) => bg(b) +
-    '<rect x="26" y="20" width="44" height="60" rx="6" fill="' + page + '" transform="rotate(-6 48 50)"/>' +
-    '<path d="M32 30h26M32 37h18" stroke="' + line + '" stroke-width="3" stroke-linecap="round" transform="rotate(-6 48 50)" opacity=".5"/>' +
-    '<circle cx="60" cy="60" r="15" fill="none" stroke="' + stamp + '" stroke-width="3.5"/><circle cx="60" cy="60" r="9.5" fill="none" stroke="' + stamp + '" stroke-width="2" stroke-dasharray="2 2.5"/>' +
-    '<ellipse cx="60" cy="60" rx="3.2" ry="4.4" transform="rotate(-30 60 60)" fill="' + stamp + '"/>',
-  // A roof over a cup: "on the house".
-  dinparteacasei: (b, roof, cup) => bg(b) +
-    '<path d="M24 49L50 27l26 22" stroke="' + roof + '" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
-    '<path d="M33 54h32v5a14 14 0 0 1-14 14h-4a14 14 0 0 1-14-14z" fill="' + cup + '"/>' +
-    '<path d="M65 57h2.5a5.5 5.5 0 0 1 0 11H64" stroke="' + cup + '" stroke-width="4" fill="none"/>',
-  // Two cups raised toward each other: a treat.
-  faccinste: (b, c1, c2) => bg(b) +
-    '<g transform="rotate(-12 38 58)"><path d="M22 46h30v8a15 15 0 0 1-15 15h0a15 15 0 0 1-15-15z" fill="' + c1 + '"/><path d="M22 50h-3a6 6 0 0 0 0 12h4" stroke="' + c1 + '" stroke-width="4" fill="none"/><rect x="18" y="72" width="38" height="4" rx="2" fill="' + c1 + '"/></g>' +
-    '<g transform="rotate(12 62 58)"><path d="M48 46h30v8a15 15 0 0 1-15 15h0a15 15 0 0 1-15-15z" fill="' + c2 + '"/><path d="M78 50h3a6 6 0 0 1 0 12h-4" stroke="' + c2 + '" stroke-width="4" fill="none"/><rect x="44" y="72" width="38" height="4" rx="2" fill="' + c2 + '"/></g>' +
-    '<path d="M50 24v9M40 28l4 7M60 28l-4 7" stroke="' + c2 + '" stroke-width="3.5" stroke-linecap="round"/>',
-  // Two cups seen from above, side by side: meeting for coffee.
-  laocafea: (b, c1, c2) => bg(b) +
-    '<circle cx="39" cy="50" r="19" fill="' + c1 + '"/><circle cx="61" cy="50" r="19" fill="' + c2 + '" fill-opacity=".92"/>' +
-    '<circle cx="39" cy="50" r="11" fill="none" stroke="' + b + '" stroke-width="3" opacity=".45"/><circle cx="61" cy="50" r="11" fill="none" stroke="' + b + '" stroke-width="3" opacity=".45"/>'
-};
-const icon = (svg, label) => '<svg viewBox="0 0 100 100" role="img" aria-label="' + label + '">' + svg + '</svg>';
-
-const C = [
-  {
-    id: 'drumulcafelei', name: 'Drumul Cafelei', rec: true, word: 'drumul cafelei',
-    tagline: 'Fiecare cafenea, o ștampilă pe drumul tău.',
-    meaning: 'Ca <b>„Drumul Vinului”</b> sau <b>„Drumul Mătăsii”</b>: cafenelele bune din oraș sunt opririle de pe drum, iar aplicația e pașaportul tău. Fiecare cafenea îți pune ștampila ei, iar la a zecea, cafeaua e din partea casei.',
-    v: { bg: '#0f3d3e', ink: '#fbf4e6', word: '#ead9b8', surface: '#fbf4e6', sink: '#0f3d3e', acc: '#b8562f', onacc: '#fff', wfont: "'DM Serif Display'", wweight: 400, wspace: '-.015em', wsize: 'clamp(54px, 8vw, 104px)', tfont: "'DM Serif Display'", home: 'linear-gradient(160deg,#2b6b6a,#082526)',
-      cardbg: '#fbf4e6', cardink: '#0f3d3e', stamp: '#b8562f', onstamp: '#fbf4e6' },
-    icons: [ICONS.drumulcafelei('#0f3d3e', '#ead9b8', '#ead9b8', '#b8562f'), ICONS.drumulcafelei('#b8562f', '#fbf4e6', '#fbf4e6', '#0f3d3e')],
-    palette: [['Petrol închis', '#0F3D3E'], ['Nisip', '#EAD9B8'], ['Rugină', '#B8562F'], ['Hârtie', '#FBF4E6'], ['Cerneală', '#1A1A1A']],
-    type: ['DM Serif Display', 'logo și titluri, aer de ghid de călătorie'],
-    notif: ['O oprire nouă pe drumul tău', 'Ai trecut pe la Ceașca Albastră. Prima ștampilă e pe card.'],
-    domains: [['drumulcafelei.ro', 'check', 'pare liber'], ['drumulcafelei.com', 'free'], ['drumulcafelei.app', 'free'], ['drumulcafelei.cafe', 'free']],
-    pros: ['Ideea de pașaport, într-un nume românesc elegant', 'Arată din prima că sunt multe cafenele, nu una', 'Combinație unică și fără diacritice'],
-    cons: ['Nu spune direct „gratis”: asta face mesajul „din partea casei”', 'Două cuvinte, 13 litere: pe unele telefoane numele se taie sub iconiță']
-  },
-  {
-    id: 'dinparteacasei', name: 'Din Partea Casei', word: 'din partea casei',
-    tagline: 'Cafeaua ta preferată, din când în când gratis.',
-    meaning: 'Cea mai iubită expresie din orice cafenea. Promite direct recompensa și toată lumea o înțelege fără explicații. Direcție caldă, de ospitalitate clasică.',
-    v: { bg: '#17362f', ink: '#efe6d6', word: '#efe6d6', surface: '#efe6d6', sink: '#17362f', acc: '#c8a15a', onacc: '#17362f', wfont: "'Fraunces'", wweight: 700, wspace: '-.02em', wsize: 'clamp(50px, 7.4vw, 96px)', tfont: "'Fraunces'", home: 'linear-gradient(160deg,#2f5d52,#0f241f)',
-      cardbg: '#17362f', cardink: '#efe6d6', stamp: '#c8a15a', onstamp: '#17362f' },
-    icons: [ICONS.dinparteacasei('#17362f', '#c8a15a', '#efe6d6'), ICONS.dinparteacasei('#c8a15a', '#17362f', '#fff8ea')],
-    palette: [['Verde închis', '#17362F'], ['Alamă', '#C8A15A'], ['Cremă', '#EFE6D6'], ['Vișiniu', '#7E2B2B'], ['Gri cald', '#8C8577']],
-    type: ['Fraunces', 'logo și titluri, serif clasic'],
-    notif: ['Asta e din partea casei', 'Cardul tău de la Cafeneaua Demo e plin. Arată codul la casă.'],
-    domains: [['dinparteacasei.ro', 'check', 'pare liber'], ['dinparteacasei.com', 'free'], ['dinparteacasei.app', 'free'], ['dinparteacasei.cafe', 'free']],
-    pros: ['Toată lumea știe ce înseamnă', 'Emoție pozitivă imediată: ceva gratis', 'Toate domeniile libere'],
-    cons: ['Trei cuvinte: sub iconiță se taie („Din Partea…”)', 'Expresie comună: marca se înregistrează ca nume + logo']
-  },
-  {
-    id: 'carnetdecafea', name: 'Carnet de Cafea', word: 'carnet de cafea',
-    tagline: 'Ștampilele de la toate cafenelele tale, într-un singur carnet.',
-    meaning: 'Pașaportul, în varianta lui românească și caldă: un <b>carnet</b> în care fiecare cafenea își pune ștampila. Aduce aminte de carnetele de ștampile de hârtie, dar e mereu în telefon și nu se pierde.',
-    v: { bg: '#f7f1e3', ink: '#1e2a44', word: '#1e2a44', surface: '#ffffff', sink: '#1e2a44', acc: '#c2412d', onacc: '#fff', wfont: "'Lora'", wweight: 700, wspace: '-.02em', wsize: 'clamp(50px, 7.4vw, 96px)', tfont: "'Lora'", home: 'linear-gradient(160deg,#d9b98f,#8a6a45)',
-      cardbg: '#1e2a44', cardink: '#f7f1e3', stamp: '#c2412d', onstamp: '#f7f1e3' },
-    icons: [ICONS.carnetdecafea('#1e2a44', '#f7f1e3', '#c2412d', '#1e2a44'), ICONS.carnetdecafea('#c2412d', '#f7f1e3', '#1e2a44', '#1e2a44')],
-    palette: [['Cerneală', '#1E2A44'], ['Roșu ștampilă', '#C2412D'], ['Hârtie', '#F7F1E3'], ['Kraft', '#C9A27A'], ['Verde', '#3E6B48']],
-    type: ['Lora', 'logo și titluri, serif de carte'],
-    notif: ['Ștampilă nouă în carnet', 'Cafeneaua Demo: 7 din 10. Încă 3 și cafeaua e din partea casei.'],
-    domains: [['carnetdecafea.ro', 'check', 'pare liber'], ['carnetdecafea.com', 'free'], ['carnetdecafea.app', 'free'], ['carnetdecafea.cafe', 'free']],
-    pros: ['Cel mai aproape de ideea de pașaport cu ștampile', 'Nostalgic și premium în același timp', 'Combinație unică, fără diacritice'],
-    cons: ['„Carnet” poate suna puțin a școală', 'Trei cuvinte: sub iconiță se taie']
-  },
-  {
-    id: 'faccinste', name: 'Fac Cinste', word: 'fac cinste',
-    tagline: 'Azi face casa cinste.',
-    meaning: '<b>„Fac eu cinste”</b> = îți plătesc eu cafeaua. Aplicația e locul unde cafenelele fac cinste clienților care revin. Și are un al doilea sens: <b>cinste</b> înseamnă și onoare, corectitudine.',
-    v: { bg: '#3b1f2b', ink: '#fbe9e2', word: '#f4b6a6', surface: '#fbe9e2', sink: '#3b1f2b', acc: '#f4b6a6', onacc: '#3b1f2b', wfont: "'Space Grotesk'", wweight: 700, wspace: '-.045em', tfont: "'Space Grotesk'", home: 'linear-gradient(160deg,#8a3d55,#2a1520)',
-      cardbg: '#f4b6a6', cardink: '#3b1f2b', stamp: '#3b1f2b', onstamp: '#fbe9e2' },
-    icons: [ICONS.faccinste('#3b1f2b', '#f4b6a6', '#e9c46a'), ICONS.faccinste('#f4b6a6', '#3b1f2b', '#7a2f45')],
-    palette: [['Prună', '#3B1F2B'], ['Roz pal', '#F4B6A6'], ['Muștar', '#E9C46A'], ['Vin', '#7A2F45'], ['Cremă roz', '#FBE9E2']],
-    type: ['Space Grotesk', 'logo și titluri, modern'],
-    notif: ['Azi face casa cinste', 'Ai 10 ștampile la Cafeneaua Demo. Cafeaua de azi e gratis.'],
-    domains: [['faccinste.ro', 'check', 'pare liber'], ['faccinste.com', 'free'], ['faccinste.app', 'free'], ['faccinste.cafe', 'free']],
-    pros: ['Expresie pe care o spune toată lumea, cu dublu sens', 'Scurtă: două cuvinte, 10 litere', 'Merge și pentru alte localuri, nu doar cafenele'],
-    cons: ['„Fac cinste” se spune des și la băutură: logo-ul cu cești ține clar legătura cu cafeaua', 'Expresie comună: marca se înregistrează ca nume + logo']
-  },
-  {
-    id: 'laocafea', name: 'La o Cafea', word: 'la o cafea',
-    tagline: 'Hai la o cafea. Știm noi unde.',
-    meaning: '<b>„Hai la o cafea”</b> e invitația românească universală. Aplicația te duce la cafenelele bune din oraș și le răsplătește pe cele în care revii. Direcție socială, prietenoasă.',
-    v: { bg: '#fff3dc', ink: '#2a1b14', word: '#2a1b14', surface: '#ffffff', sink: '#2a1b14', acc: '#2e6e73', onacc: '#fff', wfont: "'Manrope'", wweight: 800, wspace: '-.05em', tfont: "'Manrope'", home: 'linear-gradient(160deg,#f4c25a,#c4532d)',
-      cardbg: '#2e6e73', cardink: '#fff3dc', stamp: '#f2b33d', onstamp: '#2a1b14' },
-    icons: [ICONS.laocafea('#2a1b14', '#f2b33d', '#c4532d'), ICONS.laocafea('#2e6e73', '#fff3dc', '#f2b33d')],
-    palette: [['Espresso', '#2A1B14'], ['Muștar', '#F2B33D'], ['Terracotă', '#C4532D'], ['Petrol', '#2E6E73'], ['Lapte', '#FFF3DC']],
-    type: ['Manrope ExtraBold', 'același font ca aplicația'],
-    notif: ['Hai la o cafea?', 'Mai ai 3 ștampile la Cafeneaua Demo până la o cafea din partea casei.'],
-    domains: [['laocafea.ro', 'check', 'pare liber'], ['laocafea.com', 'free'], ['laocafea.app', 'free'], ['laocafea.cafe', 'free']],
-    pros: ['Cea mai naturală expresie din viața de zi cu zi', 'Notificările se scriu singure: „Hai la o cafea?”', 'Domenii scurte, toate libere'],
-    cons: ['Nu spune nimic despre recompensă', 'Expresie foarte comună: marca se înregistrează ca nume + logo']
-  }
-];
-
-function cardHtml(c) {
-  const on = 7;
-  const stamps = Array.from({ length: 10 }, (_, i) => '<span class="' + (i < on ? 'on' : '') + '">' + (i < on ? BEAN : '') + '</span>').join('');
-  return '<div class="lcard">' +
-    '<div class="row"><div class="cafe">Cafeneaua Demo<small>Str. Republicii 12, Brașov</small></div><div class="count">' + on + '/10</div></div>' +
-    '<div class="stamps">' + stamps + '</div>' +
-    '<div class="foot"><span>Încă 3 până la o cafea din partea casei</span><span class="brandmark">' + c.word + '</span></div></div>';
-}
-
-const main = document.getElementById('concepts');
-const MAP = { bg: '--c-bg', ink: '--c-ink', word: '--c-word', surface: '--c-surface', sink: '--c-sink', acc: '--c-acc', onacc: '--c-onacc', wfont: '--c-wfont', wweight: '--c-wweight', wspace: '--c-wspace', wspace2: '--c-wspace2', wsize: '--c-wsize', case: '--c-case', tfont: '--c-tfont', home: '--c-home', cardbg: '--c-cardbg', cardink: '--c-cardink', stamp: '--c-stamp', onstamp: '--c-onstamp' };
-C.forEach((c, n) => {
-  const s = document.createElement('section');
-  s.className = 'concept'; s.id = c.id;
-  for (const k in MAP) if (c.v[k] != null) s.style.setProperty(MAP[k], c.v[k]);
-  const homeIcons = ['<i></i>', '<i></i>', icon(c.icons[0], c.name), '<i></i>', '<i></i>', '<i></i>', '<i></i>', icon(c.icons[1], c.name + ' pentru cafenele')].join('');
-  s.innerHTML =
-    '<div class="c-head"><div>' +
-      '<p class="c-num">Direcția ' + (n + 1) + (c.rec ? ' <span class="rec">Recomandat</span>' : '') + '</p>' +
-      '<h2 class="word">' + c.word + '</h2>' +
-      '<p class="tagline">' + c.tagline + '</p></div>' +
-      '<p class="meaning">' + c.meaning + '</p></div>' +
-    '<div class="c-grid">' +
-      '<div class="tile t-icons"><h3>Iconițe</h3><div class="icons">' +
-        '<figure>' + icon(c.icons[0], c.name) + '<figcaption>' + c.name + '<span>pentru clienți</span></figcaption></figure>' +
-        '<figure>' + icon(c.icons[1], c.name + ' pentru cafenele') + '<figcaption>' + c.name + '<span>pentru cafenele</span></figcaption></figure></div>' +
-        '<div class="homescreen" aria-hidden="true">' + homeIcons + '</div></div>' +
-      '<div class="tile t-card"><h3>Cardul de fidelitate</h3>' + cardHtml(c) + '<p class="card-note">Fiecare cafenea își păstrează culorile ei pe card. Asta e varianta implicită a mărcii.</p></div>' +
-      '<div class="tile t-notif"><h3>Notificare</h3><div class="lock"><div class="clock">9:41</div><div class="notif"><div class="nh">' + icon(c.icons[0], '') + '<b>' + c.name + '</b><time>acum</time></div><strong>' + c.notif[0] + '</strong>' + c.notif[1] + '</div></div></div>' +
-      '<div class="tile t-palette"><h3>Culori</h3><div class="swatches">' + c.palette.map(([nm, hex]) => '<div class="sw"><div style="background:' + hex + '"></div><p><b>' + nm + '</b><code>' + hex + '</code></p></div>').join('') + '</div></div>' +
-      '<div class="tile t-type"><h3>Fonturi</h3><p class="type-big">' + c.word.split(' ')[0] + ' Aa 10</p><p class="type-meta">' + c.type[0] + ' · ' + c.type[1] + '</p><p class="type-body">Manrope pentru textul din aplicație: clar și ușor de citit pe telefon.</p></div>' +
-      '<div class="tile t-facts"><h3>Domenii și verdict</h3><div class="dom">' + c.domains.map(([d, st, lab]) => '<span class="' + st + '">' + d + (lab ? ' · ' + lab : '') + '</span>').join('') + '</div>' +
-        '<ul class="facts">' + c.pros.map(p => '<li data-i="+">' + p + '</li>').join('') + c.cons.map(p => '<li data-i="−">' + p + '</li>').join('') + '</ul></div>' +
-    '</div>';
-  main.appendChild(s);
-});
-document.getElementById('pick-icon').innerHTML = C[0].icons[0];
-</script>
 </body>
 </html>

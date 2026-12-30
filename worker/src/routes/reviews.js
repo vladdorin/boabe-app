@@ -115,7 +115,7 @@ export async function hideReviewRoute(io, request) {
 }
 
 // One report per user and review: cafes/{cafeId}/reviews/{uid}/reports/{reporterUid} (no client access).
-// The review keeps reportCount so the Boabe console can sort what to look at first.
+// The review keeps reportCount so the Portafiltru console can sort what to look at first.
 export async function reportReviewRoute(io, request) {
   const user = await requireUser(io, request);
   const body = await readJson(request);

@@ -1,4 +1,4 @@
-// Applies the Boabe settings to the generated iOS and Android projects. Idempotent; scripts/build-native.sh
+// Applies the Portafiltru settings to the generated iOS and Android projects. Idempotent; scripts/build-native.sh
 // runs it before every sync, so it is also what to run after `npx cap add ios|android` recreates a platform.
 //   node native/setup-platforms.cjs <boabe|casa>      env LINK_HOST (default: host of APP_URL)
 const fs = require('fs');
@@ -34,8 +34,8 @@ function ios() {
     ? ['UIInterfaceOrientationPortrait']
     : ['UIInterfaceOrientationPortrait', 'UIInterfaceOrientationLandscapeLeft', 'UIInterfaceOrientationLandscapeRight']);
   if (!CUSTOMER) {
-    set('NSCameraUsageDescription', 'string', '"Boabe Casă folosește camera ca să scaneze codul QR al clientului la casă și ca să faci poze pentru pagina cafenelei."');
-    set('NSPhotoLibraryUsageDescription', 'string', '"Boabe Casă îți deschide pozele ca să alegi imagini pentru pagina, meniul și cardul cafenelei."');
+    set('NSCameraUsageDescription', 'string', '"Portafiltru Casă folosește camera ca să scaneze codul QR al clientului la casă și ca să faci poze pentru pagina cafenelei."');
+    set('NSPhotoLibraryUsageDescription', 'string', '"Portafiltru Casă îți deschide pozele ca să alegi imagini pentru pagina, meniul și cardul cafenelei."');
   }
 
   // Entitlements: push for both; Sign in with Apple and universal links only in the customer app.
@@ -155,13 +155,16 @@ function android() {
   write(mf, m);
 
   write(path.join(main, 'res/values/boabe_colors.xml'),
-    '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="boabe_accent">#ff5a36</color>\n</resources>\n');
-  // Small monochrome icon (white bean on transparent), as Android requires for the status bar.
+    '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="boabe_accent">#7a2f45</color>\n</resources>\n');
+  // Small monochrome icon (white Portafiltru P on transparent, the basket cut out), as Android requires for the status bar.
   write(path.join(main, 'res/drawable/ic_stat_boabe.xml'), `<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp" android:height="24dp" android:viewportWidth="32" android:viewportHeight="32">
-    <group android:rotation="-28" android:pivotX="16" android:pivotY="16">
-        <path android:fillColor="#FFFFFFFF" android:pathData="M16,2a10,14 0 1,0 0.01,0z" />
+    android:width="24dp" android:height="24dp" android:viewportWidth="642" android:viewportHeight="642">
+    <group android:translateX="-330" android:translateY="-328">
+        <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
+            android:pathData="M415,340H676A214,214 0 0,1 676,768H560L415,832Z M454,486Q454,462 520,462H724Q790,462 790,486V578H756C748,622 718,646 664,646H580C526,646 496,622 488,578H454Z" />
+        <path android:fillColor="#FFFFFFFF" android:pathData="M512,632L580,656L555,750L468,730Z" />
+        <path android:fillColor="#FFFFFFFF" android:pathData="M472,730L554,750L518,912A54,54 0 0,1 410,892L454,752Q460,734 472,730Z" />
     </group>
 </vector>
 `);

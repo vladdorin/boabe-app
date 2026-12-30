@@ -1,5 +1,5 @@
-// Boabe: shared browser helpers (classic script, no build). Defines window.Boabe.
-// Used by the customer app (/), the staff app (/staff/) and the Boabe console (/admin/).
+// Portafiltru: shared browser helpers (classic script, no build). Defines window.Boabe.
+// Used by the customer app (/), the staff app (/staff/) and the Portafiltru console (/admin/).
 // Contract: ARCHITECTURE.md. The offer rules are copied in worker/src/lib/offers.js: keep both the same.
 (function () {
   'use strict';
@@ -367,7 +367,7 @@
   function newCustomerCode() {
     const n = new Uint32Array(1);
     crypto.getRandomValues(n);
-    return 'BOA-' + String(100000 + (n[0] % 900000));
+    return 'PF-' + String(100000 + (n[0] % 900000));
   }
 
   window.Boabe = {

@@ -1,4 +1,4 @@
-// Boabe DEMO: a stand-in for the Firebase compat SDK (app, auth, firestore) that keeps everything
+// Portafiltru DEMO: a stand-in for the Firebase compat SDK (app, auth, firestore) that keeps everything
 // in this browser's localStorage, plus fake answers for the Worker's /api/* routes.
 // Used only by the demo build (scripts/build-demo.sh), which puts this file in place of
 // /shared/vendor/firebase-app-compat.js and injects demo/seed.json (exported from the real seed).
@@ -811,7 +811,7 @@
   function toast(msg) {
     const show = () => {
       let t = document.getElementById('bdemo-toast');
-      if (!t) { t = document.createElement('div'); t.id = 'bdemo-toast'; t.setAttribute('role', 'status'); t.style.cssText = 'position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:2147483001;max-width:min(440px,calc(100vw - 24px));background:#2a1a13;color:#fff;font:600 14px/1.4 system-ui,sans-serif;padding:12px 16px;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.35)'; document.body.appendChild(t); }
+      if (!t) { t = document.createElement('div'); t.id = 'bdemo-toast'; t.setAttribute('role', 'status'); t.style.cssText = 'position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:2147483001;max-width:min(440px,calc(100vw - 24px));background:#3b1f2b;color:#fff;font:600 14px/1.4 system-ui,sans-serif;padding:12px 16px;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.35)'; document.body.appendChild(t); }
       t.textContent = msg; t.hidden = false;
       clearTimeout(toast._t); toast._t = setTimeout(() => { t.hidden = true; }, 6000);
     };
@@ -831,7 +831,7 @@
     const groups = { client: [], staff: [], admin: [] };
     for (const uid of Object.keys(state.users)) {
       const u = state.users[uid];
-      if (getDoc('platformAdmins/' + uid)) groups.admin.push({ uid, email: u.email, title: u.name || 'Echipa Boabe', note: 'Consola Boabe' });
+      if (getDoc('platformAdmins/' + uid)) groups.admin.push({ uid, email: u.email, title: u.name || 'Echipa Portafiltru', note: 'Consola Portafiltru' });
       const ix = getDoc('staffIndex/' + uid);
       if (ix) { const cafe = getDoc('cafes/' + ix.cafeId) || {}; groups.staff.push({ uid, email: u.email, title: (ROLE_LABEL[ix.role] || ix.role) + ' · ' + (u.name || ''), note: cafe.name || '', cafe: cafe.name || '', role: ix.role }); }
       const doc = getDoc('users/' + uid);
@@ -850,15 +850,15 @@
   function banner() {
     if (EMBED || document.getElementById('bdemo')) return;
     const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const css = `#bdemo{position:fixed;z-index:2147483000;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));font:14px/1.4 system-ui,-apple-system,sans-serif;color:#fff}
-#bdemo>button{background:#ff5a36;color:#fff;border:0;border-radius:999px;padding:8px 14px;font-weight:800;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.3);cursor:pointer;min-height:44px}
-#bdemo .p{display:none;position:absolute;right:0;bottom:54px;width:min(350px,calc(100vw - 24px));max-height:min(620px,calc(100vh - 170px));overflow:auto;background:#2a1a13;border-radius:16px;padding:14px;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+    const css = `#bdemo{position:fixed;z-index:2147483000;right:12px;bottom:calc(112px + env(safe-area-inset-bottom,0px));font:14px/1.4 system-ui,-apple-system,sans-serif;color:#fff}
+#bdemo>button{background:#7a2f45;color:#fff;border:0;border-radius:999px;padding:8px 14px;font-weight:800;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.3);cursor:pointer;min-height:44px}
+#bdemo .p{display:none;position:absolute;right:0;bottom:54px;width:min(350px,calc(100vw - 24px));max-height:min(620px,calc(100vh - 170px));overflow:auto;background:#3b1f2b;border-radius:16px;padding:14px;box-shadow:0 12px 30px rgba(0,0,0,.4)}
 #bdemo.open .p{display:block}#bdemo .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}#bdemo .hd b{font-size:15px}
-#bdemo .hd a{color:#ffb38f;font-weight:700;font-size:13px;text-decoration:none}#bdemo p{margin:0 0 10px;color:#e7dbd3;font-size:13px}
-#bdemo h4{margin:12px 0 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#ffb38f}#bdemo h5{margin:8px 0 0;font-size:12px;color:#cbb8ad;font-weight:700}
+#bdemo .hd a{color:#f4b6a6;font-weight:700;font-size:13px;text-decoration:none}#bdemo p{margin:0 0 10px;color:#fbe9e2;font-size:13px}
+#bdemo h4{margin:12px 0 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#f4b6a6}#bdemo h5{margin:8px 0 0;font-size:12px;color:#d0b4bd;font-weight:700}
 #bdemo .a{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-top:1px solid rgba(255,255,255,.1)}
-#bdemo .a span{font-size:13px;min-width:0}#bdemo .a small{display:block;color:#cbb8ad;overflow-wrap:anywhere}#bdemo .a.on span{color:#ffb38f}
-#bdemo .a button,#bdemo .r{background:#fff;color:#2a1a13;border:0;border-radius:8px;padding:6px 10px;font-weight:800;cursor:pointer;min-height:36px;flex:none}
+#bdemo .a span{font-size:13px;min-width:0}#bdemo .a small{display:block;color:#d0b4bd;overflow-wrap:anywhere}#bdemo .a.on span{color:#f4b6a6}
+#bdemo .a button,#bdemo .r{background:#fff;color:#3b1f2b;border:0;border-radius:8px;padding:6px 10px;font-weight:800;cursor:pointer;min-height:36px;flex:none}
 #bdemo .r{margin-top:12px;width:100%;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.3)}`;
     const g = accountGroups();
     const cur = auth.currentUser && auth.currentUser.uid;
@@ -868,10 +868,10 @@
     const el = document.createElement('div'); el.id = 'bdemo';
     el.innerHTML = '<style>' + css + '</style><button type="button" aria-expanded="false">Demo · conturi</button><div class="p" role="dialog" aria-label="Conturi demo">' +
       '<div class="hd"><b>Versiune demo</b><span><a href="/vitrina/">Vitrina</a> · <a href="/prezentare/" target="_blank" rel="noopener">Prezentare ↗</a></span></div>' +
-      '<p>Datele sunt de exemplu și stau doar în acest browser. Deschide clientul și Boabe Casă în tab-uri diferite ca să vezi schimbările live. Parola pentru toate conturile: <b>' + esc(PASSWORD) + '</b></p>' +
-      '<h4>Client · aplicația Boabe</h4>' + g.client.map(a => row(a, 'client')).join('') +
-      '<h4>Boabe Casă · personalul cafenelei</h4>' + staffHtml +
-      '<h4>Admin Boabe</h4>' + g.admin.map(a => row(a, 'admin')).join('') +
+      '<p>Datele sunt de exemplu și stau doar în acest browser. Deschide clientul și Portafiltru Casă în tab-uri diferite ca să vezi schimbările live. Parola pentru toate conturile: <b>' + esc(PASSWORD) + '</b></p>' +
+      '<h4>Client · aplicația Portafiltru</h4>' + g.client.map(a => row(a, 'client')).join('') +
+      '<h4>Portafiltru Casă · personalul cafenelei</h4>' + staffHtml +
+      '<h4>Admin Portafiltru</h4>' + g.admin.map(a => row(a, 'admin')).join('') +
       '<button type="button" class="r">Resetează demo-ul</button></div>';
     document.body.appendChild(el);
     const toggle = el.querySelector(':scope>button');

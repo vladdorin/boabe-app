@@ -1,4 +1,4 @@
-// Boabe: café page and loyalty card v2 renderer (classic script, no build). Defines window.BoabePage.
+// Portafiltru: café page and loyalty card v2 renderer (classic script, no build). Defines window.BoabePage.
 // Needs /shared/boabe.js (window.Boabe) loaded first, and /shared/page.css for the styles (all under .bp / .bpc).
 // Used by the customer app (real page) and the staff console (live preview, editor forms from SECTION_TYPES).
 // Contract: ARCHITECTURE.md, "Versiunea 2". Page and menu content is untrusted: every text goes through esc(),
@@ -875,7 +875,7 @@
     const jumps = blocks.filter(b => JUMP[b.s.type]);
     const nav = jumps.length >= 2 ? '<nav class="bp-jump" aria-label="Secțiuni">' + jumps.map(b => '<button type="button" data-bp-act="jump" data-to="' + esc(b.s.id) + '">' + esc(JUMP[b.s.type]) + '</button>').join('') + '</nav>' : '';
     return coverHtml(p, c) + nav + '<div class="bp-body">' + (blocks.length ? blocks.map(b => b.html).join('') : (c.mode === 'preview' ? '<div class="bp-ph">Adaugă secțiuni din editor</div>' : '')) + '</div>' +
-      (c.mode === 'preview' ? '' : '<p class="bp-foot">Pagină pe Boabe</p>');
+      (c.mode === 'preview' ? '' : '<p class="bp-foot">Pagină pe Portafiltru</p>');
   }
 
   // ---------- renderPage + events ----------

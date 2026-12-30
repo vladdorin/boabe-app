@@ -1,6 +1,6 @@
-# Boabe DEMO: the real apps with demo/firebase-demo.js in place of Firebase (no backend, data in the browser).
+# Portafiltru DEMO: the real apps with demo/firebase-demo.js in place of Firebase (no backend, data in the browser).
 # Build with scripts/build-demo.sh, then: npx wrangler deploy --config demo/wrangler.toml
-name = "boabe-poc"
+name = "portafiltru-demo"
 main = "worker.js"
 compatibility_date = "2026-12-01"
 

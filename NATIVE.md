@@ -1,4 +1,4 @@
-# Aplicațiile native: Boabe și Boabe Casă
+# Aplicațiile native: Portafiltru și Portafiltru Casă
 
 Ghid pas cu pas pentru construirea și rularea celor două aplicații de iPhone și Android. Textele pentru magazine și publicarea sunt în `STORE.md`.
 
@@ -6,17 +6,17 @@ Ghid pas cu pas pentru construirea și rularea celor două aplicații de iPhone 
 
 | Aplicație | ID | Ce conține | Pornește la |
 | --- | --- | --- | --- |
-| **Boabe** | `ro.boabe.app` | aplicația clientului: `public/` fără `staff/` și `admin/` | `/` |
-| **Boabe Casă** | `ro.boabe.casa` | casa și consola cafenelei: `public/staff/` + `public/shared/` | `/staff/` |
+| **Portafiltru** | `ro.portafiltru.app` | aplicația clientului: `public/` fără `staff/` și `admin/` | `/` |
+| **Portafiltru Casă** | `ro.portafiltru.casa` | casa și consola cafenelei: `public/staff/` + `public/shared/` | `/staff/` |
 
-Amândouă sunt „învelișuri” **Capacitor 9**. Paginile web din `public/` sunt copiate în aplicație și rulează local, într-un browser intern (WebView). Datele vin din Firebase, iar API-ul și pozele vin de la Worker (`APP_URL`, implicit `https://boabe.vladvdorin.workers.dev`). Consola Boabe (`/admin/`) rămâne doar pe web.
+Amândouă sunt „învelișuri” **Capacitor 9**. Paginile web din `public/` sunt copiate în aplicație și rulează local, într-un browser intern (WebView). Datele vin din Firebase, iar API-ul și pozele vin de la Worker (`APP_URL`, implicit `https://boabe.vladvdorin.workers.dev`). Consola Portafiltru (`/admin/`) rămâne doar pe web.
 
 Ce adaugă partea nativă, prin `public/shared/native.js` (`window.BoabeNative`):
 
-- login Google și Apple cu fereastra nativă a telefonului (doar în Boabe);
+- login Google și Apple cu fereastra nativă a telefonului (doar în Portafiltru);
 - notificări push prin Firebase Cloud Messaging;
-- scanarea codului QR cu camera (doar în Boabe Casă);
-- linkurile `/j/...` și `/?cafe=...`, care deschid direct aplicația (doar în Boabe);
+- scanarea codului QR cu camera (doar în Portafiltru Casă);
+- linkurile `/j/...` și `/?cafe=...`, care deschid direct aplicația (doar în Portafiltru);
 - butonul „Înapoi” pe Android, ecranul de pornire și bara de stare.
 
 ### Unde sunt fișierele
@@ -24,7 +24,7 @@ Ce adaugă partea nativă, prin `public/shared/native.js` (`window.BoabeNative`)
 ```
 native/
   capacitor.common.cjs     setările comune Capacitor
-  setup-platforms.cjs      aplică setările Boabe peste proiectele iOS/Android (rulat automat la build)
+  setup-platforms.cjs      aplică setările Portafiltru peste proiectele iOS/Android (rulat automat la build)
   icons/make.sh            desenează iconițele și ecranele de pornire
   boabe/                   aplicația clientului
     capacitor.config.js
@@ -32,7 +32,7 @@ native/
     ios/                   proiectul Xcode (se deschide cu: npx cap open ios)
     android/               proiectul Android Studio
     www/                   generat la build, nu e în git
-  casa/                    Boabe Casă, aceeași structură
+  casa/                    Portafiltru Casă, aceeași structură
 scripts/build-native.sh    build-ul
 ```
 
@@ -60,14 +60,14 @@ Din folderul proiectului (`boabe/`):
 ```bash
 export PATH="$HOME/.local/node/bin:$PATH"
 bash scripts/build-native.sh boabe     # aplicația clientului
-bash scripts/build-native.sh casa      # Boabe Casă
+bash scripts/build-native.sh casa      # Portafiltru Casă
 ```
 
 Ce face scriptul:
 
 1. Copiază fișierele potrivite din `public/` în `native/<app>/www/`.
-   - Boabe nu primește `staff/`, `admin/` și `sw.js`.
-   - Boabe Casă primește `staff/`, `shared/` și `icons/`, plus un `index.html` care trimite la `/staff/`.
+   - Portafiltru nu primește `staff/`, `admin/` și `sw.js`.
+   - Portafiltru Casă primește `staff/`, `shared/` și `icons/`, plus un `index.html` care trimite la `/staff/`.
 2. Scrie `www/shared/config.js`: configurarea publică, plus `native: true`, `nativeApp`, `apiBase = APP_URL` și `authOnSameHost: false`.
 3. Adaugă în paginile din `www/` scripturile `/shared/vendor/capacitor.js` și `/shared/native.js`. Fișierele din `public/` rămân neatinse.
 4. Aplică setările native: Info.plist, entitlements, AppDelegate, AndroidManifest (`native/setup-platforms.cjs`).
@@ -79,7 +79,7 @@ Ce face scriptul:
 Altă adresă de server, de exemplu domeniul final:
 
 ```bash
-APP_URL=https://boabe.ro bash scripts/build-native.sh boabe
+APP_URL=https://portafiltru.ro bash scripts/build-native.sh boabe
 ```
 
 `APP_URL` schimbă adresa API-ului, domeniul linkurilor universale (iOS) și filtrul de linkuri (Android).
@@ -104,11 +104,11 @@ Toate setările sunt în <https://console.firebase.google.com/project/boabe-2195
 ### 3.1 Aplicațiile iOS
 
 1. Project settings (rotița) → General → „Add app” → iOS.
-2. Apple bundle ID: `ro.boabe.app`, nickname „Boabe iOS”. Sari peste pașii cu SDK-ul, pentru că sunt deja făcuți.
+2. Apple bundle ID: `ro.portafiltru.app`, nickname „Portafiltru iOS”. Sari peste pașii cu SDK-ul, pentru că sunt deja făcuți.
 3. Descarcă `GoogleService-Info.plist` și pune-l în `native/boabe/ios/App/App/GoogleService-Info.plist`.
    Nu trebuie adăugat în Xcode: un pas de build îl copiază automat dacă există.
-4. Repetă pentru `ro.boabe.casa` („Boabe Casă iOS”). Fișierul lui merge în `native/casa/ios/App/App/GoogleService-Info.plist`.
-5. Rulează din nou `bash scripts/build-native.sh boabe` (și `casa`). Pentru Boabe, scriptul pune în Info.plist schema URL Google (`REVERSED_CLIENT_ID`).
+4. Repetă pentru `ro.portafiltru.casa` („Portafiltru Casă iOS”). Fișierul lui merge în `native/casa/ios/App/App/GoogleService-Info.plist`.
+5. Rulează din nou `bash scripts/build-native.sh boabe` (și `casa`). Pentru Portafiltru, scriptul pune în Info.plist schema URL Google (`REVERSED_CLIENT_ID`).
 
 ### 3.2 Aplicațiile Android
 
@@ -119,10 +119,10 @@ Toate setările sunt în <https://console.firebase.google.com/project/boabe-2195
      ```
    - **Cheia de upload** pe care o creezi la 6.2.
    - **Cheia Google** (Play App Signing): după primul upload, o găsești în Play Console → Test and release → App integrity → App signing.
-2. Firebase → Add app → Android, package `ro.boabe.app`. Adaugă toate amprentele SHA-1 (și SHA-256) la „SHA certificate fingerprints”.
+2. Firebase → Add app → Android, package `ro.portafiltru.app`. Adaugă toate amprentele SHA-1 (și SHA-256) la „SHA certificate fingerprints”.
    **Fără SHA-1, login-ul Google pe Android nu merge.** Amprentele se pot adăuga și mai târziu, din Project settings.
 3. Descarcă `google-services.json` și pune-l în `native/boabe/android/app/google-services.json`.
-4. La fel pentru `ro.boabe.casa`, în `native/casa/android/app/google-services.json`.
+4. La fel pentru `ro.portafiltru.casa`, în `native/casa/android/app/google-services.json`.
 5. Rulează din nou build-ul. Fără acest fișier, scriptul scoate pluginurile Firebase din build-ul Android, pentru că altfel aplicația s-ar închide la pornire. Cu fișierul prezent, le include automat.
 
 Fișierele `GoogleService-Info.plist` și `google-services.json` conțin doar identificatori publici, ca `public/shared/config.js`. Le poți ține în git, cât timp repo-ul e privat.
@@ -138,18 +138,18 @@ Apple cere „Sign in with Apple” în orice aplicație iOS care are login cu G
 1. Firebase → Authentication → Sign-in method → Add new provider → **Apple** → Enable.
 2. Pentru login-ul din aplicația iOS ajunge atât. Completează totuși și secțiunea „OAuth code flow configuration”: Firebase o folosește ca să revoce accesul Apple când un client își șterge contul, iar Apple cere asta (regula 5.1.1(v)).
 3. În <https://developer.apple.com/account/resources>:
-   1. **Identifiers → Services IDs → +**, cu identificatorul `ro.boabe.app.signin` și descrierea „Boabe Sign in”. Bifează „Sign in with Apple” → Configure:
-      - Primary App ID: `ro.boabe.app`;
+   1. **Identifiers → Services IDs → +**, cu identificatorul `ro.portafiltru.app.signin` și descrierea „Portafiltru Sign in”. Bifează „Sign in with Apple” → Configure:
+      - Primary App ID: `ro.portafiltru.app`;
       - Domains: `boabe-2195c.firebaseapp.com`;
       - Return URL: `https://boabe-2195c.firebaseapp.com/__/auth/handler`.
-   2. **Keys → +**, cu numele „Boabe Sign in with Apple”. Bifează „Sign in with Apple” → Configure → `ro.boabe.app`. Descarcă fișierul `.p8`: se poate descărca **o singură dată**, așa că păstrează-l în `boabe-secrets/`. Notează și Key ID-ul.
+   2. **Keys → +**, cu numele „Portafiltru Sign in with Apple”. Bifează „Sign in with Apple” → Configure → `ro.portafiltru.app`. Descarcă fișierul `.p8`: se poate descărca **o singură dată**, așa că păstrează-l în `boabe-secrets/`. Notează și Key ID-ul.
    3. **Team ID**-ul îl găsești în dreapta sus, în pagina Membership.
-4. În Firebase, la furnizorul Apple, completează Services ID (`ro.boabe.app.signin`), Apple Team ID, Key ID și conținutul fișierului `.p8`.
+4. În Firebase, la furnizorul Apple, completează Services ID (`ro.portafiltru.app.signin`), Apple Team ID, Key ID și conținutul fișierului `.p8`.
 
 ### 3.5 Notificări push pe iPhone (APNs)
 
-1. developer.apple.com → **Keys → +**, cu numele „Boabe Push”. Bifează **Apple Push Notifications service (APNs)**, apoi descarcă `.p8` și notează Key ID-ul. Poți folosi aceeași cheie pentru ambele aplicații.
-2. Firebase → Project settings → **Cloud Messaging** → Apple app configuration. La fiecare aplicație iOS (`ro.boabe.app` și `ro.boabe.casa`) → APNs Authentication Key → Upload: fișierul `.p8`, Key ID și Team ID.
+1. developer.apple.com → **Keys → +**, cu numele „Portafiltru Push”. Bifează **Apple Push Notifications service (APNs)**, apoi descarcă `.p8` și notează Key ID-ul. Poți folosi aceeași cheie pentru ambele aplicații.
+2. Firebase → Project settings → **Cloud Messaging** → Apple app configuration. La fiecare aplicație iOS (`ro.portafiltru.app` și `ro.portafiltru.casa`) → APNs Authentication Key → Upload: fișierul `.p8`, Key ID și Team ID.
 3. Pe Android nu trebuie nimic în plus: push-ul merge după ce ai pus `google-services.json`.
 4. Worker-ul trimite prin FCM doar cu `FCM_ENABLED = 'true'` (vezi `ARCHITECTURE.md`).
 
@@ -187,8 +187,8 @@ Dacă domeniul se schimbă, rulează build-ul cu noul `APP_URL`. Domeniul din ap
 2. În Xcode:
    1. Click pe proiectul **App** (stânga sus) → target **App** → tab-ul **Signing & Capabilities**.
    2. Bifează „Automatically manage signing” și alege la **Team** contul tău (Xcode → Settings → Accounts, dacă nu apare).
-   3. Xcode creează singur identificatorul `ro.boabe.app` și capabilitățile din `App.entitlements`: Push Notifications, Sign in with Apple, Associated Domains.
-   4. Pentru Boabe Casă (`ro.boabe.casa`), capabilitatea e doar Push Notifications.
+   3. Xcode creează singur identificatorul `ro.portafiltru.app` și capabilitățile din `App.entitlements`: Push Notifications, Sign in with Apple, Associated Domains.
+   4. Pentru Portafiltru Casă (`ro.portafiltru.casa`), capabilitatea e doar Push Notifications.
 3. Conectează iPhone-ul prin cablu și deblochează-l. Pe iPhone: Settings → Privacy & Security → **Developer Mode** → On (telefonul repornește).
 4. În Xcode, sus, alege iPhone-ul tău în loc de Simulator → ▶ (Run).
 5. Prima dată, pe telefon: Settings → General → VPN & Device Management → contul tău → Trust.
@@ -199,11 +199,11 @@ Simulatorul merge fără cont Apple. Login-ul Google/Apple și push-ul se testea
 
 1. <https://appstoreconnect.apple.com> → Apps → **+** → New App:
    - platforma iOS;
-   - numele „Boabe”;
+   - numele „Portafiltru”;
    - limba principală română;
-   - Bundle ID `ro.boabe.app`;
+   - Bundle ID `ro.portafiltru.app`;
    - SKU `boabe-app`.
-2. La fel pentru „Boabe Casă” (`ro.boabe.casa`, SKU `boabe-casa`).
+2. La fel pentru „Portafiltru Casă” (`ro.portafiltru.casa`, SKU `boabe-casa`).
 
 ### 5.3 Upload
 
@@ -211,7 +211,7 @@ Simulatorul merge fără cont Apple. Login-ul Google/Apple și push-ul se testea
 2. Sus, la destinație, alege „Any iOS Device (arm64)” → Product → **Archive**.
 3. În fereastra Organizer → **Distribute App** → App Store Connect → Upload.
 4. După 10–30 de minute, build-ul apare în App Store Connect → TestFlight. Îl instalezi pe telefon cu aplicația TestFlight.
-5. Restul (fișa, recenzia, Unlisted pentru Boabe Casă) e în `STORE.md`.
+5. Restul (fișa, recenzia, Unlisted pentru Portafiltru Casă) e în `STORE.md`.
 
 ---
 
@@ -239,19 +239,20 @@ Simulatorul merge fără cont Apple. Login-ul Google/Apple și push-ul se testea
 ## 7. Iconițe și ecranul de pornire
 
 - Sursele sunt în `native/boabe/assets/` și `native/casa/assets/`:
-  - Boabe: bobul portocaliu pe fond espresso, la fel ca site-ul;
-  - Boabe Casă: culorile inversate, ca să se deosebească pe telefon.
+  - Portafiltru: P-ul cu portafiltru, cremă pe prună (`#3b1f2b`), la fel ca site-ul;
+  - Portafiltru Casă: P-ul prună pe roz pal (`#f4b6a6`), ca să se deosebească pe telefon.
+  - Sursa vectorială a logo-ului e în `public/shared/brand/`.
 - Le redesenezi cu `bash native/icons/make.sh` (folosește Google Chrome).
 - După orice schimbare a surselor, regenerezi iconițele:
   ```bash
   cd native/boabe && npx @capacitor/assets@4.0.0 generate --ios --android \
-    --iconBackgroundColor '#2a1a13' --iconBackgroundColorDark '#2a1a13' \
-    --splashBackgroundColor '#f3f0ed' --splashBackgroundColorDark '#151311'
+    --iconBackgroundColor '#3b1f2b' --iconBackgroundColorDark '#3b1f2b' \
+    --splashBackgroundColor '#fbe9e2' --splashBackgroundColorDark '#2e1621'
   cd native/casa && npx @capacitor/assets@4.0.0 generate --ios --android \
-    --iconBackgroundColor '#ff5a36' --iconBackgroundColorDark '#ff5a36' \
-    --splashBackgroundColor '#2a1a13' --splashBackgroundColorDark '#2a1a13'
+    --iconBackgroundColor '#f4b6a6' --iconBackgroundColorDark '#f4b6a6' \
+    --splashBackgroundColor '#3b1f2b' --splashBackgroundColorDark '#3b1f2b'
   ```
-- Dacă ai o iconiță făcută de un designer, înlocuiește `assets/icon-only.png` (1024×1024, fără transparență), `icon-foreground.png` (bobul pe transparent, în cercul central de 66%) și `icon-background.png`, apoi rulează comanda de mai sus.
+- Dacă ai o iconiță făcută de un designer, înlocuiește `assets/icon-only.png` (1024×1024, fără transparență), `icon-foreground.png` (P-ul pe transparent, în cercul central de 66%) și `icon-background.png`, apoi rulează comanda de mai sus.
 
 ---
 
@@ -272,12 +273,12 @@ Simulatorul merge fără cont Apple. Login-ul Google/Apple și push-ul se testea
 
 - **Pluginuri** (versiuni fixe în `package.json`):
   - ambele aplicații: `@capacitor/app`, `@capacitor/splash-screen`, `@capacitor/status-bar`, `@capacitor-firebase/messaging`;
-  - Boabe: `@capacitor-firebase/authentication` (Google și Apple, `skipNativeAuth: true`: pluginul doar obține credențialul, iar login-ul îl face SDK-ul web Firebase);
-  - Boabe Casă: `@capacitor-mlkit/barcode-scanning`.
-  - Boabe Casă nu are pluginul de autentificare, pentru că personalul intră cu email și parolă.
+  - Portafiltru: `@capacitor-firebase/authentication` (Google și Apple, `skipNativeAuth: true`: pluginul doar obține credențialul, iar login-ul îl face SDK-ul web Firebase);
+  - Portafiltru Casă: `@capacitor-mlkit/barcode-scanning`.
+  - Portafiltru Casă nu are pluginul de autentificare, pentru că personalul intră cu email și parolă.
 - **iOS folosește Swift Package Manager** (fără CocoaPods), pentru că pluginurile Firebase nu mai suportă CocoaPods. ML Kit vine pe SPM dintr-un pachet al comunității (`google-mlkit-swiftpm`), marcat „experimental” de autorii pluginului. Dacă vreodată nu mai compilează, `native.js` știe să folosească și pluginul oficial `@capacitor/barcode-scanner`: îl instalezi în `native/casa` în locul celui ML Kit și rulezi build-ul.
 - **Fără service worker** în aplicații: actualizările vin prin magazin.
-- iPhone-ul e doar portret pentru Boabe. Boabe Casă merge și pe iPad, în orice orientare.
+- iPhone-ul e doar portret pentru Portafiltru. Portafiltru Casă merge și pe iPad, în orice orientare.
 
 ### Pentru dezvoltatori: `window.BoabeNative`
 

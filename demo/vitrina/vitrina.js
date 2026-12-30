@@ -1,5 +1,5 @@
-// Boabe demo showcase: the REAL apps in two iframes (same origin), signed in automatically.
-// Boabe Casă (/staff/) as the Cafeneaua Demo owner on the left, the customer app (/) as Maria on a phone
+// Portafiltru demo showcase: the REAL apps in two iframes (same origin), signed in automatically.
+// Portafiltru Casă (/staff/) as the Cafeneaua Demo owner on the left, the customer app (/) as Maria on a phone
 // on the right. The demo shim keeps data in localStorage, so every change shows up live in the other frame.
 (function () {
   'use strict';
@@ -28,7 +28,7 @@
   function makeFrames() {
     signIn();
     consoleFrame = document.createElement('iframe');
-    consoleFrame.title = 'Boabe Casă, consola cafenelei';
+    consoleFrame.title = 'Portafiltru Casă, consola cafenelei';
     consoleFrame.src = '/staff/?embed=1';
     $('host-console').appendChild(consoleFrame);
     phoneFrame = document.createElement('iframe');
@@ -97,11 +97,11 @@
   // ---------- guided tour ----------
   const STEPS = [
     { title: 'Cardul clientului', focus: 'phone', phone: '#/card/cafeDemo01',
-      body: '<p><span class="where">Telefon</span>Așa arată cardul Mariei la Cafeneaua Demo: <mark>ștampilele, recompensa și ofertele active</mark>, în culorile cafenelei.</p><p>Clientul își face cont o singură dată și are <b>un singur cod QR</b> pentru toate cafenelele Boabe.</p>',
+      body: '<p><span class="where">Telefon</span>Așa arată cardul Mariei la Cafeneaua Demo: <mark>ștampilele, recompensa și ofertele active</mark>, în culorile cafenelei.</p><p>Clientul își face cont o singură dată și are <b>un singur cod QR</b> pentru toate cafenelele Portafiltru.</p>',
       actions: [['Arată codul QR', () => { const w = win(phoneFrame); const b = w && w.document.querySelector('[data-act="qr-open"]'); if (b) b.click(); else phoneGo('#/'); }]] },
     { title: 'Dă o ștampilă', focus: 'console', phone: '#/card/cafeDemo01', tab: 'casa',
-      body: '<ol><li>În consolă, tabul <b>Casă</b>.</li><li>Caută codul Mariei: <b>BOA-104512</b> (sau scanează QR-ul).</li><li>Apasă <mark>+1 ștampilă</mark> și urmărește telefonul: ștampila apare pe loc.</li></ol>',
-      actions: [['Caută-o pe Maria pentru mine', () => findCustomer('BOA-104512')]] },
+      body: '<ol><li>În consolă, tabul <b>Casă</b>.</li><li>Caută codul Mariei: <b>PF-104512</b> (sau scanează QR-ul).</li><li>Apasă <mark>+1 ștampilă</mark> și urmărește telefonul: ștampila apare pe loc.</li></ol>',
+      actions: [['Caută-o pe Maria pentru mine', () => findCustomer('PF-104512')]] },
     { title: 'Schimbă cardul', focus: 'console', phone: '#/card/cafeDemo01', tab: 'brand',
       body: '<p>În tabul <b>Card</b> alegi <mark>așezarea, culorile, modelul, fontul și forma ștampilelor</mark> (câte 10 variante la fiecare), cu previzualizare.</p><p>Apasă <b>Salvează</b>: cardul de pe telefon se schimbă imediat.</p>' },
     { title: 'Pagina cafenelei', focus: 'both', phone: '#/cafe/cafeDemo01', tab: 'page',

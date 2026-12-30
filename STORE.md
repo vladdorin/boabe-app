@@ -2,13 +2,13 @@
 
 Ghid pentru publicarea celor două aplicații. Partea tehnică (build, Firebase, semnare) e în `NATIVE.md`; aici sunt textele pentru magazine, notele pentru recenzie, formularele de confidențialitate și pașii specifici fiecărui magazin.
 
-| | **Boabe** | **Boabe Casă** |
+| | **Portafiltru** | **Portafiltru Casă** |
 | --- | --- | --- |
 | Pentru cine | clienții cafenelelor | personalul cafenelelor (casă și consolă) |
-| Bundle ID / package | `ro.boabe.app` | `ro.boabe.casa` |
+| Bundle ID / package | `ro.portafiltru.app` | `ro.portafiltru.casa` |
 | App Store | public, gratuit | **Unlisted** (nu apare în căutare, doar prin link), gratuit |
 | Google Play | public, gratuit (după testul închis obligatoriu) | rămâne pe un **track de test închis**, gratuit |
-| Conturi | înregistrare liberă (email, Google, Apple) | doar invitație: conturile le creează owner-ul cafenelei sau echipa Boabe |
+| Conturi | înregistrare liberă (email, Google, Apple) | doar invitație: conturile le creează owner-ul cafenelei sau echipa Portafiltru |
 | Categorie | Food & Drink (principală), Lifestyle (secundară) | Business (principală), Productivity (secundară) |
 | Dispozitive iOS | iPhone | iPhone și iPad |
 
@@ -21,7 +21,7 @@ Ghid pentru publicarea celor două aplicații. Partea tehnică (build, Firebase,
 
 **Modelul de business și regulile magazinelor.** Ambele aplicații sunt gratuite și nu vând nimic în aplicație. Abonamentul cafenelei (planurile Start, Pro, Rețea) se facturează direct firmelor, în afara aplicației.
 
-- **Apple, ghidul 3.1.3(c) „Enterprise Services”:** o aplicație vândută direct organizațiilor pentru angajații lor poate da acces la abonamente plătite în afara aplicației. Boabe Casă e exact acest caz.
+- **Apple, ghidul 3.1.3(c) „Enterprise Services”:** o aplicație vândută direct organizațiilor pentru angajații lor poate da acces la abonamente plătite în afara aplicației. Portafiltru Casă e exact acest caz.
 - **Google Play, modelul „consumption-only”:** aplicația poate folosi un abonament cumpărat în altă parte, cât timp nu are în interior butoane, prețuri sau linkuri de cumpărare.
 - **Condiție pentru ambele magazine:** în aplicațiile native nu apar prețuri, butoane „Cumpără” sau „Schimbă planul” și nici linkuri spre pagini de plată. Pe web acestea pot rămâne.
 
@@ -31,11 +31,11 @@ Ghid pentru publicarea celor două aplicații. Partea tehnică (build, Firebase,
 
 Limite Apple: nume ≤ 30 de caractere, subtitlu ≤ 30, text promoțional ≤ 170, cuvinte cheie ≤ 100 (separate prin virgulă, fără spații), descriere ≤ 4000. Limite Google: titlu ≤ 30, descriere scurtă ≤ 80, descriere completă ≤ 4000.
 
-Dacă numele „Boabe” e deja luat în App Store, folosește „Boabe: carduri de fidelitate”. Numele de sub iconiță rămâne „Boabe”, pentru că vine din `CFBundleDisplayName`.
+Dacă numele „Portafiltru” e deja luat în App Store, folosește „Portafiltru: carduri de fidelitate”. Numele de sub iconiță rămâne „Portafiltru”, pentru că vine din `CFBundleDisplayName`.
 
-### 2.1 Boabe, română (limba principală)
+### 2.1 Portafiltru, română (limba principală)
 
-**Nume:** Boabe
+**Nume:** Portafiltru
 
 **Subtitlu (Apple):** Cardurile cafenelelor tale
 
@@ -49,7 +49,7 @@ Un singur cod QR pentru toate cafenelele tale preferate. Strângi ștampile, pri
 
 **Descriere:**
 
-Boabe adună cardurile de fidelitate de la cafenelele tale preferate într-un singur loc. Fără cartonașe pierdute, fără ștampile uitate acasă.
+Portafiltru adună cardurile de fidelitate de la cafenelele tale preferate într-un singur loc. Fără cartonașe pierdute, fără ștampile uitate acasă.
 
 CUM FUNCȚIONEAZĂ
 • Scanezi codul QR de pe tejgheaua cafenelei și primești cardul ei în aplicație.
@@ -57,7 +57,7 @@ CUM FUNCȚIONEAZĂ
 • Când strângi ștampilele, cafeaua (sau ce a ales cafeneaua) e din partea casei.
 
 UN SINGUR COD PENTRU TOATE CAFENELELE
-Ai un singur cod Boabe, care merge la toate cafenelele la care ai card. Fiecare card arată ca al cafenelei: culorile, logo-ul și recompensa ei.
+Ai un singur cod Portafiltru, care merge la toate cafenelele la care ai card. Fiecare card arată ca al cafenelei: culorile, logo-ul și recompensa ei.
 
 PAGINA CAFENELEI
 Vezi programul, adresa, meniul cu prețuri, pozele și conturile de social media ale fiecărei cafenele. Poți lăsa o recenzie cu stele după ce ai fost acolo, și poți cere o rezervare sau închirierea localului pentru un eveniment.
@@ -68,11 +68,11 @@ Primești o notificare când ți se pune o ștampilă, când ai o recompensă sa
 DATELE TALE
 Fiecare cafenea vede doar cardul de la ea: numele, telefonul și ștampilele. Îți poți șterge contul oricând, din aplicație.
 
-Boabe e gratuită pentru clienți.
+Portafiltru e gratuită pentru clienți.
 
-### 2.2 Boabe, engleză
+### 2.2 Portafiltru, engleză
 
-**Name:** Boabe
+**Name:** Portafiltru
 
 **Subtitle (Apple):** Your café loyalty cards
 
@@ -86,7 +86,7 @@ One QR code for all your favourite cafés. Collect stamps, get your free coffee 
 
 **Description:**
 
-Boabe keeps the loyalty cards of your favourite cafés in one place. No more lost paper cards or stamps left at home.
+Portafiltru keeps the loyalty cards of your favourite cafés in one place. No more lost paper cards or stamps left at home.
 
 HOW IT WORKS
 • Scan the QR code on the café counter and the café's card appears in the app.
@@ -94,7 +94,7 @@ HOW IT WORKS
 • Fill the card and your coffee (or whatever the café chose) is on the house.
 
 ONE CODE FOR EVERY CAFÉ
-You have a single Boabe code that works at every café where you have a card. Each card looks like the café's own: its colours, logo and reward.
+You have a single Portafiltru code that works at every café where you have a card. Each card looks like the café's own: its colours, logo and reward.
 
 THE CAFÉ'S PAGE
 See each café's opening hours, address, menu with prices, photos and social media. Leave a star review after your visit, request a booking or rent the place for an event.
@@ -105,25 +105,25 @@ Get a notification when you receive a stamp, when a reward is ready or when a ca
 YOUR DATA
 Each café sees only its own card: your name, phone number and stamps. You can delete your account at any time from the app.
 
-Boabe is free for customers.
+Portafiltru is free for customers.
 
-### 2.3 Boabe Casă, română
+### 2.3 Portafiltru Casă, română
 
-**Nume:** Boabe Casă
+**Nume:** Portafiltru Casă
 
 **Subtitlu (Apple):** Casa și consola cafenelei
 
 **Text promoțional (Apple):**
-Aplicația personalului cafenelelor Boabe: scanezi clientul, dai ștampila și administrezi cardul, pagina și meniul cafenelei.
+Aplicația personalului cafenelelor Portafiltru: scanezi clientul, dai ștampila și administrezi cardul, pagina și meniul cafenelei.
 
 **Cuvinte cheie (Apple, contează puțin fiind unlisted):**
 `casa,cafenea,fidelitate,stampile,scanare,qr,barista,meniu,rezervari,staff,boabe`
 
-**Descriere scurtă (Google):** Aplicația personalului cafenelelor Boabe: scanare QR, ștampile, consolă.
+**Descriere scurtă (Google):** Aplicația personalului cafenelelor Portafiltru: scanare QR, ștampile, consolă.
 
 **Descriere:**
 
-Boabe Casă este aplicația pentru personalul cafenelelor partenere Boabe. Conturile se creează doar prin invitație, de către proprietarul cafenelei sau de echipa Boabe. Aplicația nu are înregistrare publică.
+Portafiltru Casă este aplicația pentru personalul cafenelelor partenere Portafiltru. Conturile se creează doar prin invitație, de către proprietarul cafenelei sau de echipa Portafiltru. Aplicația nu are înregistrare publică.
 
 LA CASĂ
 • Scanezi cu camera codul QR al clientului.
@@ -142,23 +142,23 @@ Fiecare angajat vede doar ce îi permite rolul: barista, manager sau proprietar.
 
 Ai nevoie de un cont primit de la cafeneaua la care lucrezi.
 
-### 2.4 Boabe Casă, engleză
+### 2.4 Portafiltru Casă, engleză
 
-**Name:** Boabe Casă
+**Name:** Portafiltru Casă
 
-**Subtitle (Apple):** Counter app for Boabe cafés
+**Subtitle (Apple):** Counter app for Portafiltru cafés
 
 **Promotional text (Apple):**
-The staff app for Boabe cafés: scan the customer, give the stamp and manage the café's card, page and menu.
+The staff app for Portafiltru cafés: scan the customer, give the stamp and manage the café's card, page and menu.
 
 **Keywords (Apple):**
 `pos,cafe,loyalty,stamps,scanner,qr,barista,menu,bookings,staff,boabe`
 
-**Short description (Google):** Staff app for Boabe partner cafés: QR scanning, stamps and café console.
+**Short description (Google):** Staff app for Portafiltru partner cafés: QR scanning, stamps and café console.
 
 **Description:**
 
-Boabe Casă is the app for the staff of Boabe partner cafés. Accounts are invitation-only: the café owner or the Boabe team creates them. There is no public sign-up.
+Portafiltru Casă is the app for the staff of Portafiltru partner cafés. Accounts are invitation-only: the café owner or the Portafiltru team creates them. There is no public sign-up.
 
 AT THE COUNTER
 • Scan the customer's QR code with the camera.
@@ -193,13 +193,13 @@ You need an account from the café you work at.
 
 Le pui în App Store Connect → versiunea → „App Review Information”, iar în Google Play în „App access”. **Creează conturile demo înainte de trimitere** și verifică-le în aplicația din TestFlight.
 
-### 3.1 Boabe
+### 3.1 Portafiltru
 
 - **Sign-in required:** da.
 - **Demo account:** `review-client@<domeniu>` / `<parolă>`. Contul are deja carduri la cafeneaua demo, cu câteva ștampile.
 
 ```
-Boabe is a free loyalty-card wallet for independent cafés in Romania.
+Portafiltru is a free loyalty-card wallet for independent cafés in Romania.
 
 Demo account (email + password on the sign-in screen):
   Email: review-client@<domain>
@@ -213,23 +213,23 @@ You can try it with: https://<domain>/j/cafeneaua-demo
 
 Sign in with Apple is offered next to Google sign-in (guideline 4.8).
 Account deletion: tab "Cont" -> "Șterge contul" (guideline 5.1.1(v)).
-Reviews are moderated by the Boabe team; users can report a review (guideline 1.2).
-The app has no in-app purchases and shows no ads. Cafés pay Boabe a subscription that is invoiced to the
+Reviews are moderated by the Portafiltru team; users can report a review (guideline 1.2).
+The app has no in-app purchases and shows no ads. Cafés pay Portafiltru a subscription that is invoiced to the
 business outside the app; customers never pay.
 ```
 
-### 3.2 Boabe Casă
+### 3.2 Portafiltru Casă
 
 - **Sign-in required:** da.
 - **Demo account:** `review-staff@<domeniu>` / `<parolă>`, cu rolul **owner** la cafeneaua demo, ca să vadă toate taburile.
-- **Atașament:** o poză cu un cod QR de client demo (din contul `review-client`), ca recenzorul să poată testa scanarea. Pune și codul scris (`BOA-123456`), dacă aplicația are căutare manuală.
+- **Atașament:** o poză cu un cod QR de client demo (din contul `review-client`), ca recenzorul să poată testa scanarea. Pune și codul scris (`PF-123456`), dacă aplicația are căutare manuală.
 
 ```
-Boabe Casă is a business tool for the staff of cafés that use the Boabe loyalty platform
+Portafiltru Casă is a business tool for the staff of cafés that use the Portafiltru loyalty platform
 (point-of-sale companion and café console). It is not meant for the general public, which is why
 we requested Unlisted distribution.
 
-Accounts are invitation-only: the café owner or the Boabe team creates staff accounts
+Accounts are invitation-only: the café owner or the Portafiltru team creates staff accounts
 (email + password). There is no sign-up screen on purpose.
 
 Demo account (owner role at the demo café "Cafeneaua Demo"):
@@ -239,7 +239,7 @@ Demo account (owner role at the demo café "Cafeneaua Demo"):
 To test scanning: tab "Casa" -> "Scanează" and scan the attached QR code (a demo customer).
 You can then give a stamp. The other tabs (Card, Pagina, Meniu, Recenzii, Rezervări) are the café console.
 
-Business model (guideline 3.1.3(c), Enterprise Services): cafés buy a Boabe subscription directly from us;
+Business model (guideline 3.1.3(c), Enterprise Services): cafés buy a Portafiltru subscription directly from us;
 it is invoiced to the business outside the app. The app contains no purchases, prices or links to buy.
 Camera: used only to scan customers' QR codes and to take photos for the café page.
 ```
@@ -254,19 +254,19 @@ Ce colectează aplicațiile, conform `ARCHITECTURE.md`: numele, emailul, telefon
 
 La „Do you or your third-party partners collect data from this app?” răspunzi **Yes**. La fiecare tip de date: **Linked to the user: Yes**, **Used for tracking: No**.
 
-**Boabe**
+**Portafiltru**
 
 | Categorie Apple | Tip | Scopuri |
 | --- | --- | --- |
 | Contact Info | Name | App Functionality; Developer's Advertising or Marketing (ofertele cafenelelor, doar cu acord) |
 | Contact Info | Email Address | App Functionality; Developer's Advertising or Marketing (idem) |
 | Contact Info | Phone Number | App Functionality |
-| Identifiers | User ID (contul și codul BOA-…) | App Functionality |
+| Identifiers | User ID (contul și codul PF-…) | App Functionality |
 | Identifiers | Device ID (tokenul de push FCM) | App Functionality |
 | Purchases | Purchase History (istoricul ștampilelor și recompenselor) | App Functionality |
 | User Content | Other User Content (recenzii, cereri de rezervare) | App Functionality |
 
-**Boabe Casă**
+**Portafiltru Casă**
 
 | Categorie Apple | Tip | Scopuri |
 | --- | --- | --- |
@@ -276,7 +276,7 @@ La „Do you or your third-party partners collect data from this app?” răspun
 | User Content | Photos or Videos (pozele pentru pagină, meniu, card) | App Functionality |
 | User Content | Other User Content (textele paginii, răspunsurile la recenzii) | App Functionality |
 
-Datele clienților afișate în Boabe Casă (nume, telefon, ștampile) sunt colectate de aplicația Boabe și sunt declarate acolo.
+Datele clienților afișate în Portafiltru Casă (nume, telefon, ștampile) sunt colectate de aplicația Portafiltru și sunt declarate acolo.
 
 ### 4.2 Google Play: Data safety
 
@@ -287,7 +287,7 @@ Răspunsuri generale, pentru ambele aplicații:
 - **Utilizatorii pot cere ștergerea datelor:** Da (din aplicație și prin adresa de ștergere de la 2.5).
 - **Partajare (sharing):** Nu. Cafeneaua vede cardul doar după ce clientul aderă singur la ea. Google consideră un astfel de transfer, inițiat de utilizator, ca fiind exceptat de la „sharing”.
 
-**Boabe** (toate: Collected, nu Shared, Required, cu excepția mențiunilor)
+**Portafiltru** (toate: Collected, nu Shared, Required, cu excepția mențiunilor)
 
 | Categorie Google | Tip | Scop |
 | --- | --- | --- |
@@ -297,7 +297,7 @@ Răspunsuri generale, pentru ambele aplicații:
 | App activity | Other user-generated content (recenzii, rezervări) | App functionality (Optional) |
 | Device or other IDs | Device or other IDs (token FCM) | App functionality (Optional, doar dacă activează notificările) |
 
-**Boabe Casă**
+**Portafiltru Casă**
 
 | Categorie Google | Tip | Scop |
 | --- | --- | --- |
@@ -310,27 +310,27 @@ Răspunsuri generale, pentru ambele aplicații:
 
 ## 5. Clasificarea de vârstă
 
-**Apple (chestionarul din App Store Connect):** la toate întrebările despre violență, conținut sexual, limbaj, droguri, jocuri de noroc, horror și conținut medical răspunzi **None** sau **No**. La „Unrestricted Web Access” răspunzi **No**. La „User-Generated Content”, Boabe are recenzii publice, deci **Yes**, cu moderare și raportare. Boabe Casă: **No**. Rezultatul așteptat e 4+ (sau clasa pe care o calculează App Store Connect pentru conținut generat de utilizatori).
+**Apple (chestionarul din App Store Connect):** la toate întrebările despre violență, conținut sexual, limbaj, droguri, jocuri de noroc, horror și conținut medical răspunzi **None** sau **No**. La „Unrestricted Web Access” răspunzi **No**. La „User-Generated Content”, Portafiltru are recenzii publice, deci **Yes**, cu moderare și raportare. Portafiltru Casă: **No**. Rezultatul așteptat e 4+ (sau clasa pe care o calculează App Store Connect pentru conținut generat de utilizatori).
 
 **Google (chestionarul IARC):**
 
 - Categoria: „All Other App Types”.
 - Violență, sex, limbaj, substanțe, jocuri de noroc: **No**.
-- „Users can interact or exchange content”: Boabe **Yes** (recenzii publice), Boabe Casă **No**.
+- „Users can interact or exchange content”: Portafiltru **Yes** (recenzii publice), Portafiltru Casă **No**.
 - „Shares user's current location”: **No**.
 - „Digital purchases”: **No**.
 
 Rezultatul așteptat: PEGI 3 / Everyone.
 
-**Public țintă (Google, „Target audience”):** 18+ pentru Boabe Casă. Pentru Boabe, 16+, pentru că aplicația cere confirmarea vârstei de 16 ani la înregistrare. Nicio aplicație nu e pentru copii.
+**Public țintă (Google, „Target audience”):** 18+ pentru Portafiltru Casă. Pentru Portafiltru, 16+, pentru că aplicația cere confirmarea vârstei de 16 ani la înregistrare. Nicio aplicație nu e pentru copii.
 
 ---
 
-## 6. App Store: Boabe Casă ca aplicație Unlisted
+## 6. App Store: Portafiltru Casă ca aplicație Unlisted
 
 Unlisted înseamnă că aplicația trece prin recenzia obișnuită, dar nu apare în căutare, în topuri sau în recomandări. O instalează doar cine are linkul direct `https://apps.apple.com/app/id<ID>`.
 
-1. Creează aplicația în App Store Connect (`ro.boabe.casa`), completează fișa și urcă un build prin TestFlight.
+1. Creează aplicația în App Store Connect (`ro.portafiltru.casa`), completează fișa și urcă un build prin TestFlight.
 2. Trimite cererea la <https://developer.apple.com/support/unlisted-app-distribution/> (formularul „Request unlisted app distribution”). Explică pe scurt: aplicație pentru angajații cafenelelor partenere, conturi doar prin invitație, cu linkul de instalare trimis de proprietarul cafenelei. Pune Apple ID-ul aplicației, luat din App Store Connect → App Information.
 3. După aprobare, în App Store Connect → Pricing and Availability → **App Distribution Methods**, alege **Unlisted**. Apoi trimite versiunea la recenzie, cu notele de la 3.2.
 4. Linkul de instalare îl pui în consola cafenelei și în emailul de bun venit pentru owner.
@@ -349,17 +349,17 @@ Pași:
 
 1. Play Console → Create app: numele, limba implicită română, App, Free. Bifează declarațiile.
 2. Completează secțiunile din „Set up your app”: App access (conturile demo de la 3), Ads (No), Content rating (5), Target audience (5), Data safety (4.2), Government apps (No), Financial features (No), Health (No), politica de confidențialitate.
-3. Testing → **Closed testing** → creează un track (de exemplu „Testeri Boabe”) → Testers: o listă de emailuri (Google Groups sau listă de emailuri) cu cel puțin 12 persoane, plus țările.
+3. Testing → **Closed testing** → creează un track (de exemplu „Testeri Portafiltru”) → Testers: o listă de emailuri (Google Groups sau listă de emailuri) cu cel puțin 12 persoane, plus țările.
 4. Urcă build-ul `.aab` (vezi `NATIVE.md`) și trimite-l la recenzie. După aprobare, testerii primesc linkul de opt-in, acceptă și instalează aplicația din Play Store.
 5. Ține-i activi 14 zile: aplicația instalată și deschisă din când în când. Notează-ți feedbackul lor, pentru că Google te întreabă de el la cererea de producție.
 6. Apply for production → după aprobare, publici în **Production**.
 
-### 7.2 Boabe Casă rămâne pe testul închis
+### 7.2 Portafiltru Casă rămâne pe testul închis
 
-Boabe Casă nu are nevoie de producție. Rămâne pe un track **Closed testing** (sau **Internal testing**, până la 100 de testeri, fără recenzie lungă), iar personalul fiecărei cafenele se adaugă în lista de testeri:
+Portafiltru Casă nu are nevoie de producție. Rămâne pe un track **Closed testing** (sau **Internal testing**, până la 100 de testeri, fără recenzie lungă), iar personalul fiecărei cafenele se adaugă în lista de testeri:
 
 - Cea mai simplă variantă e un Google Group (de exemplu `boabe-casa@googlegroups.com`) adăugat ca testeri. Adaugi sau scoți oameni din grup, fără să atingi Play Console.
-- Linkul de opt-in (`https://play.google.com/apps/testing/ro.boabe.casa`) îl pui în emailul de bun venit pentru owner, alături de linkul Unlisted pentru iPhone.
+- Linkul de opt-in (`https://play.google.com/apps/testing/ro.portafiltru.casa`) îl pui în emailul de bun venit pentru owner, alături de linkul Unlisted pentru iPhone.
 - Limita unui track închis e de 2 000 de testeri pe listă de emailuri, iar Google Groups nu au limită practică.
 - Și aplicația de pe testul închis trece prin recenzia Google și are nevoie de fișa completă (texte, iconiță, Data safety).
 
@@ -371,13 +371,13 @@ Boabe Casă nu are nevoie de producție. Rămâne pe un track **Closed testing**
 | --- | --- | --- |
 | Iconiță | inclusă în build (1024×1024, fără transparență; generată din `native/<app>/assets`) | 512×512 PNG, 32-bit, se urcă separat (exportă din `native/<app>/assets/icon-only.png`) |
 | Telefon | **6,9"**: 1320×2868 (sau 1290×2796), minimum 1 și maximum 10. Le faci în Simulator, pe cel mai mare iPhone Pro Max disponibil, cu ⌘S | minimum 2, recomandat 4–8, 1080×1920 sau 1080×2400 (9:16 sau 9:19,5) |
-| Tabletă | **Boabe Casă: obligatoriu iPad 13"**, 2064×2752 (sau 2048×2732). Boabe e doar pentru iPhone și nu are nevoie | opțional, recomandat pentru Boabe Casă (7" și 10") |
+| Tabletă | **Portafiltru Casă: obligatoriu iPad 13"**, 2064×2752 (sau 2048×2732). Portafiltru e doar pentru iPhone și nu are nevoie | opțional, recomandat pentru Portafiltru Casă (7" și 10") |
 | Feature graphic | nu există | **obligatoriu**, 1024×500 JPG/PNG, fără transparență |
 | Video de prezentare | opțional (App Preview, 15–30 s) | opțional (link YouTube) |
 
 Lista de capturi recomandate:
 
-- **Boabe:**
+- **Portafiltru:**
   1. Portofelul cu 2–3 carduri colorate.
   2. Codul QR mărit („Arată ecranul la casă”).
   3. Un card cu ștampile și recompensa aproape.
@@ -386,7 +386,7 @@ Lista de capturi recomandate:
   6. Recenziile cu stele.
   7. Cererea de rezervare.
   8. Notificarea de ștampilă.
-- **Boabe Casă:**
+- **Portafiltru Casă:**
   1. Ecranul Casa după scanare: clientul, ștampilele și butonul „Dă ștampila”.
   2. Designerul de card cu previzualizare.
   3. Editorul paginii cafenelei, cu telefonul de previzualizare.
@@ -414,5 +414,5 @@ Sfaturi:
 - [ ] Recenziile au „Raportează” (Apple 1.2).
 - [ ] Build number-ul a crescut la fiecare upload (`CURRENT_PROJECT_VERSION` în Xcode, `versionCode` în Android).
 - [ ] Capturile de ecran, iconița de 512 și feature graphic-ul pentru Google sunt pregătite.
-- [ ] Ai trimis cererea Unlisted pentru Boabe Casă.
-- [ ] Testul închis cu 12 testeri a pornit pentru Boabe pe Google Play (durează minimum 14 zile, deci pornește-l primul).
+- [ ] Ai trimis cererea Unlisted pentru Portafiltru Casă.
+- [ ] Testul închis cu 12 testeri a pornit pentru Portafiltru pe Google Play (durează minimum 14 zile, deci pornește-l primul).

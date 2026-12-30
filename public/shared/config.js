@@ -1,4 +1,4 @@
-// Boabe: public configuration for the browser apps. Nothing here is secret.
+// Portafiltru: public configuration for the browser apps. Nothing here is secret.
 // On localhost the apps use the emulators (project demo-boabe) and ignore these values.
 window.BOABE_CONFIG = {
   firebase: {

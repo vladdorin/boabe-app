@@ -3,19 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Boabe: cardurile tale de fidelitate</title>
+  <title>Portafiltru: cardurile tale de fidelitate</title>
   <meta name="description" content="Cardurile de fidelitate de la cafenelele tale preferate, într-un singur loc. Un singur cod QR, ștampile pe loc.">
-  <meta name="theme-color" content="#f3f0ed" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#151311" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#fbe9e2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#2e1621" media="(prefers-color-scheme: dark)">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Boabe">
+  <meta name="apple-mobile-web-app-title" content="Portafiltru">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="format-detection" content="telephone=no">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
-  <link rel="preload" href="/shared/fonts/Manrope-500-800-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/shared/fonts/SpaceGrotesk-300-700-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/shared/fonts.css">
   <link rel="stylesheet" href="/shared/page.css">
   <link rel="stylesheet" href="/app.css">
@@ -23,8 +23,8 @@
 <body class="no-nav">
   <div id="app">
     <main id="main" tabindex="-1">
-      <div class="splash" role="status"><svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16" rx="10" ry="14" transform="rotate(-28 16 16)" fill="#ff5a36"/><path d="M10 6c6 6 6 14 12 20" stroke="#2a1a13" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>Se încarcă…</div>
-      <noscript><p class="note center">Aplicația Boabe are nevoie de JavaScript.</p></noscript>
+      <div class="splash" role="status"><picture class="mark"><source srcset="/shared/brand/mark-cream.svg" media="(prefers-color-scheme: dark)"><img src="/shared/brand/mark.svg" alt=""></picture>Se încarcă…</div>
+      <noscript><p class="note center">Aplicația Portafiltru are nevoie de JavaScript.</p></noscript>
     </main>
   </div>
 
@@ -34,6 +34,7 @@
       <button type="button" data-nav="#/descopera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="10" r="3"/><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/></svg>Descoperă</button>
       <button type="button" data-nav="#/cont"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Cont</button>
     </div>
+    <button type="button" class="nav-qr" data-act="qr-open" aria-label="Codul meu QR"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="6" height="6" rx="1.5"/><rect x="14.5" y="3.5" width="6" height="6" rx="1.5"/><rect x="3.5" y="14.5" width="6" height="6" rx="1.5"/><path d="M14.5 14.5h2.5v2.5M20.5 14.5v.01M14.5 20.5h6v-3"/></svg></button>
   </nav>
 
   <!-- notifications: list behind the bell, and the drop-in for something new -->

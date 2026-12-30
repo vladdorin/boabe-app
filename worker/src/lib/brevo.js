@@ -1,4 +1,4 @@
-// Transactional email through Brevo, sent in the café's name ("<Café> via Boabe" <MAIL_FROM>) and
+// Transactional email through Brevo, sent in the café's name ("<Café> via Portafiltru" <MAIL_FROM>) and
 // styled with its brand colours. Ported from the pilot's win-back and campaign emails.
 // Sends only when EMAIL_ENABLED === 'true'; otherwise it logs and returns false.
 import { offerRewardText, offerTitle } from './offers.js';
@@ -7,7 +7,7 @@ import { fmtDayRo } from './dates.js';
 
 const BREVO_URL = 'https://api.brevo.com/v3/smtp/email';
 
-export const appUrl = env => String(env.APP_URL || 'https://boabe.ro').replace(/\/+$/, '');
+export const appUrl = env => String(env.APP_URL || 'https://portafiltru.ro').replace(/\/+$/, '');
 export function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 const hex = (h, d) => /^#[0-9a-fA-F]{6}$/.test(h || '') ? h : d;
 const firstName = name => String(name || '').trim().split(/\s+/)[0] || '';
@@ -57,14 +57,14 @@ export function buildEmail({ env, cafeId, cafe, kind, offer, card, name }) {
     subject = offerTitle(offer) + ' · ' + cafeName;
     eyebrow = cafeName;
     heading = esc(offerTitle(offer));
-    intro = (first ? 'Bună, ' + first + '! ' : '') + cafeName + ' are o ofertă pentru tine, pe cardul tău din aplicația Boabe.';
+    intro = (first ? 'Bună, ' + first + '! ' : '') + cafeName + ' are o ofertă pentru tine, pe cardul tău din aplicația Portafiltru.';
     const period = offer.start && offer.end ? 'Valabilă între ' + fmtDayRo(offer.start) + ' și ' + fmtDayRo(offer.end) : '';
     boxNote = (period ? period + ' · ' : '') + 'arată QR-ul la casă';
   }
 
   const html = `<!doctype html><html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(subject)}</title></head>
-<body style="margin:0;background:#efebe7;padding:24px 12px;font-family:${sans};color:#1b1714;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:14px;border:1px solid #e2dbd5;overflow:hidden;">
+<body style="margin:0;background:#fbe9e2;padding:24px 12px;font-family:${sans};color:#3b1f2b;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:14px;border:1px solid #efd3c9;overflow:hidden;">
 <tr><td style="background:${c1};padding:18px 28px;">
 <table role="presentation" cellpadding="0" cellspacing="0"><tr>
 <td style="width:40px;height:40px;border-radius:20px;background:${c2};color:${onc2};text-align:center;font-weight:700;font-size:15px;">${esc(brand.ini || cafeName.slice(0, 2).toUpperCase())}</td>
@@ -88,8 +88,8 @@ ${progress ? `<p style="margin:0 0 18px;font-size:15px;line-height:1.55;">${esc(
 </td></tr>
 <tr><td style="padding:22px 28px 26px;font-size:12px;line-height:1.6;color:#5c534d;">
 ${esc(place)}<br>
-Primești acest email pentru că ai bifat ofertele de la ${esc(cafeName)} în aplicația Boabe. <a href="${esc(stopUrl)}" style="color:${c1};">Nu mai vreau emailuri</a> (în aplicație, pe cardul ${esc(cafeName)}, oprești ofertele dintr-un buton).<br>
-Trimis prin Boabe în numele ${esc(operator)}.
+Primești acest email pentru că ai bifat ofertele de la ${esc(cafeName)} în aplicația Portafiltru. <a href="${esc(stopUrl)}" style="color:${c1};">Nu mai vreau emailuri</a> (în aplicație, pe cardul ${esc(cafeName)}, oprești ofertele dintr-un buton).<br>
+Trimis prin Portafiltru în numele ${esc(operator)}.
 </td></tr>
 </table></body></html>`;
 
@@ -111,7 +111,7 @@ export async function sendEmail(io, { cafeId, cafe, to, name, mail }) {
     return false;
   }
   if (!env.BREVO_API_KEY || !env.MAIL_FROM) { console.log('[email] BREVO_API_KEY or MAIL_FROM missing'); return false; }
-  const senderName = (String(cafe.name || 'Cafenea').replace(/["<>\r\n]/g, '').trim() + ' via Boabe').slice(0, 70);
+  const senderName = (String(cafe.name || 'Cafenea').replace(/["<>\r\n]/g, '').trim() + ' via Portafiltru').slice(0, 70);
   const stopUrl = appUrl(env) + '/?cafe=' + encodeURIComponent(cafeId) + '&cont=1';
   try {
     const res = await io.fetch(BREVO_URL, {

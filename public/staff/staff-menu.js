@@ -1,4 +1,4 @@
-// Boabe Casă: "Meniu" tab (cafes/{cafeId}/site/menu). Uses window.BoabeStaff from staff.js.
+// Portafiltru Casă: "Meniu" tab (cafes/{cafeId}/site/menu). Uses window.BoabeStaff from staff.js.
 // Contract: ARCHITECTURE.md, "Meniul".
 (function () {
   'use strict';

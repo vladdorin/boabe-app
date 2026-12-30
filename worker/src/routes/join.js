@@ -4,9 +4,9 @@ import { cleanSlug } from '../lib/validate.js';
 
 const notFound = () => new Response(
   '<!doctype html><html lang="ro"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
-  '<title>Cafenea negăsită · Boabe</title><body style="font-family:system-ui,sans-serif;padding:40px 24px;text-align:center;color:#1b1714">' +
+  '<title>Cafenea negăsită · Portafiltru</title><body style="font-family:system-ui,sans-serif;padding:40px 24px;text-align:center;color:#3b1f2b;background:#fbe9e2">' +
   '<h1 style="font-size:22px">Nu am găsit cafeneaua</h1><p>Linkul nu mai este valabil. Cere personalului un cod QR nou.</p>' +
-  '<p><a href="/" style="color:#0e4a43">Deschide Boabe</a></p></body></html>',
+  '<p><a href="/" style="color:#7a2f45">Deschide Portafiltru</a></p></body></html>',
   { status: 404, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } }
 );
 

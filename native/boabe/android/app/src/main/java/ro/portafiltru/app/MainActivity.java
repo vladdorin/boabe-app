@@ -1,4 +1,4 @@
-package ro.boabe.app;
+package ro.portafiltru.app;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

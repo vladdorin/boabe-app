@@ -1,4 +1,4 @@
-// Boabe: bridge to the native plugins of the Capacitor apps (classic script, no build). Defines window.BoabeNative.
+// Portafiltru: bridge to the native plugins of the Capacitor apps (classic script, no build). Defines window.BoabeNative.
 // Contract: ARCHITECTURE.md ("Module comune noi din browser"). Setup and plugins: NATIVE.md.
 // On the web every function resolves to null/false and nothing throws, so the pages can call it unconditionally.
 // In the native apps scripts/build-native.sh loads /shared/vendor/capacitor.js (Capacitor core) before this file.
@@ -102,7 +102,7 @@
     });
   }
 
-  // ---------- QR scan (Boabe Casă) ----------
+  // ---------- QR scan (Portafiltru Casă) ----------
   async function scan() {
     api.lastError = '';
     const ml = plugin('BarcodeScanner');
@@ -207,7 +207,7 @@
     const msg = plugin('FirebaseMessaging');
     if (msg) {
       // Android channel named in AndroidManifest (default_notification_channel_id)
-      if (platform() === 'android') msg.createChannel({ id: 'boabe', name: 'Boabe', description: 'Ștampile, recompense și oferte', importance: 4, visibility: 1 }).catch(() => {});
+      if (platform() === 'android') msg.createChannel({ id: 'boabe', name: 'Portafiltru', description: 'Ștampile, recompense și oferte', importance: 4, visibility: 1 }).catch(() => {});
       listen(msg, 'notificationActionPerformed', ev => {
         const d = (ev && ev.notification && ev.notification.data) || {};
         const url = d.url || (d.cafeId ? '/?cafe=' + encodeURIComponent(d.cafeId) : '');

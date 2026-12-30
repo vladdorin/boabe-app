@@ -1,12 +1,12 @@
 {
- "id": "seed-my8v74y7",
+ "id": "seed-pf-mjr1",
  "exportedAt": 1798557184789,
  "password": "parola123",
  "accounts": [
   {
    "uid": "kQ8fuExMn0yGpECjk2g2Ruz4nUWA",
-   "email": "admin@boabe.test",
-   "name": "Echipa Boabe",
+   "email": "admin@portafiltru.test",
+   "name": "Echipa Portafiltru",
    "password": "parola123",
    "createdAt": 1798557183000
   },
@@ -138,7 +138,7 @@
   },
   "cafes/cafeCeasca01/cards/ObkVg9dTsYPNsDuUWFte9CO7lBaF": {
    "uid": "ObkVg9dTsYPNsDuUWFte9CO7lBaF",
-   "code": "BOA-104512",
+   "code": "PF-104512",
    "name": "Maria Popescu",
    "phone": "0722123456",
    "stamps": 3,
@@ -675,7 +675,7 @@
   },
   "cafes/cafeDemo01/cards/ObkVg9dTsYPNsDuUWFte9CO7lBaF": {
    "uid": "ObkVg9dTsYPNsDuUWFte9CO7lBaF",
-   "code": "BOA-104512",
+   "code": "PF-104512",
    "name": "Maria Popescu",
    "phone": "0722123456",
    "stamps": 4,
@@ -784,7 +784,7 @@
   },
   "cafes/cafeDemo01/cards/WlBuYLss79eWKUVPippcQKgBkxC2": {
    "uid": "WlBuYLss79eWKUVPippcQKgBkxC2",
-   "code": "BOA-238871",
+   "code": "PF-238871",
    "name": "Andrei Ionescu",
    "phone": "0733456789",
    "stamps": 6,
@@ -837,7 +837,7 @@
   },
   "cafes/cafeDemo01/cards/qC1zOW9bLeJIe65HEhvnjvIWNpca": {
    "uid": "qC1zOW9bLeJIe65HEhvnjvIWNpca",
-   "code": "BOA-907415",
+   "code": "PF-907415",
    "name": "Radu Stan",
    "phone": "0755222333",
    "stamps": 0,
@@ -853,7 +853,7 @@
   },
   "cafes/cafeDemo01/cards/vaERtDqOiHOW7MyuNmicftIKkqVp": {
    "uid": "vaERtDqOiHOW7MyuNmicftIKkqVp",
-   "code": "BOA-561230",
+   "code": "PF-561230",
    "name": "Elena Dumitru",
    "phone": "0744987654",
    "stamps": 9,
@@ -1404,7 +1404,7 @@
    }
   },
   "platformAdmins/kQ8fuExMn0yGpECjk2g2Ruz4nUWA": {
-   "email": "admin@boabe.test"
+   "email": "admin@portafiltru.test"
   },
   "staffIndex/4VnfAmsOeYuiYMBC1biRQmSyGNXH": {
    "cafeId": "cafeDemo01",
@@ -1433,7 +1433,7 @@
   "users/ObkVg9dTsYPNsDuUWFte9CO7lBaF": {
    "uid": "ObkVg9dTsYPNsDuUWFte9CO7lBaF",
    "email": "maria@test.ro",
-   "code": "BOA-104512",
+   "code": "PF-104512",
    "name": "Maria Popescu",
    "phone": "0722123456",
    "consentAge": true,
@@ -1451,7 +1451,7 @@
   "users/WlBuYLss79eWKUVPippcQKgBkxC2": {
    "uid": "WlBuYLss79eWKUVPippcQKgBkxC2",
    "email": "andrei@test.ro",
-   "code": "BOA-238871",
+   "code": "PF-238871",
    "name": "Andrei Ionescu",
    "phone": "0733456789",
    "consentAge": true,
@@ -1468,7 +1468,7 @@
   "users/qC1zOW9bLeJIe65HEhvnjvIWNpca": {
    "uid": "qC1zOW9bLeJIe65HEhvnjvIWNpca",
    "email": "radu@test.ro",
-   "code": "BOA-907415",
+   "code": "PF-907415",
    "name": "Radu Stan",
    "phone": "0755222333",
    "consentAge": true,
@@ -1485,7 +1485,7 @@
   "users/vaERtDqOiHOW7MyuNmicftIKkqVp": {
    "uid": "vaERtDqOiHOW7MyuNmicftIKkqVp",
    "email": "elena@test.ro",
-   "code": "BOA-561230",
+   "code": "PF-561230",
    "name": "Elena Dumitru",
    "phone": "0744987654",
    "consentAge": true,

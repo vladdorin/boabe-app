@@ -384,17 +384,17 @@ test('app links: 404 when not configured, JSON from APPLE_TEAM_ID / ANDROID_SHA2
   assert.equal(a.status, 200);
   assert.equal(a.headers.get('content-type'), 'application/json');
   const [app, casa] = a.json.applinks.details;
-  assert.deepEqual(app.appIDs, ['ABCDE12345.ro.boabe.app']);
+  assert.deepEqual(app.appIDs, ['ABCDE12345.ro.portafiltru.app']);
   assert.deepEqual(app.components, [{ '/': '/j/*' }, { '/': '/', '?': { cafe: '*' } }]);
-  assert.deepEqual(casa.appIDs, ['ABCDE12345.ro.boabe.casa']);
+  assert.deepEqual(casa.appIDs, ['ABCDE12345.ro.portafiltru.casa']);
   assert.deepEqual(casa.components, [{ '/': '/staff/*' }]);
 
   const l = await c.call('GET', '/.well-known/assetlinks.json');
   assert.equal(l.status, 200);
   assert.equal(l.json.length, 2);
-  assert.equal(l.json[0].target.package_name, 'ro.boabe.app');
+  assert.equal(l.json[0].target.package_name, 'ro.portafiltru.app');
   assert.deepEqual(l.json[0].target.sha256_cert_fingerprints, [fp1.toUpperCase(), fp2]);
-  assert.equal(l.json[1].target.package_name, 'ro.boabe.casa');
+  assert.equal(l.json[1].target.package_name, 'ro.portafiltru.casa');
   assert.deepEqual(l.json[1].target.sha256_cert_fingerprints, [fp1.toUpperCase(), fp2], 'casa falls back to ANDROID_SHA256');
 
   const d = setup({ ANDROID_SHA256: fp1, ANDROID_SHA256_CASA: fp2 });

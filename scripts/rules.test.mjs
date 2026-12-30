@@ -71,12 +71,12 @@ async function seed() {
     await put('staffIndex/baristaA', { cafeId: 'A', role: 'barista' });
     await put('staffIndex/ownerB', { cafeId: 'B', role: 'owner' });
     await put('platformAdmins/admin', { email: 'admin@boabe.test' });
-    await put('users/maria', user('maria', 'BOA-111111', { cafes: ['A', 'P'] }));
-    await put('users/ion', user('ion', 'BOA-222222'));
-    await put('users/george', user('george', 'BOA-333333', { cafes: ['B'] }));
-    await put('cafes/A/cards/maria', card('maria', 'BOA-111111'));
-    await put('cafes/P/cards/maria', card('maria', 'BOA-111111'));
-    await put('cafes/B/cards/george', card('george', 'BOA-333333'));
+    await put('users/maria', user('maria', 'PF-111111', { cafes: ['A', 'P'] }));
+    await put('users/ion', user('ion', 'PF-222222'));
+    await put('users/george', user('george', 'PF-333333', { cafes: ['B'] }));
+    await put('cafes/A/cards/maria', card('maria', 'PF-111111'));
+    await put('cafes/P/cards/maria', card('maria', 'PF-111111'));
+    await put('cafes/B/cards/george', card('george', 'PF-333333'));
     await put('cafes/A/site/page', page('ownerA'));
     await put('cafes/A/site/menu', menu('ownerA'));
     await put('cafes/A/reviews/maria', { uid: 'maria', name: 'Client M.', stars: 5, text: 'Super', createdAt: Timestamp.now(), updatedAt: Timestamp.now(), reply: null, hidden: false });
@@ -96,7 +96,7 @@ const cafeEdit = (uid, over = {}) => ({ updatedAt: serverTimestamp(), updatedBy:
 const validBrand = (over = {}) => ({ c1: '#112233', c2: '#AABBCC', pattern: 'simplu', font: 'Space Grotesk', ini: 'XYZ', logo: '', ...over });
 const validProgram = (over = {}) => ({ stamps: 10, reward: 'O cafea gratis', expireMonths: 6, welcomeBonus: 1, ...over });
 const newUser = (over = {}) => ({
-  uid: 'newbie', email: 'newbie@test.ro', code: 'BOA-654321', name: 'Nou Venit', phone: '0733123456',
+  uid: 'newbie', email: 'newbie@test.ro', code: 'PF-654321', name: 'Nou Venit', phone: '0733123456',
   consentAge: true, privacyVersion: '2026-01', cafes: ['A'], createdAt: serverTimestamp(), ...over
 });
 const joinCard = (uid, code, over = {}) => ({
@@ -212,7 +212,7 @@ describe('cafes', () => {
     await assertFails(updateDoc(doc(db, 'cafes/A'), { brand: validBrand() }));
   });
 
-  test('nobody creates or deletes cafés from a client (not even the Boabe team)', async () => {
+  test('nobody creates or deletes cafés from a client (not even the Portafiltru team)', async () => {
     await assertFails(setDoc(doc(as('ownerA'), 'cafes/NEW'), cafe('Nou')));
     await assertFails(setDoc(doc(as('admin'), 'cafes/NEW'), cafe('Nou')));
     await assertFails(deleteDoc(doc(as('ownerA'), 'cafes/A')));
@@ -289,9 +289,13 @@ describe('users', () => {
   test('account with a bad code, phone or name is denied', async () => {
     const db = newbie();
     await assertFails(setDoc(doc(db, 'users/newbie'), newUser({ code: 'JAD-654321' })));
-    await assertFails(setDoc(doc(db, 'users/newbie'), newUser({ code: 'BOA-12345' })));
+    await assertFails(setDoc(doc(db, 'users/newbie'), newUser({ code: 'PF-12345' })));
     await assertFails(setDoc(doc(db, 'users/newbie'), newUser({ phone: '0612345678' })));
     await assertFails(setDoc(doc(db, 'users/newbie'), newUser({ name: '' })));
+  });
+
+  test('accounts made before the rename keep their BOA- code', async () => {
+    await assertSucceeds(setDoc(doc(newbie(), 'users/newbie'), newUser({ code: 'BOA-654321' })));
   });
 
   test('account email must be the token email; consentAge must be true', async () => {
@@ -327,13 +331,13 @@ describe('users', () => {
 
   test('customer cannot change code, email, pushOn or consentAge', async () => {
     const db = as('maria');
-    await assertFails(updateDoc(doc(db, 'users/maria'), { code: 'BOA-999999' }));
+    await assertFails(updateDoc(doc(db, 'users/maria'), { code: 'PF-999999' }));
     await assertFails(updateDoc(doc(db, 'users/maria'), { email: 'x@y.ro' }));
     await assertFails(updateDoc(doc(db, 'users/maria'), { pushOn: true }));
     await assertFails(updateDoc(doc(db, 'users/maria'), { phone: '12345' }));
   });
 
-  test('only the customer (and the Boabe team) reads an account; staff do not', async () => {
+  test('only the customer (and the Portafiltru team) reads an account; staff do not', async () => {
     await assertSucceeds(getDoc(doc(as('maria'), 'users/maria')));
     await assertFails(getDoc(doc(as('ion'), 'users/maria')));
     await assertFails(getDoc(doc(as('ownerA'), 'users/maria')));
@@ -350,44 +354,44 @@ describe('users', () => {
 // ---------- cafes/{cafeId}/cards/{uid} ----------
 describe('cards', () => {
   test('customer joins an active café with their own code', async () => {
-    await assertSucceeds(setDoc(doc(as('ion'), 'cafes/A/cards/ion'), joinCard('ion', 'BOA-222222')));
+    await assertSucceeds(setDoc(doc(as('ion'), 'cafes/A/cards/ion'), joinCard('ion', 'PF-222222')));
   });
 
   test('sign up and join in one batch (user doc + card)', async () => {
     const db = newbie();
     const b = writeBatch(db);
     b.set(doc(db, 'users/newbie'), newUser());
-    b.set(doc(db, 'cafes/A/cards/newbie'), joinCard('newbie', 'BOA-654321', { name: 'Nou Venit', phone: '0733123456' }));
+    b.set(doc(db, 'cafes/A/cards/newbie'), joinCard('newbie', 'PF-654321', { name: 'Nou Venit', phone: '0733123456' }));
     await assertSucceeds(b.commit());
   });
 
   test('card with a wrong code, name or phone is denied', async () => {
     const db = as('ion');
-    await assertFails(setDoc(doc(db, 'cafes/A/cards/ion'), joinCard('ion', 'BOA-111111')));
-    await assertFails(setDoc(doc(db, 'cafes/A/cards/ion'), joinCard('ion', 'BOA-222222', { name: 'Altcineva' })));
-    await assertFails(setDoc(doc(db, 'cafes/A/cards/ion'), joinCard('ion', 'BOA-222222', { phone: '0799999999' })));
+    await assertFails(setDoc(doc(db, 'cafes/A/cards/ion'), joinCard('ion', 'PF-111111')));
+    await assertFails(setDoc(doc(db, 'cafes/A/cards/ion'), joinCard('ion', 'PF-222222', { name: 'Altcineva' })));
+    await assertFails(setDoc(doc(db, 'cafes/A/cards/ion'), joinCard('ion', 'PF-222222', { phone: '0799999999' })));
   });
 
   test('card without an account is denied', async () => {
-    await assertFails(setDoc(doc(newbie(), 'cafes/A/cards/newbie'), joinCard('newbie', 'BOA-654321')));
+    await assertFails(setDoc(doc(newbie(), 'cafes/A/cards/newbie'), joinCard('newbie', 'PF-654321')));
   });
 
   test('a new card must start empty', async () => {
     const db = as('ion');
-    await assertFails(setDoc(doc(db, 'cafes/A/cards/ion'), joinCard('ion', 'BOA-222222', { stamps: 1 })));
-    await assertFails(setDoc(doc(db, 'cafes/A/cards/ion'), joinCard('ion', 'BOA-222222', { rewardsRedeemed: 2 })));
-    await assertFails(setDoc(doc(db, 'cafes/A/cards/ion'), joinCard('ion', 'BOA-222222', { history: [{ type: 'stamp', n: 5 }] })));
-    await assertFails(setDoc(doc(db, 'cafes/A/cards/ion'), joinCard('ion', 'BOA-222222', { lastStampAt: serverTimestamp() })));
-    await assertFails(setDoc(doc(db, 'cafes/A/cards/ion'), joinCard('ion', 'BOA-222222', { createdAt: Timestamp.fromDate(new Date('2025-01-01')) })));
+    await assertFails(setDoc(doc(db, 'cafes/A/cards/ion'), joinCard('ion', 'PF-222222', { stamps: 1 })));
+    await assertFails(setDoc(doc(db, 'cafes/A/cards/ion'), joinCard('ion', 'PF-222222', { rewardsRedeemed: 2 })));
+    await assertFails(setDoc(doc(db, 'cafes/A/cards/ion'), joinCard('ion', 'PF-222222', { history: [{ type: 'stamp', n: 5 }] })));
+    await assertFails(setDoc(doc(db, 'cafes/A/cards/ion'), joinCard('ion', 'PF-222222', { lastStampAt: serverTimestamp() })));
+    await assertFails(setDoc(doc(db, 'cafes/A/cards/ion'), joinCard('ion', 'PF-222222', { createdAt: Timestamp.fromDate(new Date('2025-01-01')) })));
   });
 
   test('a paused café does not accept new cards', async () => {
-    await assertFails(setDoc(doc(as('ion'), 'cafes/P/cards/ion'), joinCard('ion', 'BOA-222222')));
+    await assertFails(setDoc(doc(as('ion'), 'cafes/P/cards/ion'), joinCard('ion', 'PF-222222')));
   });
 
   test('nobody creates a card for someone else (not even staff)', async () => {
-    await assertFails(setDoc(doc(as('maria'), 'cafes/A/cards/ion'), joinCard('ion', 'BOA-222222')));
-    await assertFails(setDoc(doc(as('baristaA'), 'cafes/A/cards/ion'), joinCard('ion', 'BOA-222222')));
+    await assertFails(setDoc(doc(as('maria'), 'cafes/A/cards/ion'), joinCard('ion', 'PF-222222')));
+    await assertFails(setDoc(doc(as('baristaA'), 'cafes/A/cards/ion'), joinCard('ion', 'PF-222222')));
   });
 
   test('customer reads own card; not other customers’ cards; anon reads nothing', async () => {
@@ -437,7 +441,7 @@ describe('cards', () => {
   test('staff cannot change the customer’s name, code, phone or consent', async () => {
     const db = as('ownerA');
     await assertFails(updateDoc(doc(db, 'cafes/A/cards/maria'), { name: 'X' }));
-    await assertFails(updateDoc(doc(db, 'cafes/A/cards/maria'), { code: 'BOA-000000' }));
+    await assertFails(updateDoc(doc(db, 'cafes/A/cards/maria'), { code: 'PF-000000' }));
     await assertFails(updateDoc(doc(db, 'cafes/A/cards/maria'), { consentMarketing: true }));
     await assertFails(updateDoc(doc(db, 'cafes/A/cards/maria'), stamp({ phone: '0700000000' })));
   });
@@ -456,7 +460,7 @@ describe('cards', () => {
 
   test('staff search cards of their café by code and by phone', async () => {
     const db = as('baristaA');
-    await assertSucceeds(getDocs(query(collection(db, 'cafes/A/cards'), where('code', '==', 'BOA-111111'))));
+    await assertSucceeds(getDocs(query(collection(db, 'cafes/A/cards'), where('code', '==', 'PF-111111'))));
     await assertSucceeds(getDocs(query(collection(db, 'cafes/A/cards'), where('phone', '==', '0722000000'))));
     await assertSucceeds(getDoc(doc(db, 'cafes/A/cards/maria')));
   });
@@ -464,7 +468,7 @@ describe('cards', () => {
   test('cross-café isolation: staff of B cannot read, search or stamp cards of A', async () => {
     const db = as('ownerB');
     await assertFails(getDoc(doc(db, 'cafes/A/cards/maria')));
-    await assertFails(getDocs(query(collection(db, 'cafes/A/cards'), where('code', '==', 'BOA-111111'))));
+    await assertFails(getDocs(query(collection(db, 'cafes/A/cards'), where('code', '==', 'PF-111111'))));
     await assertFails(updateDoc(doc(db, 'cafes/A/cards/maria'), stamp()));
     // and the reverse
     await assertFails(getDoc(doc(as('baristaA'), 'cafes/B/cards/george')));
@@ -716,7 +720,7 @@ describe('bookings', () => {
     await assertFails(updateDoc(doc(as('ownerB'), 'cafes/A/bookings/bk1'), { status: 'confirmed', reply: '', decidedBy: 'ownerB', updatedAt: serverTimestamp() }));
   });
 
-  test('the Boabe team reads bookings', async () => {
+  test('the Portafiltru team reads bookings', async () => {
     await assertSucceeds(getDocs(collection(as('admin'), 'cafes/A/bookings')));
   });
 });
@@ -727,7 +731,7 @@ describe('default deny', () => {
     await assertFails(getDoc(doc(as('admin'), 'secrets/x')));
     await assertFails(setDoc(doc(as('maria'), 'suggestions/x'), { text: 'hi' }));
     await assertFails(setDoc(doc(as('ownerA'), 'cafes/A/notes/x'), { text: 'hi' }));
-    await assertFails(getDocs(query(collectionGroup(as('baristaA'), 'cards'), where('code', '==', 'BOA-111111'))));
+    await assertFails(getDocs(query(collectionGroup(as('baristaA'), 'cards'), where('code', '==', 'PF-111111'))));
     await assertFails(getDocs(query(collectionGroup(as('maria'), 'bookings'), where('uid', '==', 'maria'))));
   });
 });
